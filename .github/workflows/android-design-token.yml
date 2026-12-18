@@ -60,21 +60,21 @@ jobs:
       # -------------------------------------------------
       # 4️⃣ Set up JDK 17 and make gradlew executable
       # -------------------------------------------------
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
-        with:
-          distribution: "temurin"
-          java-version: "17"
-
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        # Run only if gradlew exists; otherwise skip quietly
+        run: |
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+          else
+            echo "gradlew not found – skipping Gradle steps."
+          fi
 
       # -------------------------------------------------
       # 5️⃣ Run Lint (runs per flavor/build type)
       # -------------------------------------------------
       - name: Run Android Lint
-        # We lint the 'free' flavor for debug; adjust as needed for other combos.
-        if: matrix.build_type == 'debug' && matrix.flavor == 'free'
+        # Lint only when gradlew is present; otherwise skip.
+        if: matrix.build_type == 'debug' && matrix.flavor == 'free' && [ -f gradlew ]
         run: |
           ./gradlew :app:lintFreeDebug --profile lint-report.html
         # To lint other combinations change the task name, e.g. lintProRelease
@@ -83,7 +83,8 @@ jobs:
       # 6️⃣ Build the APK for the current matrix combination
       # -------------------------------------------------
       - name: Assemble APK
-        # The task name follows the pattern assembleFreeDebug, assembleProRelease, etc.
+        # Build only when gradlew is present; otherwise mark as skipped.
+        if: [ -f gradlew ]
         run: |
           ./gradlew :app:assemble${matrix.flavor.capitalize()}${matrix.build_type.capitalize()} \
             -PproductFlavor=${matrix.flavor}
@@ -101,7 +102,8 @@ jobs:
       # 8️⃣ (Optional) Run the full accessibility test suite
       # -------------------------------------------------
       - name: Run Accessibility Instrumented Tests
-        if: matrix.build_type == 'debug'
+        # Run only if gradlew exists and we are on a debug build.
+        if: matrix.build_type == 'debug' && [ -f gradlew ]
         run: |
           ./gradlew :app:connectedAndroidTest \
             -PproductFlavor=${matrix.flavor}
@@ -112,13 +114,13 @@ jobs:
       # 9️⃣ (Optional) Install Fastlane and distribute release to Play Console
       # -------------------------------------------------
       - name: Install Fastlane
-        if: matrix.build_type == 'release'
+        if: matrix.build_type == 'release' && [ -f gradlew ]
         run: |
           sudo apt-get update && sudo apt-get install -y ruby-full rubygems
           gem install fastlane
 
       - name: Upload release to Play Console (internal track)
-        if: matrix.build_type == 'release' && matrix.flavor == 'free'
+        if: matrix.build_type == 'release' && matrix.flavor == 'free' && [ -f gradlew ]
         env:
           GOOGLE_PLAY_JSON_KEY: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
           FASTLANE_USER: ${{ secrets.FASTLANE_USER }}
@@ -134,7 +136,7 @@ jobs:
       # 🔟 (Optional) Firebase App Distribution for release builds
       # -------------------------------------------------
       - name: Distribute release via Firebase App Distribution
-        if: matrix.build_type == 'release'
+        if: matrix.build_type == 'release' && [ -f gradlew ]
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
           FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}

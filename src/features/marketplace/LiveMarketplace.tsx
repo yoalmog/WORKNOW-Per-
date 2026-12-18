@@ -21,7 +21,7 @@ import { LocationPicker, type Coordinates } from '../location/LocationPicker';
 import { registerPushDevice } from '../../lib/services/notifications';
 import { createMercadoPagoCheckout, startMercadoPagoConnection } from '../../lib/payments/mercadoPago';
 import { tokens } from '../../theme/tokens';
-import { getActivePalette } from '../../theme/theme';
+import { getActivePalette, getActiveTheme } from '../../theme/theme';
 import type { AppRole, JobStatus, PaymentMethod } from '../../types/database';
 import { requireSupabase } from '../../lib/supabase';
 import { signOut } from '../../lib/services/auth';
@@ -412,7 +412,7 @@ export function LiveMarketplace({ session, locale, onLocaleChange, onSignOut }: 
 
 
   if (loading) {
-    return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" /><View style={styles.loading}><ActivityIndicator size="large" color={C.primary} /><Text style={styles.muted}>{copy.loading}</Text></View></SafeAreaView>;
+    return <SafeAreaView style={styles.safe}><StatusBar barStyle={getActiveTheme() === 'dark' ? 'light-content' : 'dark-content'} /><View style={styles.loading}><ActivityIndicator size="large" color={C.primary} /><Text style={styles.muted}>{copy.loading}</Text></View></SafeAreaView>;
   }
 
   return (

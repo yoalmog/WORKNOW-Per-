@@ -11,14 +11,6 @@ type Payment = { id: string; method: string; status: string; gross_amount: numbe
 type Dispute = { id: string; booking_id: string; reason: string; description: string | null; status: string; created_at: string };
 
 let C: any = getActivePalette();
-let cachedStyles: any;
-let cachedStyleTheme = '';
-function getCachedStyles() {
-  const palette = getActivePalette();
-  const key = palette.canvas;
-  if (!cachedStyles || cachedStyleTheme !== key) {
-    C = palette;
-    cachedStyles = StyleSheet.create({
 const money = (n: number) => `S/ ${Number(n || 0).toFixed(2)}`;
 
 export function AdminDashboard({ client, locale, onRefresh }: { client: SupabaseClient; locale: 'es' | 'en' | 'he'; onRefresh: () => Promise<void> }) {
@@ -142,7 +134,14 @@ export function AdminDashboard({ client, locale, onRefresh }: { client: Supabase
 function Stat({ label, value }: { label: string; value: number }) { return <View style={s.stat}><Text style={s.statValue}>{value}</Text><Text style={s.statLabel}>{label}</Text></View>; }
 function Action({ label, onPress, disabled, secondary = false }: { label: string; onPress: () => void; disabled: boolean; secondary?: boolean }) { return <Pressable disabled={disabled} onPress={onPress} style={[s.action, secondary && s.actionSecondary, disabled && { opacity: 0.5 }]}><Text style={[s.actionText, secondary && s.actionTextSecondary]}>{label}</Text></Pressable>; }
 
-const s = StyleSheet.create({
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
   stack: { gap: 14 }, heading: { flexDirection: 'row', alignItems: 'center', gap: 10 }, eyebrow: { color: C.primary, fontSize: 10, fontWeight: '900', letterSpacing: 1 }, title: { color: C.ink, fontSize: 23, fontWeight: '900' }, rtl: { textAlign: 'right', writingDirection: 'rtl' }, muted: { color: C.inkMuted, fontSize: 11, lineHeight: 16 }, refresh: { borderWidth: 1, borderColor: C.border, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 9 }, refreshText: { color: C.primary, fontSize: 11, fontWeight: '800' }, error: { color: C.danger, backgroundColor: C.dangerSoft, padding: 10, borderRadius: 9, fontSize: 11 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, stat: { flexGrow: 1, flexBasis: '46%', backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 13, padding: 13, gap: 5, ...tokens.shadow.card }, statValue: { color: C.primary, fontSize: 22, fontWeight: '900' }, statLabel: { color: C.inkMuted, fontSize: 10, fontWeight: '700' }, card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 15, padding: 15, gap: 12, ...tokens.shadow.card }, section: { color: C.ink, fontSize: 15, fontWeight: '900' }, item: { borderTopWidth: 1, borderTopColor: C.border, paddingTop: 12, gap: 9 }, itemTop: { flexDirection: 'row', alignItems: 'center', gap: 8 }, name: { color: C.ink, fontSize: 12, fontWeight: '900' }, tag: { color: C.primary, backgroundColor: C.primarySoft, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7, fontSize: 9, fontWeight: '800' }, body: { color: C.inkMuted, fontSize: 11, lineHeight: 17 }, actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, action: { backgroundColor: C.primary, borderRadius: 9, minHeight: 38, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' }, actionSecondary: { backgroundColor: C.surfaceMuted, borderWidth: 1, borderColor: C.border }, actionText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900' }, actionTextSecondary: { color: C.primary }, row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 10 }, amount: { color: C.primary, fontSize: 12, fontWeight: '900' }, note: { color: C.warning, fontSize: 10, lineHeight: 15, backgroundColor: C.warningSoft, padding: 10, borderRadius: 9 }, footer: { color: C.inkSubtle, fontSize: 10, textAlign: 'center', paddingVertical: 6 },
 });

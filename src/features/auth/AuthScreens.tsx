@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
   View,
+  useColorScheme,
 } from 'react-native';
 import { Icon } from '../../components/Icon';
 import { signInWithEmail, signUpWithEmail, type AuthLocale } from '../../lib/services/auth';
@@ -224,7 +225,7 @@ const styles = StyleSheet.create({
   brandMarkText: { color: '#FFFFFF', fontSize: 22, fontWeight: '900' },
   brandName: { color: C.ink, fontWeight: '900', fontSize: 17, letterSpacing: 1.4 },
   brandTag: { color: C.inkSubtle, fontWeight: '800', fontSize: 9, letterSpacing: 1.1, marginTop: 2 },
-  card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 22, padding: 24, gap: 16, ...tokens.shadow.card },
+  card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 26, padding: 25, gap: 17, ...tokens.shadow.card },
   headerIcon: { width: 48, height: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: C.primarySoft },
   title: { color: C.ink, fontSize: 28, fontWeight: '900', letterSpacing: -0.6 },
   subtitle: { color: C.inkMuted, fontSize: 13, lineHeight: 20, marginTop: -8 },
@@ -235,7 +236,7 @@ const styles = StyleSheet.create({
   tabTextActive: { color: C.primary },
   field: { gap: 7 },
   label: { color: C.ink, fontSize: 11, fontWeight: '800' },
-  input: { minHeight: 49, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 11, paddingHorizontal: 13, color: C.ink, backgroundColor: C.surface, fontSize: 13 },
+  input: { minHeight: 49, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 14, paddingHorizontal: 14, color: C.ink, backgroundColor: C.surface, fontSize: 13 },
   passwordWrap: { position: 'relative', justifyContent: 'center' },
   passwordInput: { paddingEnd: 47 },
   eyeButton: { position: 'absolute', right: 5, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
@@ -243,7 +244,7 @@ const styles = StyleSheet.create({
   errorText: { color: C.danger, flex: 1, fontSize: 11, lineHeight: 16 },
   notice: { backgroundColor: C.successSoft, borderRadius: 10, padding: 11, flexDirection: 'row', gap: 8, alignItems: 'center' },
   noticeText: { color: C.ink, flex: 1, fontSize: 11, lineHeight: 17 },
-  submit: { backgroundColor: C.primary, minHeight: 51, borderRadius: 12, paddingHorizontal: 17, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10, marginTop: 2 },
+  submit: { backgroundColor: C.primary, minHeight: 51, borderRadius: 15, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10, marginTop: 2 },
   submitText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
   disabled: { opacity: 0.65 },
   pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
   switchText: { color: C.primary, fontSize: 11, fontWeight: '800', textAlign: 'center' },
   secureLine: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 7 },
   secureText: { color: C.inkSubtle, fontSize: 10 },
-  sessionCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 22, padding: 25, gap: 17, ...tokens.shadow.card },
+  sessionCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 26, padding: 26, gap: 18, ...tokens.shadow.card },
   sessionIcon: { width: 58, height: 58, borderRadius: 18, backgroundColor: C.successSoft, alignItems: 'center', justifyContent: 'center' },
   emailCard: { backgroundColor: C.surfaceMuted, borderRadius: 12, padding: 13, flexDirection: 'row', alignItems: 'center', gap: 10 },
   emailText: { color: C.ink, fontSize: 12, fontWeight: '700', flex: 1 },

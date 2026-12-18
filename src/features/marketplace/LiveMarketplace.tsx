@@ -428,7 +428,7 @@ export function LiveMarketplace({ session, locale, onLocaleChange, themeMode, on
             <View><Text style={styles.brandName}>WORKNOW</Text><Text style={styles.brandSub}>{copy.brandSub}</Text></View>
           </View>
           <View style={styles.headerActions}>
-            <Pressable accessibilityRole="button" accessibilityLabel={locale === 'he' ? 'שינוי מראה' : locale === 'en' ? 'Change appearance' : 'Cambiar apariencia'} onPress={() => onThemeModeChange(themeMode === 'system' ? 'light' : themeMode === 'light' ? 'dark' : 'system')} style={styles.langButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel={locale === 'he' ? 'שינוי מראה' : locale === 'en' ? 'Change appearance' : 'Cambiar apariencia'} onPress={() => onThemeModeChange(themeMode === 'system' ? 'light' : themeMode === 'light' ? 'dark' : 'system')} style={styles.themeButton}>
               <Icon name="settings" size={15} color={C.primary} />
               <Text style={styles.langText}>{themeMode === 'system' ? 'AUTO' : themeMode.toUpperCase()}</Text>
             </Pressable>
@@ -582,6 +582,7 @@ function getCachedStyles() {
   brandSub: { color: C.inkSubtle, fontSize: 10, marginTop: 3 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   langButton: { minWidth: 40, height: 38, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
+  themeButton: { minWidth: 72, height: 38, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   langText: { color: C.primary, fontSize: 11, fontWeight: '900' },
   signOutButton: { width: 40, height: 38, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 20, paddingBottom: 50, gap: 17 },

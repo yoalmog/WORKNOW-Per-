@@ -317,6 +317,8 @@ export default function App() {
         session={session}
         locale={locale}
         onLocaleChange={setLocale}
+        themeMode={themeMode}
+        onThemeModeChange={changeThemeMode}
         onSignOut={() => {
           void signOut().catch((error) => {
             const message = error instanceof Error ? error.message : 'No se pudo cerrar la sesión.';

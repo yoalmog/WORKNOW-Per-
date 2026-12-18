@@ -21,6 +21,7 @@ import { LocationPicker, type Coordinates } from '../location/LocationPicker';
 import { registerPushDevice } from '../../lib/services/notifications';
 import { createMercadoPagoCheckout, startMercadoPagoConnection } from '../../lib/payments/mercadoPago';
 import { tokens } from '../../theme/tokens';
+import { getActivePalette } from '../../theme/theme';
 import type { AppRole, JobStatus, PaymentMethod } from '../../types/database';
 import { requireSupabase } from '../../lib/supabase';
 import { signOut } from '../../lib/services/auth';
@@ -89,7 +90,15 @@ const COPY: Record<Locale, Copy> = {
 };
 
 const CATEGORY_ICON: Record<string, string> = { plumbing: 'wrench', electricity: 'zap', repairs: 'toolbox', cleaning: 'spray', painting: 'paintbrush', gardening: 'leaf', moving: 'package', 'appliance-repair': 'settings' };
-const C = tokens.color;
+let C: any = getActivePalette();
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
 const NEXT_PROVIDER_STATUS: Partial<Record<JobStatus, JobStatus>> = { confirmed: 'en_route', en_route: 'arrived', arrived: 'in_progress', in_progress: 'awaiting_customer_approval' };
 
 function money(value: number) {
@@ -634,3 +643,9 @@ const styles = StyleSheet.create({
   footerBrand: { color: C.ink, fontSize: 12, fontWeight: '900', letterSpacing: 1 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
 });
+    cachedStyleTheme = key;
+  }
+  return cachedStyles;
+}
+const styles: any = new Proxy({}, { get: (_target, property) => getCachedStyles()[property as string] });
+

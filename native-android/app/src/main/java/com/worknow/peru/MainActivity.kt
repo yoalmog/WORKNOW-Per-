@@ -191,36 +191,113 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
 private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onSignOut: () -> Unit) {
     val scope = rememberCoroutineScope()
     var signingOut by remember { mutableStateOf(false) }
+    var loadingJobs by remember { mutableStateOf(true) }
+    var jobs by remember { mutableStateOf<List<com.worknow.peru.auth.NativeJob>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
+
+    fun refreshJobs() {
+        loadingJobs = true
+        error = null
+        scope.launch {
+            try {
+                jobs = auth.myJobs()
+            } catch (e: Exception) {
+                error = e.message ?: "No se pudieron cargar tus solicitudes."
+            } finally {
+                loadingJobs = false
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) { refreshJobs() }
+
     Scaffold(topBar = {
-        TopAppBar(title = { Text("WORKNOW", fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary) }, actions = {
-            TextButton(enabled = !signingOut, onClick = {
-                signingOut = true
-                scope.launch {
-                    try { auth.signOut(); onSignOut() }
-                    catch (e: Exception) { error = e.message ?: "No se pudo cerrar sesión." }
-                    finally { signingOut = false }
+        TopAppBar(
+            title = {
+                Column {
+                    Text("WORKNOW", fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                    Text("Tu marketplace de servicios", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            }) { Text(if (signingOut) "..." else "SALIR") }
-        })
+            },
+            actions = {
+                TextButton(onClick = { refreshJobs() }, enabled = !loadingJobs) { Text("ACTUALIZAR") }
+                TextButton(enabled = !signingOut, onClick = {
+                    signingOut = true
+                    scope.launch {
+                        try { auth.signOut(); onSignOut() }
+                        catch (e: Exception) { error = e.message ?: "No se pudo cerrar sesión." }
+                        finally { signingOut = false }
+                    }
+                }) { Text(if (signingOut) "..." else "SALIR") }
+            }
+        )
     }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Hola", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text("Hola 👋", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("¿Qué necesitas resolver hoy?", style = MaterialTheme.typography.titleLarge)
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Card { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Publica un trabajo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Describe el servicio, indica tu zona y define tu oferta.")
-                Button(onClick = onCreateJob, modifier = Modifier.fillMaxWidth()) { Text("CREAR SOLICITUD") }
-            } }
-            Card { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Tus solicitudes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Aquí aparecerán tus trabajos y el estado de cada solicitud.")
-            } }
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Publica un trabajo", style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("Describe el servicio, indica tu zona y define tu oferta.",
+                        color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Button(onClick = onCreateJob, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                        Text("CREAR SOLICITUD")
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text("Tus solicitudes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.weight(1f))
+                Text(jobs.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            error?.let {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+                }
+            }
+            if (loadingJobs) {
+                Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (jobs.isEmpty() && error == null) {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Todavía no tienes solicitudes", fontWeight = FontWeight.SemiBold)
+                        Text("Cuando publiques tu primer trabajo, aquí podrás seguir su estado.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            } else {
+                jobs.forEach { job ->
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text(job.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(job.description, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(job.city, style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.weight(1f))
+                                Text("S/ ${job.offeredPrice}", fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary)
+                            }
+                            AssistChip(onClick = {}, label = { Text(job.status.replace('_', ' ').uppercase()) })
+                        }
+                    }
+                }
+            }
         }
     }
 }
-
 
 
 @Composable

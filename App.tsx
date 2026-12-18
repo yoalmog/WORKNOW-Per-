@@ -13,6 +13,7 @@ import {
   TextInput,
   View,
   useWindowDimensions,
+  useColorScheme,
 } from 'react-native';
 import { Icon, IconName } from './src/components/Icon';
 import { AuthScreen } from './src/features/auth/AuthScreens';
@@ -205,6 +206,7 @@ function MetricCard({ icon, value, label, tone = 'green' }: { icon: IconName; va
 
 export default function App() {
   const { width } = useWindowDimensions();
+  const colorScheme = useColorScheme();
   const isDesktop = width >= 1024;
   const isTablet = width >= 700 && width < 1024;
   const isMobile = width < 700;
@@ -714,7 +716,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'} />
       <View style={[styles.appShell, isRtl && styles.rtlLayout]}>
         <View style={styles.topBar}>
           <Pressable accessibilityRole="button" accessibilityLabel="WORKNOW inicio" onPress={() => { setPage('home'); setMode('customer'); }} style={styles.brand}>
@@ -827,7 +829,7 @@ const styles = StyleSheet.create({
   pillTextBlue: { color: C.info },
   pillTextAmber: { color: C.warning },
   pillTextRed: { color: C.danger },
-  hero: { backgroundColor: C.navy, borderRadius: 24, minHeight: 300, padding: 30, flexDirection: 'row', alignItems: 'stretch', overflow: 'hidden', gap: 24 },
+  hero: { backgroundColor: C.navy, borderRadius: 28, minHeight: 300, padding: 30, flexDirection: 'row', alignItems: 'stretch', overflow: 'hidden', gap: 24 },
   heroTablet: { padding: 23, minHeight: 265 },
   heroCopy: { flex: 1, alignItems: 'flex-start', justifyContent: 'center', gap: 14, zIndex: 1 },
   heroTitle: { color: '#FFFFFF', fontSize: 37, fontWeight: '900', lineHeight: 44, letterSpacing: -1.1, maxWidth: 530 },
@@ -1026,7 +1028,7 @@ const styles = StyleSheet.create({
   metricIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   metricValue: { color: C.ink, fontSize: 20, fontWeight: '900', fontVariant: ['tabular-nums'] },
   metricLabel: { color: C.inkSubtle, fontSize: 10, fontWeight: '700', marginTop: 4 },
-  requestCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 17, padding: 19, gap: 12, ...tokens.shadow.card },
+  requestCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 21, padding: 21, gap: 12, ...tokens.shadow.card },
   requestHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   requestPrice: { color: C.primary, fontSize: 19, fontWeight: '900' },
   requestTitle: { color: C.ink, fontSize: 18, fontWeight: '900' },

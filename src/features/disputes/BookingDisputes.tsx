@@ -9,14 +9,6 @@ type Dispute = { id: string; booking_id: string; reason: string; description: st
 type Props = { client: SupabaseClient; bookings: Booking[]; userId: string; locale: 'es' | 'en' | 'he'; onSubmitted?: () => void };
 
 let C: any = getActivePalette();
-let cachedStyles: any;
-let cachedStyleTheme = '';
-function getCachedStyles() {
-  const palette = getActivePalette();
-  const key = palette.canvas;
-  if (!cachedStyles || cachedStyleTheme !== key) {
-    C = palette;
-    cachedStyles = StyleSheet.create({
 export function BookingDisputes({ client, bookings, userId, locale, onSubmitted }: Props) {
   const he = locale === 'he';
   const [selected, setSelected] = useState(bookings[0]?.id ?? '');
@@ -89,7 +81,14 @@ export function BookingDisputes({ client, bookings, userId, locale, onSubmitted 
     </View>
   </View>;
 }
-const s = StyleSheet.create({
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
   stack: { gap: 12 }, card: { backgroundColor: C.surface, borderColor: C.border, borderWidth: 1, borderRadius: 15, padding: 14, gap: 10 },
   title: { color: C.ink, fontSize: 17, fontWeight: '900' }, section: { color: C.ink, fontSize: 14, fontWeight: '900' }, muted: { color: C.inkMuted, fontSize: 11, lineHeight: 17 },
   empty: { color: C.inkMuted, fontSize: 12, paddingVertical: 10 }, label: { color: C.ink, fontSize: 11, fontWeight: '800' },

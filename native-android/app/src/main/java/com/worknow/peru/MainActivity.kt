@@ -40,6 +40,7 @@ private object Routes {
     const val Home = "home"
     const val CreateJob = "create-job"
     const val JobCreated = "job-created"
+    const val ProviderApplication = "provider-application"
 }
 
 @Composable
@@ -66,6 +67,7 @@ private fun WorknowApp() {
             HomeScreen(
                 auth = auth,
                 onCreateJob = { nav.navigate(Routes.CreateJob) },
+                onProviderApply = { nav.navigate(Routes.ProviderApplication) },
                 onSignOut = { nav.navigate(Routes.Welcome) { popUpTo(Routes.Home) { inclusive = true } } }
             )
         }
@@ -76,6 +78,7 @@ private fun WorknowApp() {
                 onCreated = { nav.navigate(Routes.JobCreated) { popUpTo(Routes.CreateJob) { inclusive = true } } }
             )
         }
+        composable(Routes.ProviderApplication) { ProviderApplicationScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.JobCreated) {
             JobCreatedScreen(onDone = {
                 nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }
@@ -188,7 +191,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onSignOut: () -> Unit) {
+private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onSignOut: () -> Unit) {
     val scope = rememberCoroutineScope()
     var signingOut by remember { mutableStateOf(false) }
     var loadingJobs by remember { mutableStateOf(true) }
@@ -252,6 +255,16 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onSignOut: (
                     Button(onClick = onCreateJob, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                         Text("CREAR SOLICITUD")
                     }
+                }
+            }
+            OutlinedCard(Modifier.fillMaxWidth(), onClick = onProviderApply) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("¿Quieres trabajar con WORKNOW?", fontWeight = FontWeight.Bold)
+                        Text("Solicita la revisión de tu perfil profesional.", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text("SOLICITAR →", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -467,6 +480,96 @@ private fun CreateJobScreen(
                 if (submitting) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                 else Text("PUBLICAR SOLICITUD")
             }
+        }
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
+    var categories by remember { mutableStateOf<List<com.worknow.peru.auth.WorkCategory>>(emptyList()) }
+    var selectedIds by remember { mutableStateOf(setOf<String>()) }
+    var headline by remember { mutableStateOf("") }
+    var bio by remember { mutableStateOf("") }
+    var experience by remember { mutableStateOf("") }
+    var existingStatus by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var submitting by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var submitted by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        try {
+            categories = auth.activeCategories()
+            existingStatus = auth.providerApplicationStatus()
+        } catch (e: Exception) {
+            error = e.message ?: "No se pudo cargar el formulario."
+        } finally { loading = false }
+    }
+
+    Scaffold(topBar = {
+        TopAppBar(title = { Text("Registro profesional", fontWeight = FontWeight.Bold) },
+            navigationIcon = { TextButton(onClick = onBack, enabled = !submitting) { Text("← Volver") } })
+    }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text("Trabaja con WORKNOW", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Completa tu perfil. El equipo revisará la solicitud y asignará el rol profesional desde el servidor.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (loading) {
+                Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            } else if (existingStatus != null) {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Tu solicitud ya existe", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("Estado: ${existingStatus!!.first.replace('_', ' ').uppercase()}",
+                            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        existingStatus!!.second?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Text("No necesitas enviar otra solicitud. Puedes volver a consultar más adelante.")
+                    }
+                }
+            } else {
+                OutlinedTextField(headline, { headline = it }, Modifier.fillMaxWidth(),
+                    label = { Text("Especialidad / título profesional") }, singleLine = true, enabled = !submitting)
+                OutlinedTextField(bio, { bio = it }, Modifier.fillMaxWidth(),
+                    label = { Text("Describe tus servicios y experiencia") }, minLines = 4, enabled = !submitting)
+                OutlinedTextField(experience, { experience = it }, Modifier.fillMaxWidth(),
+                    label = { Text("Años de experiencia y referencias (opcional)") }, minLines = 2, enabled = !submitting)
+                Text("Categorías de servicio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                categories.forEach { category ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = selectedIds.contains(category.id), onCheckedChange = { checked ->
+                            selectedIds = if (checked) selectedIds + category.id else selectedIds - category.id
+                        }, enabled = !submitting)
+                        Text(category.nameEs)
+                    }
+                }
+                Text("La aprobación y los permisos de proveedor no se pueden activar desde el teléfono. Solo un administrador puede verificarlos.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                Button(onClick = {
+                    submitting = true
+                    error = null
+                    scope.launch {
+                        try {
+                            auth.submitProviderApplication(headline, bio, experience, selectedIds.toList())
+                            submitted = true
+                            existingStatus = "submitted" to null
+                        } catch (e: Exception) {
+                            error = e.message ?: "No se pudo enviar la solicitud."
+                        } finally { submitting = false }
+                    }
+                }, enabled = !submitting && !loading && categories.isNotEmpty() &&
+                    headline.trim().length in 4..100 && bio.trim().length >= 20 && selectedIds.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth().height(54.dp)) {
+                    if (submitting) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+                    else Text("ENVIAR PARA REVISIÓN")
+                }
+            }
+            if (submitted) Text("¡Solicitud enviada! Recibirás el acceso profesional después de la aprobación administrativa.",
+                color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
     }
 }

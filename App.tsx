@@ -1,5 +1,6 @@
 import '@expo/metro-runtime';
 import React, { useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ActivityIndicator,
   Alert,
@@ -22,6 +23,7 @@ import { isSupabaseConfigured, supabase } from './src/lib/supabase';
 import { signOut } from './src/lib/services/auth';
 import type { Session } from '@supabase/supabase-js';
 import { tokens } from './src/theme/tokens';
+import { getActivePalette, getActiveTheme, setActiveTheme, type ThemeMode } from './src/theme/theme';
 
 type Mode = 'customer' | 'provider' | 'admin';
 type Locale = 'es' | 'en' | 'he';
@@ -61,7 +63,15 @@ type Job = {
   createdAt: string;
 };
 
-const C = tokens.color;
+let C: any = getActivePalette();
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
 const PROVIDERS: Provider[] = [
   { id: 'pro-1', name: 'Carlos Mendoza', trade: 'Plomero certificado', rating: 4.9, jobs: 186, distance: '1.2 km', eta: '12 min', verified: true, initials: 'CM', tint: '#E4EFE9' },
   { id: 'pro-2', name: 'Luis Quispe', trade: 'Técnico de mantenimiento', rating: 4.8, jobs: 124, distance: '2.4 km', eta: '18 min', verified: true, initials: 'LQ', tint: '#E8EDF7' },
@@ -207,6 +217,9 @@ function MetricCard({ icon, value, label, tone = 'green' }: { icon: IconName; va
 export default function App() {
   const { width } = useWindowDimensions();
   const colorScheme = useColorScheme();
+  const [themeMode, setThemeMode] = useState<ThemeMode>('system');
+  const resolvedTheme = themeMode === 'system' ? (colorScheme === 'dark' ? 'dark' : 'light') : themeMode;
+  setActiveTheme(themeMode, colorScheme);
   const isDesktop = width >= 1024;
   const isTablet = width >= 700 && width < 1024;
   const isMobile = width < 700;
@@ -231,6 +244,17 @@ export default function App() {
   const [fieldError, setFieldError] = useState('');
   const [paymentRecorded, setPaymentRecorded] = useState(false);
   const [cashReported, setCashReported] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem('worknow-theme-mode').then((saved) => {
+      if (saved === 'system' || saved === 'light' || saved === 'dark') setThemeMode(saved);
+    }).catch(() => undefined);
+  }, []);
+
+  const changeThemeMode = (next: ThemeMode) => {
+    setThemeMode(next);
+    void AsyncStorage.setItem('worknow-theme-mode', next).catch(() => undefined);
+  };
 
   const t = (key: string) => COPY[locale][key] ?? COPY.es[key] ?? key;
   const isRtl = locale === 'he';
@@ -696,6 +720,15 @@ export default function App() {
       <View style={styles.profileSection}>
         <View style={styles.profileRow}><View style={styles.profileRowIcon}><Icon name="users" size={18} color={C.primary} /></View><View style={styles.profileRowCopy}><Text style={styles.profileRowTitle}>{t('accountRole')}</Text><Text style={styles.profileRowSub}>{t(mode === 'customer' ? 'customer' : mode === 'provider' ? 'provider' : 'adminMode')}</Text></View></View>
         <View style={styles.profileDivider} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Theme appearance" onPress={() => changeThemeMode(themeMode === 'system' ? 'light' : themeMode === 'light' ? 'dark' : 'system')} style={styles.profileRow}>
+          <View style={styles.profileRowIcon}><Icon name="moon" size={18} color={C.primary} /></View>
+          <View style={styles.profileRowCopy}>
+            <Text style={styles.profileRowTitle}>{locale === 'he' ? 'מראה האפליקציה' : locale === 'en' ? 'App appearance' : 'Apariencia de la app'}</Text>
+            <Text style={styles.profileRowSub}>{themeMode === 'system' ? (locale === 'he' ? 'לפי המכשיר' : locale === 'en' ? 'System' : 'Sistema') : themeMode === 'dark' ? (locale === 'he' ? 'כהה' : locale === 'en' ? 'Dark' : 'Oscuro') : (locale === 'he' ? 'בהיר' : locale === 'en' ? 'Light' : 'Claro')}</Text>
+          </View>
+          <View style={styles.themeModePill}><Text style={styles.themeModePillText}>{themeMode === 'system' ? 'AUTO' : themeMode.toUpperCase()}</Text></View>
+        </Pressable>
+        <View style={styles.profileDivider} />
         <Pressable accessibilityRole="button" onPress={() => setLocale((current) => current === 'es' ? 'en' : current === 'en' ? 'he' : 'es')} style={styles.profileRow}><View style={styles.profileRowIcon}><Icon name="globe" size={18} color={C.primary} /></View><View style={styles.profileRowCopy}><Text style={styles.profileRowTitle}>{t('preferredLanguage')}</Text><Text style={styles.profileRowSub}>{locale.toUpperCase()}</Text></View><Icon name="chevron-right" size={17} color={C.inkSubtle} /></Pressable>
         <View style={styles.profileDivider} />
         <View style={styles.profileRow}><View style={styles.profileRowIcon}><Icon name="map-pin" size={18} color={C.primary} /></View><View style={styles.profileRowCopy}><Text style={styles.profileRowTitle}>{t('serviceCity')}</Text><Text style={styles.profileRowSub}>{t('cityName')}</Text></View></View>
@@ -716,7 +749,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'} />
+      <StatusBar barStyle={resolvedTheme === 'dark' ? 'light-content' : 'dark-content'} />
       <View style={[styles.appShell, isRtl && styles.rtlLayout]}>
         <View style={styles.topBar}>
           <Pressable accessibilityRole="button" accessibilityLabel="WORKNOW inicio" onPress={() => { setPage('home'); setMode('customer'); }} style={styles.brand}>
@@ -763,7 +796,7 @@ export default function App() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesPlaceholder = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: C.canvas },
   authLoading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 13, padding: 24 },
   appShell: { flex: 1, backgroundColor: C.canvas },
@@ -1068,6 +1101,8 @@ const styles = StyleSheet.create({
   profileRowTitle: { color: C.ink, fontSize: 11, fontWeight: '900' },
   profileRowSub: { color: C.inkSubtle, fontSize: 10, lineHeight: 15 },
   profileDivider: { height: 1, backgroundColor: C.border },
+  themeModePill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: C.primarySoft },
+  themeModePillText: { color: C.primary, fontSize: 9, fontWeight: '900' },
   footer: { paddingTop: 17, borderTopWidth: 1, borderTopColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   footerText: { color: C.inkSubtle, fontSize: 9 },
   demoBanner: { minHeight: 34, paddingHorizontal: 15, paddingVertical: 7, backgroundColor: C.warningSoft, borderTopWidth: 1, borderTopColor: '#F1E3C8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
@@ -1082,3 +1117,9 @@ const styles = StyleSheet.create({
   rtl: { textAlign: 'right', writingDirection: 'rtl' },
   rtlLayout: { direction: 'rtl' },
 });
+    cachedStyleTheme = key;
+  }
+  return cachedStyles;
+}
+const styles: any = new Proxy({}, { get: (_target, property) => getCachedStyles()[property as string] });
+

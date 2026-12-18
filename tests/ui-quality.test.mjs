@@ -28,12 +28,22 @@ test('UI code uses SVG icons instead of emoji iconography', async () => {
   assert.match(app, /from '\.\/src\/components\/Icon'/);
 });
 
-test('core text and action colors meet WCAG AA contrast against white', async () => {
+test('light and dark semantic text/action colors meet WCAG AA contrast', async () => {
   const tokens = await read('src/theme/tokens.ts');
-  const colors = [...tokens.matchAll(/(ink|inkMuted|inkSubtle|primary): '#([0-9A-Fa-f]{6})'/g)];
-  assert.equal(colors.length, 4, 'Expected all four semantic text/action tokens');
-  for (const [, name, hex] of colors) {
-    assert.ok(contrast(`#${hex}`, '#FFFFFF') >= 4.5, `${name} must meet 4.5:1 contrast`);
+  const light = tokens.match(/color:\\s*{([\\s\\S]*?)\\n\\s*},\\s*dark:/)?.[1];
+  const dark = tokens.match(/dark:\\s*{([\\s\\S]*?)\\n\\s*},\\s*radius:/)?.[1];
+  assert.ok(light, 'Light semantic palette must exist');
+  assert.ok(dark, 'Dark semantic palette must exist');
+
+  for (const [label, palette, background] of [
+    ['light', light, '#FFFFFF'],
+    ['dark', dark, '#121C2D'],
+  ]) {
+    const colors = [...palette.matchAll(/(ink|inkMuted|inkSubtle|primary): '#([0-9A-Fa-f]{6})'/g)];
+    assert.equal(colors.length, 4, `Expected all four semantic text/action tokens in ${label} palette`);
+    for (const [, name, hex] of colors) {
+      assert.ok(contrast(`#${hex}`, background) >= 4.5, `${label} ${name} must meet 4.5:1 contrast`);
+    }
   }
 });
 

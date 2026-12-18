@@ -146,6 +146,7 @@ private fun SignInScreen(onBack: () -> Unit, onContinue: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeScreen(onProfile: () -> Unit) {
     Scaffold(

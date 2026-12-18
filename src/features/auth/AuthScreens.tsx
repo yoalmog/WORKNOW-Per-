@@ -18,14 +18,6 @@ import { tokens } from '../../theme/tokens';
 import { getActivePalette } from '../../theme/theme';
 
 let C: any = getActivePalette();
-let cachedStyles: any;
-let cachedStyleTheme = '';
-function getCachedStyles() {
-  const palette = getActivePalette();
-  const key = palette.canvas;
-  if (!cachedStyles || cachedStyleTheme !== key) {
-    C = palette;
-    cachedStyles = StyleSheet.create({
 type AuthMode = 'sign_in' | 'sign_up';
 
 const COPY: Record<AuthLocale, Record<string, string>> = {
@@ -214,7 +206,14 @@ function Field({ label, value, onChangeText, placeholder, rtl, keyboardType, aut
   );
 }
 
-const styles = StyleSheet.create({
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.canvas },
   keyboard: { flex: 1 },
   scroll: { minHeight: '100%', justifyContent: 'center', padding: 22 },

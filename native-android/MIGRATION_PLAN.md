@@ -1,6 +1,6 @@
 # Native Android migration plan
 
-Target branch: `native-android-kotlin`
+Target branch: `native-provider-marketplace`
 
 ## Compatibility contract
 
@@ -27,7 +27,7 @@ The native app must keep the existing backend contract. The implementation must 
 1. **Native foundation (implemented):** isolated Gradle project, Compose theme, navigation shell and independent CI APK build.
 2. **Backend foundation (implemented for REST/Auth):** existing Supabase project configuration, public publishable key only, encrypted session persistence, token refresh, sign-out and authenticated PostgREST/RPC calls.
 3. **Customer MVP (implemented):** email/password registration and sign-in, server-triggered customer role, active category loading, job creation through the existing `create_job` RPC, and the signed-in customer's own job list under existing RLS.
-4. **Provider and full marketplace parity (next):** provider onboarding and server-derived role routing, provider queue, candidate claim/approve/reject, status progression and cancellation.
+4. **Provider onboarding (implemented):** native professional application form, category selection, authenticated submission to the existing `provider_applications` table, status display, and server-controlled approval (no client role escalation). Provider job queue, candidate claim/approve/reject, status progression and cancellation remain next.
 5. **Location:** map selection, GPS permission handling, private coordinate submission and map attribution.
 6. **Booking communication:** participant-scoped chat, Realtime and native push notifications.
 7. **Payments and operations:** Mercado Pago checkout handoff, cash confirmation, disputes and admin views.

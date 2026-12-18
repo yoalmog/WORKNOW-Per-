@@ -15,8 +15,17 @@ import { Icon } from '../../components/Icon';
 import { signInWithEmail, signUpWithEmail, type AuthLocale } from '../../lib/services/auth';
 import { hasAuthValidationErrors, validateAuthInput } from '../../domain/authValidation';
 import { tokens } from '../../theme/tokens';
+import { getActivePalette } from '../../theme/theme';
 
-const C = tokens.color;
+let C: any = getActivePalette();
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
 type AuthMode = 'sign_in' | 'sign_up';
 
 const COPY: Record<AuthLocale, Record<string, string>> = {
@@ -258,3 +267,9 @@ const styles = StyleSheet.create({
   signOut: { borderWidth: 1, borderColor: C.border, minHeight: 46, borderRadius: 11, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   signOutText: { color: C.danger, fontSize: 12, fontWeight: '800' },
 });
+    cachedStyleTheme = key;
+  }
+  return cachedStyles;
+}
+const styles: any = new Proxy({}, { get: (_target, property) => getCachedStyles()[property as string] });
+

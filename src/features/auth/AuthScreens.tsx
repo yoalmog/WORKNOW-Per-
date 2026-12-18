@@ -6,6 +6,7 @@ import {
   Pressable,
   SafeAreaView,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -15,7 +16,7 @@ import { Icon } from '../../components/Icon';
 import { signInWithEmail, signUpWithEmail, type AuthLocale } from '../../lib/services/auth';
 import { hasAuthValidationErrors, validateAuthInput } from '../../domain/authValidation';
 import { tokens } from '../../theme/tokens';
-import { getActivePalette } from '../../theme/theme';
+import { getActivePalette, getActiveTheme } from '../../theme/theme';
 
 let C: any = getActivePalette();
 type AuthMode = 'sign_in' | 'sign_up';
@@ -93,6 +94,7 @@ export function AuthScreen({ locale, onLocaleChange }: { locale: AuthLocale; onL
 
   return (
     <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle={getActiveTheme() === 'dark' ? 'light-content' : 'dark-content'} />
       <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={[styles.shell, rtl && styles.rtl]}>
@@ -165,6 +167,7 @@ export function AuthenticatedSessionScreen({ email, locale, onLocaleChange, onSi
   const rtl = locale === 'he';
   return (
     <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle={getActiveTheme() === 'dark' ? 'light-content' : 'dark-content'} />
       <View style={[styles.sessionShell, rtl && styles.rtl]}>
         <View style={styles.brandHeader}>
           <View style={styles.brandRow}>

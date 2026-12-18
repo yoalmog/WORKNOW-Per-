@@ -1,7 +1,6 @@
 package com.worknow.peru.auth
 
 import android.content.Context
-import android.util.Base64
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.worknow.peru.BuildConfig

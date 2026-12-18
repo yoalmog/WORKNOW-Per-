@@ -124,6 +124,64 @@ class SupabaseAuth(context: Context) {
         }
     }
 
+
+    private suspend fun insert(path: String, body: JSONObject, bearer: String) = withContext(Dispatchers.IO) {
+        ensureConfigured()
+        val connection = (URL("$baseUrl$path").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15000
+            readTimeout = 20000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("Prefer", "return=minimal")
+            setRequestProperty("apikey", apiKey)
+            setRequestProperty("Authorization", "Bearer $bearer")
+        }
+        try {
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val status = connection.responseCode
+            if (status !in 200..299) {
+                val response = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val json = runCatching { JSONObject(response) }.getOrNull()
+                val message = json?.optString("message").orEmpty()
+                    .ifBlank { json?.optString("details").orEmpty() }
+                    .ifBlank { "Request failed (HTTP $status)." }
+                throw IllegalStateException(message)
+            }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    suspend fun providerApplicationStatus(): Pair<String, String?>? {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val encodedId = java.net.URLEncoder.encode(session.userId, "UTF-8")
+        val json = get("/rest/v1/provider_applications?select=status,reviewer_note&user_id=eq.$encodedId&limit=1", session.accessToken)
+        val rows = org.json.JSONArray(json)
+        if (rows.length() == 0) return null
+        val row = rows.getJSONObject(0)
+        return row.optString("status") to row.optString("reviewer_note").takeIf { it.isNotBlank() }
+    }
+
+    suspend fun submitProviderApplication(headline: String, bio: String, experience: String, categoryIds: List<String>) {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        require(headline.trim().length in 4..100) { "Enter a professional title (4–100 characters)." }
+        require(bio.trim().length >= 20) { "Describe your services in at least 20 characters." }
+        require(categoryIds.isNotEmpty()) { "Select at least one service category." }
+        val ids = org.json.JSONArray().apply { categoryIds.distinct().forEach { put(it) } }
+        insert(
+            "/rest/v1/provider_applications",
+            JSONObject()
+                .put("user_id", session.userId)
+                .put("requested_headline", headline.trim())
+                .put("requested_bio", bio.trim())
+                .put("experience_summary", experience.trim().ifBlank { JSONObject.NULL })
+                .put("requested_category_ids", ids)
+                .put("status", "submitted"),
+            session.accessToken
+        )
+    }
+
     suspend fun activeCategories(): List<WorkCategory> {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val json = get(

@@ -49,3 +49,29 @@ System sans-serif for native platform quality. Spanish default. Heading weights 
 
 ## Iconography
 Use consistent 1.8px stroke SVG icons. No emoji as UI icons. Keep decorative icons inaccessible to screen readers; icon-only actions require accessible labels.
+
+## Key Effects & Motion
+- Elevation: subtle box-shadow on raised elements (e.g., `0 2px 4px rgba(0,0,0,0.1)`) with focus-visible outline.
+- Hover/focus transitions: 150ms ease-out on background, color, and box-shadow; avoid long animations.
+- Reduced‑motion: respect `prefers-reduced-motion` by using instant state changes or simple opacity fades (< 100ms) for essential feedback.
+- Interaction timing: all non‑essential motion limited to 300ms; critical status updates (e.g., form validation) use immediate feedback.
+
+## Typography Pairing
+- Display/heading font: **Cormorant Garamond** (serif) for headings, weighted 700–800, set with tabular numerals for numeric values.
+- Body font: **Inter** (sans‑serif) for body text, weighted 400–500, line‑height 1.5, letter‑spacing 0.02em.
+- Label font: **Inter** weighted 600–700 for form labels and buttons.
+- Scale: headings 34/25/20 px; body 15/14 px; supporting 12/11 px. Spanish language defaults; adjust line‑height for accented characters.
+
+## Workflow & Guidelines
+- **Brand positioning:** Modern Premium Marketplace — clean, modern, professional, and trustworthy; green WORKNOW accent on neutral backgrounds.
+- **Color palette:** Brand green (`#087A55`), neutrals `#F5F7F5` (canvas), `#FFFFFF` (surface), subtle gray‑green `#F0F4F1`.
+- **Typography:** Spanish‑friendly sans‑serif (Inter) for body; Cormorant Garamond for headings; tabular numerals for prices/counts.
+- **Icons:** SVG only (Phosphor/Lucide/Heroicons); no emoji UI icons; decorative icons aria‑hidden, icon‑only actions have accessible labels.
+- **Responsiveness:** Mobile‑first; single‑column on phones, two‑column cards on tablet when min 320px, full sidebar on desktop.
+- **Animations:** Subtle, fast; respect `prefers-reduced-motion` with instant state changes or <100 ms opacity fades.
+- **Accessibility:** WCAG AA contrast (4.5:1 minimum); clear focus-visible states; form preservation on error; inline validation; avoid color‑only state communication.
+- **Language support:** Spanish (default), English, Hebrew (RTL); use logical CSS properties (`margin-inline`, `start/end`) for RTL readiness.
+- **Map integration:** Keep MapLibre / OpenFreeMap; do not alter Supabase, RLS, payment flows, auth, GPS, job posting, chat, or notifications.
+- **Critical constraints:** Do not rebuild WORKNOW Perú or replace working functionality; upgrade visual design incrementally while preserving all business logic.
+
+**Central design guidance:** The UI‑UX Pro Max skill (as described in SKILL.md) governs all design decisions for this project.

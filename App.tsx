@@ -64,14 +64,6 @@ type Job = {
 };
 
 let C: any = getActivePalette();
-let cachedStyles: any;
-let cachedStyleTheme = '';
-function getCachedStyles() {
-  const palette = getActivePalette();
-  const key = palette.canvas;
-  if (!cachedStyles || cachedStyleTheme !== key) {
-    C = palette;
-    cachedStyles = StyleSheet.create({
 const PROVIDERS: Provider[] = [
   { id: 'pro-1', name: 'Carlos Mendoza', trade: 'Plomero certificado', rating: 4.9, jobs: 186, distance: '1.2 km', eta: '12 min', verified: true, initials: 'CM', tint: '#E4EFE9' },
   { id: 'pro-2', name: 'Luis Quispe', trade: 'Técnico de mantenimiento', rating: 4.8, jobs: 124, distance: '2.4 km', eta: '18 min', verified: true, initials: 'LQ', tint: '#E8EDF7' },
@@ -796,7 +788,14 @@ export default function App() {
   );
 }
 
-const stylesPlaceholder = StyleSheet.create({
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: C.canvas },
   authLoading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 13, padding: 24 },
   appShell: { flex: 1, backgroundColor: C.canvas },

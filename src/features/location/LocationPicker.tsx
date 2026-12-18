@@ -7,14 +7,6 @@ export type Coordinates = { latitude: number; longitude: number; accuracy?: numb
 type Props = { locale: 'es' | 'en' | 'he'; value: Coordinates | null; onChange: (value: Coordinates) => void; label?: string };
 
 let C: any = getActivePalette();
-let cachedStyles: any;
-let cachedStyleTheme = '';
-function getCachedStyles() {
-  const palette = getActivePalette();
-  const key = palette.canvas;
-  if (!cachedStyles || cachedStyleTheme !== key) {
-    C = palette;
-    cachedStyles = StyleSheet.create({
 export function LocationPicker({ locale, value, onChange, label }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -51,7 +43,14 @@ export function LocationPicker({ locale, value, onChange, label }: Props) {
     {error ? <Text style={s.error}>{error}</Text> : null}
   </View>;
 }
-const s = StyleSheet.create({ card: { padding: 12, borderRadius: 12, backgroundColor: C.surfaceMuted, borderWidth: 1, borderColor: C.border, gap: 7 }, top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, title: { color: C.ink, fontSize: 12, fontWeight: '800' }, button: { backgroundColor: C.primary, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 9 }, buttonText: { color: '#fff', fontSize: 11, fontWeight: '800' }, disabled: { opacity: 0.5 }, coords: { color: C.ink, fontSize: 11, fontVariant: ['tabular-nums'] }, hint: { color: C.inkMuted, fontSize: 10, lineHeight: 15 }, link: { color: C.primary, fontSize: 11, fontWeight: '800' }, error: { color: C.danger, fontSize: 10 } });
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({ card: { padding: 12, borderRadius: 12, backgroundColor: C.surfaceMuted, borderWidth: 1, borderColor: C.border, gap: 7 }, top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, title: { color: C.ink, fontSize: 12, fontWeight: '800' }, button: { backgroundColor: C.primary, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 9 }, buttonText: { color: '#fff', fontSize: 11, fontWeight: '800' }, disabled: { opacity: 0.5 }, coords: { color: C.ink, fontSize: 11, fontVariant: ['tabular-nums'] }, hint: { color: C.inkMuted, fontSize: 10, lineHeight: 15 }, link: { color: C.primary, fontSize: 11, fontWeight: '800' }, error: { color: C.danger, fontSize: 10 } });
     cachedStyleTheme = key;
   }
   return cachedStyles;

@@ -2,12 +2,21 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { tokens } from '../../theme/tokens';
+import { getActivePalette } from '../../theme/theme';
 
 type Booking = { id: string; job_id: string; customer_id: string; provider_id: string; status: string };
 type Dispute = { id: string; booking_id: string; reason: string; description: string | null; status: string; created_at: string };
 type Props = { client: SupabaseClient; bookings: Booking[]; userId: string; locale: 'es' | 'en' | 'he'; onSubmitted?: () => void };
 
-const C = tokens.color;
+let C: any = getActivePalette();
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
 export function BookingDisputes({ client, bookings, userId, locale, onSubmitted }: Props) {
   const he = locale === 'he';
   const [selected, setSelected] = useState(bookings[0]?.id ?? '');
@@ -89,3 +98,9 @@ const s = StyleSheet.create({
   button: { backgroundColor: C.primary, borderRadius: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, buttonText: { color: '#fff', fontSize: 12, fontWeight: '900' }, disabled: { opacity: 0.5 },
   error: { color: C.danger, fontSize: 11 }, success: { color: C.success, fontSize: 11, fontWeight: '700' }, historyRow: { borderTopWidth: 1, borderTopColor: C.border, paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 10 }, status: { color: C.primary, fontSize: 10, fontWeight: '900' },
 });
+    cachedStyleTheme = key;
+  }
+  return cachedStyles;
+}
+const s: any = new Proxy({}, { get: (_target, property) => getCachedStyles()[property as string] });
+

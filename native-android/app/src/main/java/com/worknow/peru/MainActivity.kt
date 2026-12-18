@@ -126,32 +126,44 @@ private fun NativeFeature(icon: androidx.compose.ui.graphics.vector.ImageVector,
 }
 
 @Composable
-private fun SignInScreen(onBack: () -> Unit, onContinue: () -> Unit) {
+private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var fullName by remember { mutableStateOf("") }
+    var isSignUp by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     Scaffold { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            TextButton(onClick = onBack) { Text("← Volver") }
-            Text("Bienvenido de nuevo", style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold)
-            Text("Inicia sesión en WORKNOW Perú.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(value = email, onValueChange = { email = it },
-                modifier = Modifier.fillMaxWidth(), label = { Text("Correo electrónico") },
-                singleLine = true)
-            OutlinedTextField(value = password, onValueChange = { password = it },
-                modifier = Modifier.fillMaxWidth(), label = { Text("Contraseña") },
-                singleLine = true, visualTransformation = PasswordVisualTransformation())
-            Button(onClick = onContinue, enabled = email.isNotBlank() && password.isNotBlank(),
-                modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Text("CONTINUAR")
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            TextButton(onClick = onBack, enabled = !busy) { Text("← Volver") }
+            Text(if (isSignUp) "Crea tu cuenta" else "Bienvenido de nuevo", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(if (isSignUp) "Regístrate para empezar en WORKNOW Perú." else "Inicia sesión en WORKNOW Perú.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (isSignUp) OutlinedTextField(value = fullName, onValueChange = { fullName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Nombre completo") }, singleLine = true, enabled = !busy)
+            OutlinedTextField(value = email, onValueChange = { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Correo electrónico") }, singleLine = true, enabled = !busy)
+            OutlinedTextField(value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Contraseña (mínimo 8 caracteres)") }, singleLine = true, enabled = !busy, visualTransformation = PasswordVisualTransformation())
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            message?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
+            Button(onClick = {
+                error = null; message = null; busy = true
+                scope.launch {
+                    try {
+                        if (isSignUp) {
+                            val result = auth.signUp(email, password, fullName)
+                            if (result.session != null) onAuthenticated() else { message = "Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión."; isSignUp = false }
+                        } else { auth.signIn(email, password); onAuthenticated() }
+                    } catch (e: Exception) { error = e.message ?: "No se pudo completar la autenticación." }
+                    finally { busy = false }
+                }
+            }, enabled = !busy && email.isNotBlank() && password.length >= 8 && (!isSignUp || fullName.trim().length >= 2), modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+                else Text(if (isSignUp) "CREAR CUENTA" else "INICIAR SESIÓN")
             }
-            Text("Pantalla de estructura inicial. La autenticación real de Supabase se conectará en la siguiente etapa.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = { isSignUp = !isSignUp; error = null; message = null }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(if (isSignUp) "¿Ya tienes cuenta? Inicia sesión" else "¿Nuevo en WORKNOW? Crear cuenta")
+            }
+            Text("Tu cuenta se autentica directamente con Supabase. Los permisos profesionales se asignan únicamente desde el servidor.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -31,7 +31,7 @@ Premium Modern builds on a Minimal / Clean foundation: a confident blend of Uber
 - Dark ink: `#F1F5F9`
 - Dark primary: `#78A6FF`
 
-The token file contains parallel semantic light and dark palettes. Native appearance follows the Android system setting; individual screen components must consume the semantic palette before dark mode is considered fully implemented.
+The token file contains parallel semantic light and dark palettes. The app supports System, Light, and Dark appearance modes; the selected preference is stored locally. Shared screens and supporting marketplace components consume the active semantic palette.
 - Error: `#B6423A`
 - Info: `#315F9D`
 
@@ -68,8 +68,8 @@ Use consistent 1.8px stroke SVG icons. No emoji as UI icons. Keep decorative ico
 - Scale: headings 34/25/20 px; body 15/14 px; supporting 12/11 px. Spanish language defaults; adjust line‑height for accented characters.
 
 ## Workflow & Guidelines
-- **Brand positioning:** Modern Premium Marketplace — clean, modern, professional, and trustworthy; green WORKNOW accent on neutral backgrounds.
-- **Color palette:** Brand green (`#087A55`), neutrals `#F5F7F5` (canvas), `#FFFFFF` (surface), subtle gray‑green `#F0F4F1`.
+- **Brand positioning:** Premium Modern Marketplace — clean, modern, professional, and trustworthy; electric-blue primary actions anchored by deep navy and cool neutral surfaces.
+- **Color palette:** Electric blue (`#1D4ED8`), deep navy (`#101B34`), cool neutral light surfaces, and coordinated dark semantic surfaces.
 - **Typography:** Spanish‑friendly sans‑serif (Inter) for body; Cormorant Garamond for headings; tabular numerals for prices/counts.
 - **Icons:** SVG only (Phosphor/Lucide/Heroicons); no emoji UI icons; decorative icons aria‑hidden, icon‑only actions have accessible labels.
 - **Responsiveness:** Mobile‑first; single‑column on phones, two‑column cards on tablet when min 320px, full sidebar on desktop.

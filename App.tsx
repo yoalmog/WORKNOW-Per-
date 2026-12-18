@@ -713,7 +713,7 @@ export default function App() {
         <View style={styles.profileRow}><View style={styles.profileRowIcon}><Icon name="users" size={18} color={C.primary} /></View><View style={styles.profileRowCopy}><Text style={styles.profileRowTitle}>{t('accountRole')}</Text><Text style={styles.profileRowSub}>{t(mode === 'customer' ? 'customer' : mode === 'provider' ? 'provider' : 'adminMode')}</Text></View></View>
         <View style={styles.profileDivider} />
         <Pressable accessibilityRole="button" accessibilityLabel="Theme appearance" onPress={() => changeThemeMode(themeMode === 'system' ? 'light' : themeMode === 'light' ? 'dark' : 'system')} style={styles.profileRow}>
-          <View style={styles.profileRowIcon}><Icon name="moon" size={18} color={C.primary} /></View>
+          <View style={styles.profileRowIcon}><Icon name="settings" size={18} color={C.primary} /></View>
           <View style={styles.profileRowCopy}>
             <Text style={styles.profileRowTitle}>{locale === 'he' ? 'מראה האפליקציה' : locale === 'en' ? 'App appearance' : 'Apariencia de la app'}</Text>
             <Text style={styles.profileRowSub}>{themeMode === 'system' ? (locale === 'he' ? 'לפי המכשיר' : locale === 'en' ? 'System' : 'Sistema') : themeMode === 'dark' ? (locale === 'he' ? 'כהה' : locale === 'en' ? 'Dark' : 'Oscuro') : (locale === 'he' ? 'בהיר' : locale === 'en' ? 'Light' : 'Claro')}</Text>

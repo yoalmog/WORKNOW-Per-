@@ -87,7 +87,7 @@ jobs:
       # 7️⃣ Upload the generated APK as an artifact (versioned by SHA)
       # -------------------------------------------------
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: android-${{ matrix.flavor }}-${{ matrix.build_type }}-${{ github.sha }}
           path: app/build/outputs/apk/${matrix.flavor}/${matrix.build_type}/app-${matrix.flavor}${matrix.build_type}.apk

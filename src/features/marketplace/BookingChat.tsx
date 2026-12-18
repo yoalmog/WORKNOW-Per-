@@ -9,14 +9,6 @@ type Message = { id: string; booking_id: string; sender_id: string; body: string
 type Locale = 'es' | 'en' | 'he';
 
 let C: any = getActivePalette();
-let cachedStyles: any;
-let cachedStyleTheme = '';
-function getCachedStyles() {
-  const palette = getActivePalette();
-  const key = palette.canvas;
-  if (!cachedStyles || cachedStyleTheme !== key) {
-    C = palette;
-    cachedStyles = StyleSheet.create({
 const COPY = {
   es: { title: 'Mensajes', intro: 'Habla de forma privada con la otra persona de tu reserva.', empty: 'Todavía no tienes reservas confirmadas para chatear.', choose: 'Selecciona una conversación', job: 'Trabajo', placeholder: 'Escribe un mensaje…', send: 'Enviar', loading: 'Cargando mensajes…', none: 'Aún no hay mensajes. ¡Inicia la conversación!', error: 'No se pudieron cargar los mensajes.', retry: 'Reintentar', you: 'Tú', other: 'Participante', sending: 'Enviando…' },
   en: { title: 'Messages', intro: 'Chat privately with the other person in your booking.', empty: 'You do not have confirmed bookings to chat about yet.', choose: 'Choose a conversation', job: 'Job', placeholder: 'Write a message…', send: 'Send', loading: 'Loading messages…', none: 'No messages yet. Start the conversation!', error: 'Messages could not be loaded.', retry: 'Retry', you: 'You', other: 'Participant', sending: 'Sending…' },
@@ -128,7 +120,14 @@ export function BookingChat({ client, bookings, userId, locale }: {
   );
 }
 
-const styles = StyleSheet.create({
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
   container: { gap: 14 }, heading: { gap: 5 }, title: { color: C.ink, fontSize: 21, fontWeight: '900' }, intro: { color: C.inkMuted, fontSize: 12, lineHeight: 18 }, rtl: { textAlign: 'right', writingDirection: 'rtl' },
   empty: { padding: 22, borderRadius: 14, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border }, emptyText: { color: C.inkMuted, fontSize: 12, textAlign: 'center', lineHeight: 19 },
   sectionLabel: { color: C.ink, fontSize: 12, fontWeight: '800' }, bookingList: { gap: 8 }, bookingChip: { minWidth: 150, padding: 11, borderRadius: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.surface, gap: 4 }, bookingChipActive: { borderColor: C.primary, backgroundColor: C.primary }, bookingText: { color: C.ink, fontSize: 11, fontWeight: '800' }, bookingTextActive: { color: '#FFFFFF' }, bookingStatus: { color: C.inkSubtle, fontSize: 10 },

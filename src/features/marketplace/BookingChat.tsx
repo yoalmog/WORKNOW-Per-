@@ -1,13 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tokens } from '../../theme/tokens';
+import { getActivePalette } from '../../theme/theme';
 import { sendBookingNotification } from '../../lib/services/notifications';
 
 type Booking = { id: string; job_id: string; customer_id: string; provider_id: string; status: string };
 type Message = { id: string; booking_id: string; sender_id: string; body: string; created_at: string };
 type Locale = 'es' | 'en' | 'he';
 
-const C = tokens.color;
+let C: any = getActivePalette();
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
 const COPY = {
   es: { title: 'Mensajes', intro: 'Habla de forma privada con la otra persona de tu reserva.', empty: 'Todavía no tienes reservas confirmadas para chatear.', choose: 'Selecciona una conversación', job: 'Trabajo', placeholder: 'Escribe un mensaje…', send: 'Enviar', loading: 'Cargando mensajes…', none: 'Aún no hay mensajes. ¡Inicia la conversación!', error: 'No se pudieron cargar los mensajes.', retry: 'Reintentar', you: 'Tú', other: 'Participante', sending: 'Enviando…' },
   en: { title: 'Messages', intro: 'Chat privately with the other person in your booking.', empty: 'You do not have confirmed bookings to chat about yet.', choose: 'Choose a conversation', job: 'Job', placeholder: 'Write a message…', send: 'Send', loading: 'Loading messages…', none: 'No messages yet. Start the conversation!', error: 'Messages could not be loaded.', retry: 'Retry', you: 'You', other: 'Participant', sending: 'Sending…' },
@@ -126,3 +135,9 @@ const styles = StyleSheet.create({
   chatCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 16, padding: 12, gap: 10 }, chatHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, chatTitle: { color: C.ink, fontSize: 13, fontWeight: '900' }, chatStatus: { color: C.inkSubtle, fontSize: 10 }, messageArea: { maxHeight: 380, minHeight: 180, backgroundColor: C.surfaceMuted, borderRadius: 12 }, messageContent: { padding: 10, gap: 9, flexGrow: 1, justifyContent: 'flex-end' }, messageBubble: { maxWidth: '86%', borderRadius: 12, padding: 10, gap: 4 }, myMessage: { alignSelf: 'flex-end', backgroundColor: C.primary }, theirMessage: { alignSelf: 'flex-start', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: C.border }, myMessageRtl: { alignSelf: 'flex-start' }, theirMessageRtl: { alignSelf: 'flex-end' }, messageAuthor: { color: C.inkSubtle, fontSize: 9, fontWeight: '800' }, myMessageAuthor: { color: '#D9F2E6' }, messageBody: { color: C.ink, fontSize: 12, lineHeight: 18 }, myMessageBody: { color: '#FFFFFF' }, messageTime: { color: C.inkSubtle, fontSize: 9, textAlign: 'right' }, myMessageTime: { color: '#D9F2E6' },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 }, input: { flex: 1, minHeight: 44, maxHeight: 100, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 11, paddingHorizontal: 11, paddingVertical: 9, color: C.ink, fontSize: 12, backgroundColor: '#FFFFFF' }, sendButton: { minHeight: 44, paddingHorizontal: 14, borderRadius: 11, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' }, sendText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900' }, disabled: { opacity: 0.5 }, errorRow: { padding: 9, backgroundColor: C.dangerSoft, borderRadius: 9, flexDirection: 'row', justifyContent: 'space-between', gap: 8 }, errorText: { color: C.danger, fontSize: 10, flex: 1 }, retry: { color: C.primary, fontSize: 10, fontWeight: '900' },
 });
+    cachedStyleTheme = key;
+  }
+  return cachedStyles;
+}
+const styles: any = new Proxy({}, { get: (_target, property) => getCachedStyles()[property as string] });
+

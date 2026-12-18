@@ -52,6 +52,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: TypeScript validation
+        run: npm run typecheck
+
+      - name: Automated tests
+        run: npm test
+
       # 6. Generate Android Debug Keystore
       - name: Generate Android Debug Keystore
         run: |

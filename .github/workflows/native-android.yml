@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - native-android-kotlin
+      - native-provider-marketplace
     paths:
       - "native-android/**"
       - ".github/workflows/native-android.yml"

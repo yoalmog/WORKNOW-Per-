@@ -14,14 +14,6 @@ type Props = {
 };
 
 let C: any = getActivePalette();
-let cachedStyles: any;
-let cachedStyleTheme = '';
-function getCachedStyles() {
-  const palette = getActivePalette();
-  const key = palette.canvas;
-  if (!cachedStyles || cachedStyleTheme !== key) {
-    C = palette;
-    cachedStyles = StyleSheet.create({
 const CUSCO: [number, number] = [-71.96746, -13.53195];
 const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
@@ -133,7 +125,14 @@ export function LocationPicker({ locale, value, onChange, label }: Props) {
   );
 }
 
-const s = StyleSheet.create({
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
   card: {
     padding: 12,
     borderRadius: 12,

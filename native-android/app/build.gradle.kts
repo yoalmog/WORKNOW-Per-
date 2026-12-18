@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -8,9 +10,9 @@ android {
     namespace = "com.worknow.peru"
     compileSdk = 35
 
-    val localConfig = java.util.Properties().apply {
+    val localConfig = Properties().apply {
         val configFile = rootProject.file("local.properties")
-        if (configFile.exists()) configFile.inputStream().use { load(it) }
+        if (configFile.exists()) configFile.inputStream().use { input -> load(input) }
     }
     fun configValue(property: String, env: String): String =
         (System.getenv(env) ?: localConfig.getProperty(property) ?: "")

@@ -6,35 +6,42 @@ This is the parallel, fully native Android implementation of WORKNOW Perú.
 - UI: Jetpack Compose + Material 3
 - Navigation: Navigation Compose
 - Android application ID: `com.worknow.peru`
-- Debug application ID: `com.worknow.peru.native` (keeps the current app installed alongside this prototype)
+- Debug application ID: `com.worknow.peru.native` (keeps the existing app installable during migration)
+- No Expo, React Native, Metro, JavaScript bundle, or WebView is used by this application.
 
 ## Configure Supabase
 
-The native app uses the same Supabase project as the existing application. Configure the public project URL and publishable key locally in `native-android/local.properties`:
+The native app connects to the existing Supabase project using the public publishable key only. Configure `native-android/local.properties`:
 
 ```properties
 SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 ```
 
-Do not put a service-role/secret key in the app. `local.properties` is ignored by Git. For CI builds, add repository Actions secrets named `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; without them the APK can compile but authentication will show a configuration error.
+Do not put a service-role/secret key in the app. `local.properties` is ignored by Git. CI can compile without credentials; authentication requires the two values at runtime.
 
 ## Build
 
-Requires JDK 17 and Android SDK Platform 35.
+Requires JDK 17, Gradle 8.9 and Android SDK Platform 35:
 
 ```bash
 cd native-android
 gradle :app:assembleDebug
 ```
 
-The native sign-in, sign-up, sign-out and session restore flows use Supabase Auth. Refresh credentials are stored with Android Keystore-backed encrypted preferences. A new account receives its customer role from the existing database trigger; the mobile client never writes `user_roles` or self-assigns provider/admin access.
+The standalone workflow `.github/workflows/native-android.yml` builds and uploads a debug APK for changes to this native project.
 
-The home screen and job workflows are still migration scaffolding; job creation, provider applications, maps, chat, notifications and payments are not yet connected.
+## Implemented native flows
 
-## Migration guardrails
+- Supabase email/password sign-in and account registration.
+- Encrypted Android Keystore-backed persisted session, refresh and sign-out.
+- Customer category loading from the existing `categories` table.
+- Native job creation through the existing `create_job` RPC, preserving RLS and server validation.
+- Customer's own job list loaded through authenticated PostgREST and existing RLS.
+- Premium Modern light/dark palettes that follow Android system appearance.
 
-- Keep the existing Expo/React Native app and backend untouched.
-- Do not change Supabase schema, RLS, RPCs, payment webhooks, or production credentials during UI migration.
-- Connect Supabase using the existing public client configuration only; never commit secrets or service-role keys.
-- Reimplement native marketplace workflows, maps, chat, push notifications, and Mercado Pago in separately tested stages.
+## Migration still in progress
+
+This is the first usable native customer slice, not yet feature parity with the current React Native application. Provider onboarding and role-aware dashboards, provider queue/acceptance, booking lifecycle, maps/GPS, realtime chat, push notifications, Mercado Pago checkout, disputes/admin tools, and full Spanish/English/Hebrew localization still need native implementations and device testing.
+
+The existing Expo/React Native app, web app, Supabase schema, RLS policies, Edge Functions and production payment configuration remain untouched. Keep both app variants installable until the native parity checklist is complete.

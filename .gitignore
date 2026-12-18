@@ -4,11 +4,6 @@
 .env.*
 !.env.example
 
-android/.gradle/
-android/app/build/
-android/app/.cxx/
-android/build/
-android/captures/
 
 ios/Pods/
 dist/
@@ -23,6 +18,3 @@ coverage/
 
 .DS_Store
 Thumbs.db
-
-# Local analysis logs
-.skax-davis-codeanalyzer/

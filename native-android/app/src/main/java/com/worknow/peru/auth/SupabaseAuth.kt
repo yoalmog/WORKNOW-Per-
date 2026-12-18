@@ -23,6 +23,25 @@ data class SignUpResult(
     val requiresEmailConfirmation: Boolean
 )
 
+data class WorkCategory(
+    val id: String,
+    val nameEs: String,
+    val nameEn: String,
+    val nameHe: String
+)
+
+data class NativeJob(
+    val id: String,
+    val title: String,
+    val description: String,
+    val offeredPrice: String,
+    val currency: String,
+    val city: String,
+    val status: String,
+    val paymentMethod: String,
+    val createdAt: String
+)
+
 /**
  * Minimal native Supabase Auth client. It uses only the project's public
  * publishable key and stores refresh credentials with Android Keystore-backed
@@ -77,6 +96,107 @@ class SupabaseAuth(context: Context) {
                 connection.disconnect()
             }
         }
+
+    private suspend fun get(path: String, bearer: String): String = withContext(Dispatchers.IO) {
+        ensureConfigured()
+        val connection = (URL("$baseUrl$path").openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 15000
+            readTimeout = 20000
+            setRequestProperty("apikey", apiKey)
+            setRequestProperty("Authorization", "Bearer $bearer")
+            setRequestProperty("Accept", "application/json")
+        }
+        try {
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (status !in 200..299) {
+                val json = runCatching { JSONObject(response) }.getOrNull()
+                val message = json?.optString("message").orEmpty()
+                    .ifBlank { json?.optString("details").orEmpty() }
+                    .ifBlank { "Request failed (HTTP $status)." }
+                throw IllegalStateException(message)
+            }
+            response
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    suspend fun activeCategories(): List<WorkCategory> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val json = get(
+            "/rest/v1/categories?select=id,name_es,name_en,name_he&is_active=eq.true&order=sort_order.asc",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            WorkCategory(
+                id = row.getString("id"),
+                nameEs = row.optString("name_es"),
+                nameEn = row.optString("name_en"),
+                nameHe = row.optString("name_he")
+            )
+        }
+    }
+
+    suspend fun myJobs(): List<NativeJob> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val json = get(
+            "/rest/v1/jobs?select=id,title,description,offered_price,currency,city,status,payment_method,created_at&customer_id=eq.${session.userId}&order=created_at.desc&limit=25",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            NativeJob(
+                id = row.getString("id"),
+                title = row.optString("title"),
+                description = row.optString("description"),
+                offeredPrice = row.optString("offered_price"),
+                currency = row.optString("currency", "PEN"),
+                city = row.optString("city"),
+                status = row.optString("status"),
+                paymentMethod = row.optString("payment_method"),
+                createdAt = row.optString("created_at")
+            )
+        }
+    }
+
+    suspend fun createJob(
+        categoryId: String,
+        title: String,
+        description: String,
+        offeredPrice: Double,
+        paymentMethod: String,
+        city: String,
+        district: String,
+        addressLine: String,
+        referenceNote: String
+    ): JSONObject {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        return request(
+            "/rest/v1/rpc/create_job",
+            JSONObject()
+                .put("p_category_id", categoryId)
+                .put("p_title", title.trim())
+                .put("p_description", description.trim())
+                .put("p_offered_price", offeredPrice)
+                .put("p_payment_method", paymentMethod)
+                .put("p_city", city.trim())
+                .put("p_region", city.trim())
+                .put("p_address_line", addressLine.trim())
+                .put("p_district", district.trim().ifBlank { JSONObject.NULL })
+                .put("p_reference_note", referenceNote.trim().ifBlank { JSONObject.NULL })
+                .put("p_exact_latitude", JSONObject.NULL)
+                .put("p_exact_longitude", JSONObject.NULL)
+                .put("p_scheduled_for", JSONObject.NULL)
+                .put("p_is_urgent", false),
+            session.accessToken
+        )
+    }
 
     private fun sessionFrom(json: JSONObject): WorknowSession {
         val user = json.optJSONObject("user") ?: JSONObject()

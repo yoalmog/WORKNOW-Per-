@@ -18,3 +18,6 @@ coverage/
 
 .DS_Store
 Thumbs.db
+
+# Native Android local SDK and Supabase configuration
+native-android/local.properties

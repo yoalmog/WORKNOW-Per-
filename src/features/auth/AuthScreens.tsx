@@ -10,7 +10,6 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
 import { Icon } from '../../components/Icon';
 import { signInWithEmail, signUpWithEmail, type AuthLocale } from '../../lib/services/auth';

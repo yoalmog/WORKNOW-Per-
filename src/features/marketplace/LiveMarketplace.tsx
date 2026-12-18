@@ -91,14 +91,6 @@ const COPY: Record<Locale, Copy> = {
 
 const CATEGORY_ICON: Record<string, string> = { plumbing: 'wrench', electricity: 'zap', repairs: 'toolbox', cleaning: 'spray', painting: 'paintbrush', gardening: 'leaf', moving: 'package', 'appliance-repair': 'settings' };
 let C: any = getActivePalette();
-let cachedStyles: any;
-let cachedStyleTheme = '';
-function getCachedStyles() {
-  const palette = getActivePalette();
-  const key = palette.canvas;
-  if (!cachedStyles || cachedStyleTheme !== key) {
-    C = palette;
-    cachedStyles = StyleSheet.create({
 const NEXT_PROVIDER_STATUS: Partial<Record<JobStatus, JobStatus>> = { confirmed: 'en_route', en_route: 'arrived', arrived: 'in_progress', in_progress: 'awaiting_customer_approval' };
 
 function money(value: number) {
@@ -563,7 +555,14 @@ export function LiveMarketplace({ session, locale, onLocaleChange, onSignOut }: 
   );
 }
 
-const styles = StyleSheet.create({
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.canvas },
   shell: { flex: 1, width: '100%', maxWidth: 1100, alignSelf: 'center' },
   rtl: { direction: 'rtl' },

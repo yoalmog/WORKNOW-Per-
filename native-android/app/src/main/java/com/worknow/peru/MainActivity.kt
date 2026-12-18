@@ -39,6 +39,7 @@ private object Routes {
     const val SignIn = "sign-in"
     const val Home = "home"
     const val CreateJob = "create-job"
+    const val JobCreated = "job-created"
 }
 
 @Composable
@@ -72,8 +73,13 @@ private fun WorknowApp() {
             CreateJobScreen(
                 auth = auth,
                 onBack = { nav.popBackStack() },
-                onCreated = { nav.navigate(Routes.Home) { popUpTo(Routes.CreateJob) { inclusive = true } } }
+                onCreated = { nav.navigate(Routes.JobCreated) { popUpTo(Routes.CreateJob) { inclusive = true } } }
             )
+        }
+        composable(Routes.JobCreated) {
+            JobCreatedScreen(onDone = {
+                nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }
+            })
         }
     }
 }
@@ -215,6 +221,38 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onSignOut: (
     }
 }
 
+
+
+@Composable
+private fun JobCreatedScreen(onDone: () -> Unit) {
+    Scaffold { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(28.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge) {
+                Icon(
+                    imageVector = Icons.Default.HomeRepairService,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(24.dp).size(48.dp)
+                )
+            }
+            Spacer(Modifier.height(24.dp))
+            Text("¡Solicitud publicada!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(
+                "Tu solicitud se guardó correctamente. Los profesionales elegibles podrán verla según las reglas de WORKNOW.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(24.dp))
+            Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Text("VOLVER AL INICIO")
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

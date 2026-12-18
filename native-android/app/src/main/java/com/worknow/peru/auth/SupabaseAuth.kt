@@ -30,6 +30,18 @@ data class WorkCategory(
     val nameHe: String
 )
 
+data class NativeJob(
+    val id: String,
+    val title: String,
+    val description: String,
+    val offeredPrice: String,
+    val currency: String,
+    val city: String,
+    val status: String,
+    val paymentMethod: String,
+    val createdAt: String
+)
+
 /**
  * Minimal native Supabase Auth client. It uses only the project's public
  * publishable key and stores refresh credentials with Android Keystore-backed
@@ -126,6 +138,29 @@ class SupabaseAuth(context: Context) {
                 nameEs = row.optString("name_es"),
                 nameEn = row.optString("name_en"),
                 nameHe = row.optString("name_he")
+            )
+        }
+    }
+
+    suspend fun myJobs(): List<NativeJob> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val json = get(
+            "/rest/v1/jobs?select=id,title,description,offered_price,currency,city,status,payment_method,created_at&customer_id=eq.${session.userId}&order=created_at.desc&limit=25",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            NativeJob(
+                id = row.getString("id"),
+                title = row.optString("title"),
+                description = row.optString("description"),
+                offeredPrice = row.optString("offered_price"),
+                currency = row.optString("currency", "PEN"),
+                city = row.optString("city"),
+                status = row.optString("status"),
+                paymentMethod = row.optString("payment_method"),
+                createdAt = row.optString("created_at")
             )
         }
     }

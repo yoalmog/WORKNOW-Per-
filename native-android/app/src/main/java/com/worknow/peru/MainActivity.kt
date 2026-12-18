@@ -22,7 +22,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.ui.theme.WorknowTheme
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +43,13 @@ private object Routes {
 @Composable
 private fun WorknowApp() {
     val nav = rememberNavController()
+    val context = LocalContext.current
+    val auth = remember(context) { SupabaseAuth(context.applicationContext) }
+    LaunchedEffect(Unit) {
+        if (auth.restoreSession() != null) nav.navigate(Routes.Home) {
+            popUpTo(Routes.Welcome) { inclusive = true }
+        }
+    }
     NavHost(navController = nav, startDestination = Routes.Welcome) {
         composable(Routes.Welcome) {
             WelcomeScreen(
@@ -48,10 +58,10 @@ private fun WorknowApp() {
             )
         }
         composable(Routes.SignIn) {
-            SignInScreen(onBack = { nav.popBackStack() }, onContinue = { nav.navigate(Routes.Home) })
+            SignInScreen(auth = auth, onBack = { nav.popBackStack() }, onAuthenticated = { nav.navigate(Routes.Home) { popUpTo(Routes.Welcome) { inclusive = true } } })
         }
         composable(Routes.Home) {
-            HomeScreen(onProfile = { nav.navigate(Routes.SignIn) })
+            HomeScreen(auth = auth, onSignOut = { nav.navigate(Routes.Welcome) { popUpTo(Routes.Home) { inclusive = true } } })
         }
     }
 }

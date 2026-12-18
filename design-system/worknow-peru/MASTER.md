@@ -12,7 +12,7 @@ Two-sided local-services marketplace for Peru. The interface must feel dependabl
 - Admin flow: operational KPI grid → active jobs → user and dispute queues.
 
 ## Visual direction
-Premium Modern: a confident blend of Uber's utility, Airbnb's clarity, and a polished marketplace aesthetic. Use deep navy anchors, electric-blue primary actions, cool neutral surfaces, generous whitespace, crisp borders, strong typographic hierarchy, and one dominant CTA per screen. Use restrained elevation and purposeful micro-interactions. Avoid generic gradients, glassmorphism, oversized decoration, excessive pills, neon, and emoji icons.
+Premium Modern builds on a Minimal / Clean foundation: a confident blend of Uber's utility, Airbnb's clarity, and a polished marketplace aesthetic. Use deep navy anchors, electric-blue primary actions, cool neutral surfaces, generous whitespace, crisp borders, strong typographic hierarchy, and one dominant CTA per screen. Use restrained elevation and purposeful micro-interactions. Avoid generic gradients, glassmorphism, oversized decoration, excessive pills, neon, and emoji icons.
 
 ## Color tokens
 - Light canvas: `#F6F8FC`

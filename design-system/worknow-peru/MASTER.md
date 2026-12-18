@@ -12,21 +12,26 @@ Two-sided local-services marketplace for Peru. The interface must feel dependabl
 - Admin flow: operational KPI grid → active jobs → user and dispute queues.
 
 ## Visual direction
-Harmonized blend of Minimal / Clean, Corporate / Professional, and E-commerce / Product Focused. Use quiet surfaces, generous whitespace, crisp borders, strong typographic hierarchy, one dominant CTA, and focused information density. Avoid generic gradients, glassmorphism, oversized decoration, excessive pills, neon, and emoji icons.
+Premium Modern: a confident blend of Uber's utility, Airbnb's clarity, and a polished marketplace aesthetic. Use deep navy anchors, electric-blue primary actions, cool neutral surfaces, generous whitespace, crisp borders, strong typographic hierarchy, and one dominant CTA per screen. Use restrained elevation and purposeful micro-interactions. Avoid generic gradients, glassmorphism, oversized decoration, excessive pills, neon, and emoji icons.
 
 ## Color tokens
-- Canvas: `#F5F7F5`
-- Surface: `#FFFFFF`
-- Muted surface: `#F0F4F1`
-- Ink: `#172B24`
-- Secondary text: `#53645B`
-- Subtle text: `#78877F`
-- Border: `#E1E9E3`
-- Primary: `#087A55`
-- Primary hover: `#066747`
-- Primary soft: `#E5F4EC`
-- Dark hero: `#102C25`
-- Accent: `#C88A35`
+- Light canvas: `#F6F8FC`
+- Light surface: `#FFFFFF`
+- Muted surface: `#F1F4FA`
+- Ink: `#111B2E`
+- Secondary text: `#475569`
+- Subtle text: `#64748B`
+- Border: `#E2E8F0`
+- Primary electric blue: `#1D4ED8`
+- Primary hover: `#1E40AF`
+- Deep navy: `#101B34`
+- Accent amber: `#F0A43A`
+- Dark canvas: `#0B1220`
+- Dark surface: `#121C2D`
+- Dark ink: `#F1F5F9`
+- Dark primary: `#78A6FF`
+
+The token file contains parallel semantic light and dark palettes. Native appearance follows the Android system setting; individual screen components must consume the semantic palette before dark mode is considered fully implemented.
 - Error: `#B6423A`
 - Info: `#315F9D`
 

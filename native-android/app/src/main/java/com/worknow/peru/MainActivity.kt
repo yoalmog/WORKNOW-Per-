@@ -170,35 +170,36 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(onProfile: () -> Unit) {
-    Scaffold(
-        topBar = {
-            TopAppBar(title = {
-                Text("WORKNOW", fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
-            }, actions = { IconButton(onClick = onProfile) { Icon(Icons.Default.Person, contentDescription = "Perfil") } })
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text("Hola 👋", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+private fun HomeScreen(auth: SupabaseAuth, onSignOut: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var signingOut by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    Scaffold(topBar = {
+        TopAppBar(title = { Text("WORKNOW", fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary) }, actions = {
+            TextButton(enabled = !signingOut, onClick = {
+                signingOut = true
+                scope.launch {
+                    try { auth.signOut(); onSignOut() }
+                    catch (e: Exception) { error = e.message ?: "No se pudo cerrar sesión." }
+                    finally { signingOut = false }
+                }
+            }) { Text(if (signingOut) "..." else "SALIR") }
+        })
+    }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text("Hola", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("¿Qué necesitas resolver hoy?", style = MaterialTheme.typography.titleLarge)
-            Card {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Publica un trabajo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Describe el servicio, indica tu zona y define tu oferta.")
-                    Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("CREAR SOLICITUD") }
-                }
-            }
-            Card {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Tus solicitudes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Aquí aparecerán tus trabajos y el estado de cada solicitud.")
-                }
-            }
-            Text("Prototipo nativo: los botones todavía no ejecutan operaciones reales.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            Card { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Publica un trabajo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Describe el servicio, indica tu zona y define tu oferta.")
+                Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("CREAR SOLICITUD") }
+            } }
+            Card { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Tus solicitudes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Aquí aparecerán tus trabajos y el estado de cada solicitud.")
+            } }
+            Text("La autenticación está conectada. Las funciones de publicación y gestión de trabajos aún están en migración.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

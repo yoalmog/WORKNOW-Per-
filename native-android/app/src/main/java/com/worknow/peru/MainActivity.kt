@@ -38,6 +38,7 @@ private object Routes {
     const val Welcome = "welcome"
     const val SignIn = "sign-in"
     const val Home = "home"
+    const val CreateJob = "create-job"
 }
 
 @Composable
@@ -61,7 +62,18 @@ private fun WorknowApp() {
             SignInScreen(auth = auth, onBack = { nav.popBackStack() }, onAuthenticated = { nav.navigate(Routes.Home) { popUpTo(Routes.Welcome) { inclusive = true } } })
         }
         composable(Routes.Home) {
-            HomeScreen(auth = auth, onSignOut = { nav.navigate(Routes.Welcome) { popUpTo(Routes.Home) { inclusive = true } } })
+            HomeScreen(
+                auth = auth,
+                onCreateJob = { nav.navigate(Routes.CreateJob) },
+                onSignOut = { nav.navigate(Routes.Welcome) { popUpTo(Routes.Home) { inclusive = true } } }
+            )
+        }
+        composable(Routes.CreateJob) {
+            CreateJobScreen(
+                auth = auth,
+                onBack = { nav.popBackStack() },
+                onCreated = { nav.navigate(Routes.Home) { popUpTo(Routes.CreateJob) { inclusive = true } } }
+            )
         }
     }
 }
@@ -170,7 +182,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(auth: SupabaseAuth, onSignOut: () -> Unit) {
+private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onSignOut: () -> Unit) {
     val scope = rememberCoroutineScope()
     var signingOut by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -193,13 +205,153 @@ private fun HomeScreen(auth: SupabaseAuth, onSignOut: () -> Unit) {
             Card { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Publica un trabajo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text("Describe el servicio, indica tu zona y define tu oferta.")
-                Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("CREAR SOLICITUD") }
+                Button(onClick = onCreateJob, modifier = Modifier.fillMaxWidth()) { Text("CREAR SOLICITUD") }
             } }
             Card { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Tus solicitudes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text("Aquí aparecerán tus trabajos y el estado de cada solicitud.")
             } }
-            Text("La autenticación está conectada. Las funciones de publicación y gestión de trabajos aún están en migración.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CreateJobScreen(
+    auth: SupabaseAuth,
+    onBack: () -> Unit,
+    onCreated: () -> Unit
+) {
+    var categories by remember { mutableStateOf<List<com.worknow.peru.auth.WorkCategory>>(emptyList()) }
+    var selectedCategory by remember { mutableStateOf<com.worknow.peru.auth.WorkCategory?>(null) }
+    var categoryMenuExpanded by remember { mutableStateOf(false) }
+    var title by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    var city by remember { mutableStateOf("") }
+    var district by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var reference by remember { mutableStateOf("") }
+    var price by remember { mutableStateOf("") }
+    var paymentMethod by remember { mutableStateOf("cash") }
+    var loadingCategories by remember { mutableStateOf(true) }
+    var submitting by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        try {
+            categories = auth.activeCategories()
+            selectedCategory = categories.firstOrNull()
+            if (categories.isEmpty()) error = "No hay categorías disponibles en este momento."
+        } catch (e: Exception) {
+            error = e.message ?: "No se pudieron cargar las categorías."
+        } finally {
+            loadingCategories = false
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Crear solicitud", fontWeight = FontWeight.Bold) },
+                navigationIcon = { TextButton(onClick = onBack, enabled = !submitting) { Text("← Volver") } }
+            )
+        }
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Cuéntanos qué necesitas", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Tu dirección exacta se guarda de forma privada y solo se comparte según las reglas del servicio.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+            ExposedDropdownMenuBox(
+                expanded = categoryMenuExpanded,
+                onExpandedChange = { if (!loadingCategories && !submitting) categoryMenuExpanded = !categoryMenuExpanded }
+            ) {
+                OutlinedTextField(
+                    value = selectedCategory?.nameEs.orEmpty(),
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Categoría") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(),
+                    enabled = !loadingCategories && categories.isNotEmpty() && !submitting
+                )
+                ExposedDropdownMenu(
+                    expanded = categoryMenuExpanded,
+                    onDismissRequest = { categoryMenuExpanded = false }
+                ) {
+                    categories.forEach { category ->
+                        DropdownMenuItem(
+                            text = { Text(category.nameEs) },
+                            onClick = { selectedCategory = category; categoryMenuExpanded = false }
+                        )
+                    }
+                }
+            }
+            OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("Título (4–120 caracteres)") }, singleLine = true, enabled = !submitting)
+            OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(), label = { Text("Descripción (mínimo 10 caracteres)") }, minLines = 3, enabled = !submitting)
+            OutlinedTextField(city, { city = it }, Modifier.fillMaxWidth(), label = { Text("Ciudad") }, singleLine = true, enabled = !submitting)
+            OutlinedTextField(district, { district = it }, Modifier.fillMaxWidth(), label = { Text("Distrito (opcional)") }, singleLine = true, enabled = !submitting)
+            OutlinedTextField(address, { address = it }, Modifier.fillMaxWidth(), label = { Text("Dirección exacta") }, singleLine = true, enabled = !submitting)
+            OutlinedTextField(reference, { reference = it }, Modifier.fillMaxWidth(), label = { Text("Referencia (opcional)") }, singleLine = true, enabled = !submitting)
+            OutlinedTextField(price, { value -> price = value.filter { it.isDigit() || it == '.' } }, Modifier.fillMaxWidth(), label = { Text("Tu oferta (S/ PEN)") }, singleLine = true, enabled = !submitting)
+            Text("Forma de pago", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = paymentMethod == "cash", onClick = { paymentMethod = "cash" }, enabled = !submitting)
+                Text("Efectivo")
+                Spacer(Modifier.width(20.dp))
+                RadioButton(selected = paymentMethod == "digital", onClick = { paymentMethod = "digital" }, enabled = !submitting)
+                Text("Digital")
+            }
+            if (paymentMethod == "digital") {
+                Text("El método digital quedará registrado, pero los pagos en línea aún no están habilitados.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            Button(
+                onClick = {
+                    val amount = price.toDoubleOrNull()
+                    if (selectedCategory == null) error = "Selecciona una categoría."
+                    else if (title.trim().length !in 4..120) error = "El título debe tener entre 4 y 120 caracteres."
+                    else if (description.trim().length !in 10..5000) error = "La descripción debe tener entre 10 y 5000 caracteres."
+                    else if (city.trim().length !in 2..100) error = "Ingresa una ciudad válida."
+                    else if (address.trim().length !in 4..300) error = "Ingresa una dirección válida."
+                    else if (amount == null || amount <= 0.0 || amount > 100000.0) error = "Ingresa una oferta válida en soles."
+                    else {
+                        error = null
+                        submitting = true
+                        scope.launch {
+                            try {
+                                auth.createJob(
+                                    categoryId = selectedCategory!!.id,
+                                    title = title,
+                                    description = description,
+                                    offeredPrice = amount,
+                                    paymentMethod = paymentMethod,
+                                    city = city,
+                                    district = district,
+                                    addressLine = address,
+                                    referenceNote = reference
+                                )
+                                onCreated()
+                            } catch (e: Exception) {
+                                error = e.message ?: "No se pudo publicar la solicitud."
+                            } finally {
+                                submitting = false
+                            }
+                        }
+                    }
+                },
+                enabled = !submitting && !loadingCategories && categories.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth().height(54.dp)
+            ) {
+                if (submitting) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+                else Text("PUBLICAR SOLICITUD")
+            }
         }
     }
 }

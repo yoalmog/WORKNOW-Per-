@@ -1,0 +1,31 @@
+# WORKNOW Perú — Admin Dashboard v0.6.0
+
+## Included
+
+- Admin-only navigation, gated by the authenticated user's `user_roles.role = admin` row.
+- Pending provider application queue with approve/reject actions through `review_provider_application`.
+- Provider verification and suspension controls through `set_provider_approval_state`.
+- Recent jobs and payment ledger visibility, plus simple operational counts.
+- Refresh after moderation and after each successful action.
+- Spanish, English and Hebrew labels; layout follows the WORKNOW token system.
+
+## Security boundaries
+
+- The client never inserts or updates `user_roles` and cannot grant itself admin/provider access.
+- The dashboard relies on the existing authenticated Supabase client and database RLS. It does not use a service-role or secret key.
+- Admin reads only fields permitted by the existing RLS policies. It intentionally does not read customer/provider private profile phone numbers because `profiles` currently allows self-read only.
+- Moderation changes are performed by database RPCs that enforce admin authorization server-side.
+- The payment section is read-only. No checkout, charge, refund, payout or transfer is executed.
+- Verify identity documents through the secure private document workflow before setting a provider to `verified`. A dedicated document preview/review interface is not yet included.
+
+## Admin bootstrap
+
+No admin account is created by this release. After the intended administrator signs up, grant the `admin` role through a trusted owner-controlled Supabase procedure / SQL session. Do not expose this operation in the public app and do not use user-editable Auth metadata as authorization.
+
+## Remaining work
+
+- Secure document viewer using short-lived signed URLs and explicit audit events.
+- User management and account suspension workflow.
+- Disputes queue and resolution history.
+- Category/commission configuration and financial reconciliation.
+- Separate responsive web admin deployment and end-to-end testing with a real admin account.

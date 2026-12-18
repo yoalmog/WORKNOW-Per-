@@ -1,0 +1,5 @@
+# Remote migration baseline
+
+The dedicated WORKNOW project is already live and has been migrated directly through the managed Supabase integration. The authoritative migration history is the remote Supabase migration ledger, recorded in `supabase/REMOTE-DATABASE.md`.
+
+The 13 historical versions are documented in `supabase/REMOTE-DATABASE.md`; the retry-state migration filename is aligned with the actual remote version (`20261218014112`). The latest additive index migration (`20261218014848`) was applied directly through the managed Supabase integration and is recorded in the remote ledger. The SQL under `supabase/reference-migrations/` is older prototype material, not an exact mirror of the applied remote baseline. Do not put those drafts into this directory or run `supabase db push`. Authenticate the Supabase CLI against the `yoalmog` account, link project ref `ltvsccliqkflnuavpwvk`, pull/reconcile the live schema and migration history, review the diff, and only then author and apply new local migrations.

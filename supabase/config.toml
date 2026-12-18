@@ -1,0 +1,16 @@
+project_id = "worknow-peru"
+
+[functions.expire-pending-candidates]
+verify_jwt = false
+
+[functions.notify-booking-participant]
+verify_jwt = true
+
+[functions.mercadopago-oauth]
+verify_jwt = false
+
+[functions.create-marketplace-checkout]
+verify_jwt = true
+
+[functions.mercadopago-webhook]
+verify_jwt = false

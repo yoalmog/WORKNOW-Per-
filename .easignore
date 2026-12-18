@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+dist/
+web-build/
+.env.local
+*.log
+.DS_Store
+android/
+ios/
+# Keep .env so Expo can read the public EXPO_PUBLIC_* values during EAS builds.

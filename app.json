@@ -1,0 +1,52 @@
+
+{
+  "expo": {
+    "name": "WORKNOW",
+    "slug": "worknow-peru",
+    "version": "0.8.3",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "worknow",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.worknow.peru"
+    },
+    "android": {
+      "package": "com.worknow.peru",
+      "adaptiveIcon": {
+        "backgroundColor": "#102C25"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "WORKNOW Perú",
+      "shortName": "WORKNOW"
+    },
+    "extra": {
+      "market": "PE",
+      "currency": "PEN",
+      "defaultCity": "Cusco"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "WORKNOW uses your location to place jobs and share a professional's location during an active booking."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "worknow-updates",
+          "color": "#087A55"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F5F7F5"
+        }
+      ]
+    ]
+  }
+}

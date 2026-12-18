@@ -23,6 +23,7 @@ import { createMercadoPagoCheckout, startMercadoPagoConnection } from '../../lib
 import { tokens } from '../../theme/tokens';
 import { getActivePalette, getActiveTheme } from '../../theme/theme';
 import type { AppRole, JobStatus, PaymentMethod } from '../../types/database';
+import type { ThemeMode } from '../../theme/theme';
 import { requireSupabase } from '../../lib/supabase';
 import { signOut } from '../../lib/services/auth';
 import {
@@ -139,10 +140,12 @@ function UiField({ label, value, onChangeText, placeholder, multiline = false, k
   );
 }
 
-export function LiveMarketplace({ session, locale, onLocaleChange, onSignOut }: {
+export function LiveMarketplace({ session, locale, onLocaleChange, themeMode, onThemeModeChange, onSignOut }: {
   session: Session;
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
+  themeMode: ThemeMode;
+  onThemeModeChange: (mode: ThemeMode) => void;
   onSignOut: () => void;
 }) {
   const copy = COPY[locale];
@@ -425,6 +428,10 @@ export function LiveMarketplace({ session, locale, onLocaleChange, onSignOut }: 
             <View><Text style={styles.brandName}>WORKNOW</Text><Text style={styles.brandSub}>{copy.brandSub}</Text></View>
           </View>
           <View style={styles.headerActions}>
+            <Pressable accessibilityRole="button" accessibilityLabel={locale === 'he' ? 'שינוי מראה' : locale === 'en' ? 'Change appearance' : 'Cambiar apariencia'} onPress={() => onThemeModeChange(themeMode === 'system' ? 'light' : themeMode === 'light' ? 'dark' : 'system')} style={styles.langButton}>
+              <Icon name="settings" size={15} color={C.primary} />
+              <Text style={styles.langText}>{themeMode === 'system' ? 'AUTO' : themeMode.toUpperCase()}</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" onPress={() => onLocaleChange(locale === 'es' ? 'en' : locale === 'en' ? 'he' : 'es')} style={styles.langButton}><Text style={styles.langText}>{locale.toUpperCase()}</Text></Pressable>
             <Pressable accessibilityRole="button" onPress={onSignOut} style={styles.signOutButton}><Icon name="log-out" size={17} color={C.danger} /></Pressable>
           </View>

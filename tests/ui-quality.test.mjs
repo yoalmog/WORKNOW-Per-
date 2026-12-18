@@ -40,9 +40,9 @@ test('light and dark semantic text/action colors meet WCAG AA contrast', async (
     ['dark', dark, '#121C2D'],
   ]) {
     const colors = [...palette.matchAll(/(ink|inkMuted|inkSubtle|primary): '#([0-9A-Fa-f]{6})'/g)];
-    assert.equal(colors.length, 4, \`Expected all four semantic text/action tokens in \${label} palette\`);
+    assert.equal(colors.length, 4, 'Expected all four semantic text/action tokens in ' + label + ' palette');
     for (const [, name, hex] of colors) {
-      assert.ok(contrast(\`#\${hex}\`, background) >= 4.5, \`\${label} \${name} must meet 4.5:1 contrast\`);
+      assert.ok(contrast('#' + hex, background) >= 4.5, label + ' ' + name + ' must meet 4.5:1 contrast');
     }
   }
 });

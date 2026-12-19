@@ -303,6 +303,20 @@ class SupabaseAuth(context: Context) {
         val sortOrder: Int
     )
 
+    suspend fun providerPortfolio(providerId: String): List<PortfolioItem> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val encodedId = java.net.URLEncoder.encode(providerId, "UTF-8")
+        val rows = org.json.JSONArray(get(
+            "/rest/v1/provider_portfolio_items?select=id,title,description,image_url,sort_order&provider_id=eq.$encodedId&order=sort_order.asc,created_at.desc",
+            session.accessToken
+        ))
+        return (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            PortfolioItem(row.getString("id"), row.optString("title"), row.optString("description"),
+                row.optString("image_url").takeIf { it.startsWith("https://") }, row.optInt("sort_order"))
+        }
+    }
+
     suspend fun myPortfolio(): List<PortfolioItem> {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val encodedId = java.net.URLEncoder.encode(session.userId, "UTF-8")

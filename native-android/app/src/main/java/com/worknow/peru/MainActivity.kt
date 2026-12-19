@@ -344,6 +344,34 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                NavigationBarItem(
+                    selected = true,
+                    onClick = { refreshJobs() },
+                    icon = { Icon(Icons.Default.HomeRepairService, contentDescription = null) },
+                    label = { Text("Inicio") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onExplore,
+                    icon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    label = { Text("Buscar") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onCreateJob,
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    label = { Text("Publicar") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onProviderApply,
+                    icon = { Icon(Icons.Default.Person, contentDescription = null) },
+                    label = { Text("Perfil") }
+                )
+            }
+        },
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),

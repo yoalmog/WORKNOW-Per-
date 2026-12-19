@@ -111,7 +111,6 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
 
     LaunchedEffect(activity?.oauthCallbackUri) {
         val callback = activity?.oauthCallbackUri ?: return@LaunchedEffect
-        activity.consumeOAuthCallback()
         val code = callback.getQueryParameter("code")
         val providerError = callback.getQueryParameter("error_description")
             ?: callback.getQueryParameter("error")
@@ -124,9 +123,14 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 popUpTo(Routes.Welcome) { inclusive = true }
                 launchSingleTop = true
             }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             oauthError = e.message ?: "No se pudo iniciar sesión con Google."
             nav.navigate(Routes.SignIn) { launchSingleTop = true }
+        } finally {
+            // Do not change the LaunchedEffect key before the PKCE exchange finishes.
+            activity?.consumeOAuthCallback()
         }
     }
 
@@ -187,7 +191,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         }
         composable(Routes.ProviderApplication) { ProviderApplicationScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }, onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }, initialQuery = selectedCategoryQuery) }
-        composable(Routes.ProviderProfile) { selectedProvider?.let { ProviderProfileScreen(provider = it, onBack = { nav.popBackStack() }) } }
+        composable(Routes.ProviderProfile) { selectedProvider?.let { ProviderProfileScreen(provider = it, auth = auth, onBack = { nav.popBackStack() }) } }
         composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }, onNotifications = { nav.navigate(Routes.Notifications) }, onProfile = { nav.navigate(Routes.ProviderApplication) }) }
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }
         composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }
@@ -994,16 +998,33 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var bio by remember { mutableStateOf("") }
     var experience by remember { mutableStateOf("") }
     var existingStatus by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    var providerProfile by remember { mutableStateOf<com.worknow.peru.auth.SupabaseAuth.EditableProviderProfile?>(null) }
     var loading by remember { mutableStateOf(true) }
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var submitted by remember { mutableStateOf(false) }
+    var portfolio by remember { mutableStateOf<List<SupabaseAuth.PortfolioItem>>(emptyList()) }
+    var portfolioDialog by remember { mutableStateOf(false) }
+    var portfolioEditingId by remember { mutableStateOf<String?>(null) }
+    var portfolioTitle by remember { mutableStateOf("") }
+    var portfolioDescription by remember { mutableStateOf("") }
+    var portfolioImageUrl by remember { mutableStateOf("") }
+    var portfolioBusy by remember { mutableStateOf(false) }
+    var portfolioError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         try {
             categories = auth.activeCategories()
             existingStatus = auth.providerApplicationStatus()
+            providerProfile = auth.myProviderProfile()
+            providerProfile?.let { profile ->
+                headline = profile.headline
+                bio = profile.bio
+                experience = profile.experienceYears.toString()
+                selectedIds = profile.categoryIds
+                portfolio = auth.myPortfolio()
+            }
         } catch (e: Exception) {
             error = e.message ?: "No se pudo cargar el formulario."
         } finally { loading = false }
@@ -1011,22 +1032,26 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = {
         TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            title = { Text("Registro profesional", fontWeight = FontWeight.ExtraBold) },
+            title = { Text(if (providerProfile != null) "Editar perfil profesional" else "Registro profesional", fontWeight = FontWeight.ExtraBold) },
             navigationIcon = { TextButton(onClick = onBack, enabled = !submitting) { Text("← Volver") } })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             PremiumScreenHero(
-                eyebrow = "ÚNETE A LA RED",
-                title = "Haz crecer tu\ntrabajo con nosotros.",
-                subtitle = "Presenta tu experiencia y conecta con clientes que necesitan tus servicios."
+                eyebrow = if (providerProfile != null) "TU PERFIL PROFESIONAL" else "ÚNETE A LA RED",
+                title = if (providerProfile != null) "Tu experiencia,\ntu mejor carta." else "Haz crecer tu\ntrabajo con nosotros.",
+                subtitle = if (providerProfile != null) "Actualiza tu presentación y muestra tus mejores proyectos a nuevos clientes."
+                    else "Presenta tu experiencia y conecta con clientes que necesitan tus servicios."
             )
             Text("Tu perfil profesional", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            Text("El equipo revisará tu solicitud. La aprobación y los permisos se asignan desde el servidor.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                if (providerProfile != null) "Mantén actualizados tus servicios y proyectos para que los clientes conozcan tu trabajo."
+                else "El equipo revisará tu solicitud. La aprobación y los permisos se asignan desde el servidor.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             if (loading) {
                 Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            } else if (existingStatus != null) {
+            } else if (existingStatus != null && providerProfile == null) {
                 Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1061,9 +1086,9 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     error = null
                     scope.launch {
                         try {
-                            auth.submitProviderApplication(headline, bio, experience, selectedIds.toList())
+                            if (providerProfile != null) auth.updateMyProviderProfile(headline, bio, experience.toIntOrNull() ?: 0, selectedIds.toList()) else auth.submitProviderApplication(headline, bio, experience, selectedIds.toList())
                             submitted = true
-                            existingStatus = "submitted" to null
+                            if (providerProfile == null) existingStatus = "submitted" to null else providerProfile = auth.myProviderProfile()
                         } catch (e: Exception) {
                             error = e.message ?: "No se pudo enviar la solicitud."
                         } finally { submitting = false }
@@ -1072,10 +1097,95 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     headline.trim().length in 4..100 && bio.trim().length >= 20 && selectedIds.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().height(54.dp)) {
                     if (submitting) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
-                    else Text("ENVIAR PARA REVISIÓN")
+                    else Text(if (providerProfile != null) "GUARDAR CAMBIOS" else "ENVIAR PARA REVISIÓN")
                 }
             }
-            if (submitted) Text("¡Solicitud enviada! Recibirás el acceso profesional después de la aprobación administrativa.",
+            if (providerProfile != null && !loading) {
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Mi portafolio", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                        Text("Muestra proyectos y trabajos realizados.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Button(onClick = {
+                        portfolioEditingId = null
+                        portfolioTitle = ""
+                        portfolioDescription = ""
+                        portfolioImageUrl = ""
+                        portfolioError = null
+                        portfolioDialog = true
+                    }) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(5.dp)); Text("Añadir") }
+                }
+                if (portfolio.isEmpty()) {
+                    Text("Todavía no has añadido trabajos a tu portafolio.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else portfolio.forEach { item ->
+                    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (!item.imageUrl.isNullOrBlank()) {
+                                AsyncImage(model = item.imageUrl, contentDescription = item.title,
+                                    modifier = Modifier.fillMaxWidth().height(170.dp),
+                                    contentScale = ContentScale.Crop)
+                            }
+                            Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            if (item.description.isNotBlank()) Text(item.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (!item.imageUrl.isNullOrBlank()) Text(item.imageUrl, style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = {
+                                    portfolioEditingId = item.id
+                                    portfolioTitle = item.title
+                                    portfolioDescription = item.description
+                                    portfolioImageUrl = item.imageUrl.orEmpty()
+                                    portfolioError = null
+                                    portfolioDialog = true
+                                }) { Text("Editar") }
+                                TextButton(enabled = !portfolioBusy, onClick = {
+                                    portfolioBusy = true
+                                    scope.launch {
+                                        try { auth.deletePortfolioItem(item.id); portfolio = auth.myPortfolio() }
+                                        catch (e: Exception) { portfolioError = e.message ?: "No se pudo eliminar el trabajo." }
+                                        finally { portfolioBusy = false }
+                                    }
+                                }) { Text("Eliminar", color = MaterialTheme.colorScheme.error) }
+                            }
+                        }
+                    }
+                }
+                portfolioError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+            if (portfolioDialog) {
+                AlertDialog(
+                    onDismissRequest = { if (!portfolioBusy) portfolioDialog = false },
+                    title = { Text(if (portfolioEditingId == null) "Añadir trabajo" else "Editar trabajo") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedTextField(portfolioTitle, { portfolioTitle = it }, label = { Text("Título del proyecto") }, singleLine = true)
+                            OutlinedTextField(portfolioDescription, { portfolioDescription = it }, label = { Text("Descripción") }, minLines = 3)
+                            OutlinedTextField(portfolioImageUrl, { portfolioImageUrl = it }, label = { Text("URL de imagen (HTTPS)") }, singleLine = true)
+                            Text("Pega un enlace HTTPS público a la imagen del trabajo.", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            portfolioError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(enabled = !portfolioBusy, onClick = {
+                            portfolioBusy = true
+                            scope.launch {
+                                try {
+                                    auth.savePortfolioItem(portfolioEditingId, portfolioTitle, portfolioDescription, portfolioImageUrl)
+                                    portfolio = auth.myPortfolio()
+                                    portfolioDialog = false
+                                    portfolioError = null
+                                } catch (e: Exception) { portfolioError = e.message ?: "No se pudo guardar el trabajo." }
+                                finally { portfolioBusy = false }
+                            }
+                        }) { Text(if (portfolioBusy) "Guardando…" else "Guardar") }
+                    },
+                    dismissButton = { TextButton(enabled = !portfolioBusy, onClick = { portfolioDialog = false }) { Text("Cancelar") } }
+                )
+            }
+            if (submitted) Text(if (providerProfile != null) "¡Perfil actualizado correctamente!" else "¡Solicitud enviada! Recibirás el acceso profesional después de la aprobación administrativa.",
                 color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
     }

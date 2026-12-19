@@ -31,7 +31,7 @@ import org.maplibre.android.maps.MapView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit) {
+internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProviderClick: (SupabaseAuth.ProviderResult) -> Unit) {
     var query by remember { mutableStateOf("") }
     var providers by remember { mutableStateOf<List<SupabaseAuth.ProviderResult>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
@@ -166,7 +166,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
             providers.forEach { provider ->
-                ElevatedCard(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
+                ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
                     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

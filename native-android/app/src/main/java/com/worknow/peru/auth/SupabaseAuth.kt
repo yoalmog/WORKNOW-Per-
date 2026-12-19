@@ -162,7 +162,7 @@ class SupabaseAuth(context: Context) {
     suspend fun providerApplicationStatus(): Pair<String, String?>? {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val encodedId = java.net.URLEncoder.encode(session.userId, "UTF-8")
-        val json = get("/rest/v1/provider_applications?select=status,reviewer_note&user_id=eq.$encodedId&limit=1", session.accessToken)
+        val json = get("/rest/v1/provider_applications?select=status,reviewer_note&provider_id=eq.$encodedId&limit=1", session.accessToken)
         val rows = org.json.JSONArray(json)
         if (rows.length() == 0) return null
         val row = rows.getJSONObject(0)
@@ -178,14 +178,49 @@ class SupabaseAuth(context: Context) {
         insert(
             "/rest/v1/provider_applications",
             JSONObject()
-                .put("user_id", session.userId)
-                .put("requested_headline", headline.trim())
-                .put("requested_bio", bio.trim())
-                .put("experience_summary", experience.trim().ifBlank { JSONObject.NULL })
-                .put("requested_category_ids", ids)
-                .put("status", "submitted"),
+                .put("provider_id", session.userId)
+                .put("headline", headline.trim())
+                .put("bio", buildString {
+                    append(bio.trim())
+                    if (experience.isNotBlank()) append("\n\nExperiencia: ").append(experience.trim())
+                })
+                .put("requested_categories", ids)
+                .put("status", "pending"),
             session.accessToken
         )
+    }
+
+
+    data class ProviderResult(
+        val userId: String,
+        val displayName: String,
+        val headline: String,
+        val bio: String,
+        val rating: String,
+        val reviewCount: Int
+    )
+
+    suspend fun searchProviders(query: String): List<ProviderResult> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val term = query.trim()
+        require(term.length >= 2) { "Escribe al menos 2 caracteres para buscar." }
+        val encoded = java.net.URLEncoder.encode("%$term%", "UTF-8")
+        val json = get(
+            "/rest/v1/provider_profiles?select=user_id,display_name,headline,bio,rating,review_count&approval_state=eq.verified&accepting_jobs=eq.true&or=(display_name.ilike.$encoded,headline.ilike.$encoded,bio.ilike.$encoded)&order=rating.desc&limit=50",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            ProviderResult(
+                userId = row.getString("user_id"),
+                displayName = row.optString("display_name", "Profesional"),
+                headline = row.optString("headline"),
+                bio = row.optString("bio"),
+                rating = row.optString("rating", "0"),
+                reviewCount = row.optInt("review_count", 0)
+            )
+        }
     }
 
     suspend fun activeCategories(): List<WorkCategory> {

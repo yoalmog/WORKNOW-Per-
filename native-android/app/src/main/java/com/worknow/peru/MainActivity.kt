@@ -34,17 +34,31 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.ui.theme.WorknowTheme
+import com.worknow.peru.ui.settings.SettingsScreen
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private var darkThemeEnabled by mutableStateOf(false)
     var oauthCallbackUri by mutableStateOf<Uri?>(null)
         private set
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         oauthCallbackUri = intent?.data
-        setContent { WorknowTheme { WorknowApp() } }
+        darkThemeEnabled = getSharedPreferences("worknow_preferences", MODE_PRIVATE).getBoolean("dark_theme", false)
+        setContent {
+            WorknowTheme(darkTheme = darkThemeEnabled) {
+                WorknowApp(
+                    isDarkTheme = darkThemeEnabled,
+                    onThemeChange = { enabled ->
+                        darkThemeEnabled = enabled
+                        getSharedPreferences("worknow_preferences", MODE_PRIVATE).edit().putBoolean("dark_theme", enabled).apply()
+                    }
+                )
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -66,10 +80,11 @@ private object Routes {
     const val JobCreated = "job-created"
     const val ProviderApplication = "provider-application"
     const val ProviderSearch = "provider-search"
+    const val Settings = "settings"
 }
 
 @Composable
-private fun WorknowApp() {
+private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     val nav = rememberNavController()
     val context = LocalContext.current
     val auth = remember(context) { SupabaseAuth(context.applicationContext) }
@@ -130,7 +145,8 @@ private fun WorknowApp() {
                 onCreateJob = { nav.navigate(Routes.CreateJob) },
                 onProviderApply = { nav.navigate(Routes.ProviderApplication) },
                 onExplore = { nav.navigate(Routes.ProviderSearch) },
-                onSignOut = { nav.navigate(Routes.Welcome) { popUpTo(Routes.Home) { inclusive = true } } }
+                onSignOut = { nav.navigate(Routes.Welcome) { popUpTo(Routes.Home) { inclusive = true } } },
+                onSettings = { nav.navigate(Routes.Settings) }
             )
         }
         composable(Routes.CreateJob) {
@@ -142,6 +158,7 @@ private fun WorknowApp() {
         }
         composable(Routes.ProviderApplication) { ProviderApplicationScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }) }
+        composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }) }
         composable(Routes.JobCreated) {
             JobCreatedScreen(onDone = {
                 nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }
@@ -324,7 +341,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit) {
+private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit, onSettings: () -> Unit) {
     val scope = rememberCoroutineScope()
     var signingOut by remember { mutableStateOf(false) }
     var loadingJobs by remember { mutableStateOf(true) }
@@ -384,6 +401,7 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                     }
                 },
                 actions = {
+                    IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, contentDescription = "Configuración") }
                     IconButton(onClick = { refreshJobs() }, enabled = !loadingJobs) {
                         Icon(Icons.Default.Refresh, contentDescription = "Actualizar solicitudes")
                     }

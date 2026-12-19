@@ -6,11 +6,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -32,90 +34,148 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
+    fun runSearch() {
+        if (query.trim().length < 2 || loading) return
+        loading = true
+        error = null
+        searched = true
+        scope.launch {
+            try { providers = auth.searchProviders(query.trim()) }
+            catch (e: Exception) { error = e.message ?: "No se pudo completar la búsqueda." }
+            finally { loading = false }
+        }
+    }
+
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Buscar profesionales") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("← Volver") } }
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                title = {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text("Encuentra expertos", fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                        Text("PROFESIONALES VERIFICADOS", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = .7.sp)
+                    }
+                },
+                navigationIcon = { TextButton(onClick = onBack) { Text("←") } }
             )
         }
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("Encuentra especialistas disponibles cerca de ti.", style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                label = { Text("Servicio o profesional") },
-                placeholder = { Text("Ej. electricista, plomero, limpieza") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    imeAction = androidx.compose.ui.text.input.ImeAction.Search
-                ),
-                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
-                    onSearch = {
-                        if (query.trim().length >= 2 && !loading) {
-                            loading = true; error = null; searched = true
-                            scope.launch {
-                                try { providers = auth.searchProviders(query) }
-                                catch (e: Exception) { error = e.message ?: "No se pudo completar la búsqueda." }
-                                finally { loading = false }
-                            }
+            Surface(color = MaterialTheme.colorScheme.secondary, shape = MaterialTheme.shapes.extraLarge,
+                modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("El profesional correcto,\na un paso de distancia.",
+                        style = MaterialTheme.typography.headlineSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                        color = androidx.compose.ui.graphics.Color.White)
+                    Text("Busca por oficio, especialidad o nombre.",
+                        color = androidx.compose.ui.graphics.Color(0xFFD4E1E5), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("¿Qué servicio necesitas?") },
+                        placeholder = { Text("Electricista, plomero, limpieza…") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            imeAction = androidx.compose.ui.text.input.ImeAction.Search
+                        ),
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { runSearch() }),
+                        shape = MaterialTheme.shapes.large,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                        )
+                    )
+                    Button(onClick = { runSearch() }, enabled = !loading && query.trim().length >= 2,
+                        modifier = Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.large) {
+                        if (loading) CircularProgressIndicator(Modifier.size(19.dp), strokeWidth = 2.dp)
+                        else {
+                            Icon(Icons.Default.Search, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("BUSCAR PROFESIONALES", fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                         }
                     }
-                )
-            )
-            Button(
-                onClick = {
-                    loading = true; error = null; searched = true
-                    scope.launch {
-                        try { providers = auth.searchProviders(query) }
-                        catch (e: Exception) { error = e.message ?: "No se pudo completar la búsqueda." }
-                        finally { loading = false }
-                    }
-                },
-                enabled = !loading && query.trim().length >= 2,
-                modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) {
-                if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                else {
-                    Icon(Icons.Default.Search, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("BUSCAR")
                 }
             }
-
-            Text("Profesionales en tu zona", style = MaterialTheme.typography.titleMedium)
-            NativeProviderMap(Modifier.fillMaxWidth().height(210.dp))
-
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text("Cerca de ti", style = MaterialTheme.typography.titleLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                Spacer(Modifier.weight(1f))
+                Text("CUSCO", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            }
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth()) {
+                NativeProviderMap(Modifier.fillMaxWidth().height(205.dp))
+            }
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text("Resultados", style = MaterialTheme.typography.titleLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                Spacer(Modifier.weight(1f))
+                if (searched && !loading) Text("${providers.size} encontrados",
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    shape = MaterialTheme.shapes.large) {
+                    Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+                }
             }
             if (loading) {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
                     CircularProgressIndicator()
                 }
             } else if (searched && providers.isEmpty() && error == null) {
-                Text("No encontramos profesionales verificados disponibles para esa búsqueda. Prueba con otro término.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(30.dp))
+                        Text("Aún no hay resultados", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        Text("No encontramos profesionales verificados disponibles para esa búsqueda. Prueba con otro término.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                }
+            } else if (!searched) {
+                Text("Empieza escribiendo el servicio que necesitas para ver profesionales disponibles.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
             providers.forEach { provider ->
-                ElevatedCard(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(provider.displayName, style = MaterialTheme.typography.titleMedium,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                        Text(provider.headline, color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.bodyMedium)
+                ElevatedCard(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.large) {
+                                Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(12.dp).size(24.dp))
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(provider.displayName, style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                                Text(provider.headline, color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Text("VERIFICADO", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                        }
                         if (provider.bio.isNotBlank()) Text(provider.bio, maxLines = 3,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("★ ${provider.rating} · ${provider.reviewCount} reseñas",
-                            style = MaterialTheme.typography.labelMedium)
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

@@ -35,6 +35,8 @@ import androidx.navigation.compose.rememberNavController
 import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.ui.theme.WorknowTheme
 import com.worknow.peru.ui.settings.SettingsScreen
+import com.worknow.peru.ui.category.CategoryScreen
+import com.worknow.peru.ui.jobs.MyJobsScreen
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
@@ -83,6 +85,8 @@ private object Routes {
     const val ProviderApplication = "provider-application"
     const val ProviderSearch = "provider-search"
     const val Settings = "settings"
+    const val Categories = "categories"
+    const val MyJobs = "my-jobs"
 }
 
 @Composable
@@ -155,7 +159,9 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 onProviderApply = { nav.navigate(Routes.ProviderApplication) },
                 onExplore = { nav.navigate(Routes.ProviderSearch) },
                 onSignOut = { nav.navigate(Routes.Welcome) { popUpTo(Routes.Home) { inclusive = true } } },
-                onSettings = { nav.navigate(Routes.Settings) }
+                onSettings = { nav.navigate(Routes.Settings) },
+                onCategories = { nav.navigate(Routes.Categories) },
+                onMyJobs = { nav.navigate(Routes.MyJobs) }
             )
         }
         composable(Routes.CreateJob) {
@@ -168,6 +174,8 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         composable(Routes.ProviderApplication) { ProviderApplicationScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }) }
+        composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { _ -> nav.navigate(Routes.ProviderSearch) }) }
+        composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.JobCreated) {
             JobCreatedScreen(onDone = {
                 nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }
@@ -395,7 +403,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit, onSettings: () -> Unit) {
+private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit, onSettings: () -> Unit, onCategories: () -> Unit, onMyJobs: () -> Unit) {
     val scope = rememberCoroutineScope()
     var signingOut by remember { mutableStateOf(false) }
     var loadingJobs by remember { mutableStateOf(true) }
@@ -434,6 +442,12 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                     onClick = onCreateJob,
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
                     label = { Text("Publicar") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onCategories,
+                    icon = { Icon(Icons.Default.Category, contentDescription = null) },
+                    label = { Text("Categorías") }
                 )
                 NavigationBarItem(
                     selected = false,

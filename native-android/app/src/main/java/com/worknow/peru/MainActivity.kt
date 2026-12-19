@@ -537,10 +537,12 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                             Text("O publica tu trabajo y recibe propuestas.",
                                 style = MaterialTheme.typography.bodySmall, color = Color(0xFFD4E1E5))
                         }
-                        Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .18f), shape = MaterialTheme.shapes.extraLarge) {
-                            Icon(Icons.Default.Build, null, tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(17.dp).size(48.dp))
-                        }
+                        AsyncImage(
+                            model = "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=480&h=640&fit=crop",
+                            contentDescription = "Profesional de construcción trabajando",
+                            modifier = Modifier.width(112.dp).height(148.dp),
+                            contentScale = ContentScale.Crop
+                        )
                     }
                     Surface(
                         onClick = onExplore,
@@ -599,6 +601,47 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                         Text("Mis\ntrabajos", style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold, lineHeight = 17.sp,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Profesionales destacados", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onExplore) { Text("VER TODOS") }
+                }
+                if (loadingProviders) {
+                    Box(Modifier.fillMaxWidth().padding(18.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                } else if (featuredProviders.isEmpty()) {
+                    Text("Todavía no hay profesionales verificados disponibles. Vuelve a consultar pronto.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                } else {
+                    featuredProviders.forEach { provider ->
+                        ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.extraLarge,
+                            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primaryContainer,
+                                    modifier = Modifier.size(68.dp)) {
+                                    if (provider.avatarUrl != null) AsyncImage(model = provider.avatarUrl,
+                                        contentDescription = "Foto de ${provider.displayName}", modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop)
+                                    else Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(18.dp))
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(provider.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                                    Text(provider.headline, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("★ ${provider.rating}  ·  ${provider.reviewCount} reseñas",
+                                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary,
+                                        fontWeight = FontWeight.Bold)
+                                    Text("${provider.completedJobs} trabajos completados · Verificado",
+                                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                }
+                                Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                     }
                 }
             }

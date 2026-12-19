@@ -47,3 +47,15 @@ The standalone workflow `.github/workflows/native-android.yml` builds and upload
 This is the first usable native customer slice, not yet feature parity with the current React Native application. Provider job queue/acceptance and role-aware provider dashboards, booking lifecycle, maps/GPS, realtime chat, push notifications, Mercado Pago checkout, disputes/admin tools, and full Spanish/English/Hebrew localization still need native implementations and device testing.
 
 The existing Expo/React Native app, web app, Supabase schema, RLS policies, Edge Functions and production payment configuration remain untouched. Keep both app variants installable until the native parity checklist is complete.
+
+
+## Premium Modern UI
+
+The native Compose application uses the WORKNOW Premium Modern design system:
+
+- Light and dark Material 3 color schemes follow the Android system appearance.
+- Shared rounded component shapes, elevated surfaces, clear typography hierarchy, and consistent spacing.
+- Welcome, sign-in/sign-up, customer home, job creation, job-published confirmation, and provider application screens use the same visual language.
+- Category, job detail, settings, and main UI components share the same palette and component styling.
+
+The design refresh is presentation-only: Supabase authentication, category loading, job submission, provider application submission, and server-controlled provider permissions remain in the existing native flows.

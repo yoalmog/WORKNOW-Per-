@@ -72,6 +72,13 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var selectedFilter by remember { mutableStateOf(JobsFilter.ALL) }
     var query by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    var editingJob by remember { mutableStateOf<NativeJob?>(null) }
+    var editTitle by remember { mutableStateOf("") }
+    var editDescription by remember { mutableStateOf("") }
+    var editPrice by remember { mutableStateOf("") }
+    var editCity by remember { mutableStateOf("") }
+    var savingEdit by remember { mutableStateOf(false) }
+    var editError by remember { mutableStateOf<String?>(null) }
 
     fun refresh() {
         loading = true
@@ -104,6 +111,29 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             job.city.contains(term, ignoreCase = true))
     }
 
+    if (editingJob != null) {
+        AlertDialog(
+            onDismissRequest = { if (!savingEdit) editingJob = null },
+            title = { Text("Editar solicitud") },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(editTitle, { editTitle = it }, label = { Text("Título") }, singleLine = true)
+                OutlinedTextField(editDescription, { editDescription = it }, label = { Text("Descripción") }, minLines = 3)
+                OutlinedTextField(editPrice, { editPrice = it }, label = { Text("Precio (S/)") }, singleLine = true)
+                OutlinedTextField(editCity, { editCity = it }, label = { Text("Ciudad") }, singleLine = true)
+                editError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            } },
+            confirmButton = { TextButton(enabled = !savingEdit, onClick = {
+                val selected = editingJob ?: return@TextButton
+                val price = editPrice.trim().replace(",", ".").toDoubleOrNull()
+                if (price == null) { editError = "Introduce un precio válido."; return@TextButton }
+                savingEdit = true
+                scope.launch { try { auth.updateJob(selected, editTitle, editDescription, price, editCity); editingJob = null; refresh() }
+                    catch (e: Exception) { editError = e.message ?: "No se pudo guardar." }
+                    finally { savingEdit = false } }
+            }) { if (savingEdit) CircularProgressIndicator(Modifier.size(18.dp)) else Text("Guardar") } },
+            dismissButton = { TextButton(enabled = !savingEdit, onClick = { editingJob = null }) { Text("Cancelar") } }
+        )
+    }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -238,7 +268,7 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         Text(error.orEmpty(), color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall)
                     }
-                    items(visibleJobs, key = { it.id }) { job -> JobCard(job) }
+                    items(visibleJobs, key = { it.id }) { job -> JobCard(job, onEdit = { editingJob = job; editTitle = job.title; editDescription = job.description; editPrice = job.offeredPrice; editCity = job.city; editError = null }) }
                 }
             }
         }
@@ -264,7 +294,7 @@ private fun SummaryTile(label: String, value: String, modifier: Modifier = Modif
 }
 
 @Composable
-private fun JobCard(job: NativeJob) {
+private fun JobCard(job: NativeJob, onEdit: () -> Unit) {
     val finished = job.isFinished()
     val statusColor = when (job.status.lowercase()) {
         "completed" -> MaterialTheme.colorScheme.primary
@@ -312,6 +342,10 @@ private fun JobCard(job: NativeJob) {
                     color = MaterialTheme.colorScheme.primary
                 )
             }
+            if (job.status.lowercase() in setOf("published", "searching")) {
+                OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Editar solicitud") }
+            }
+
         }
     }
 }

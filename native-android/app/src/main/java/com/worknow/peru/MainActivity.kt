@@ -332,6 +332,8 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                 Spacer(Modifier.width(8.dp))
                 Text("BUSCAR PROFESIONALES", fontWeight = FontWeight.Bold)
             }
+            Text("Explora tu zona", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            NativeProviderMap(Modifier.fillMaxWidth().height(190.dp))
             OutlinedCard(onClick = onProviderApply, modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {

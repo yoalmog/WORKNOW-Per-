@@ -597,7 +597,7 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
-                ElevatedCard(onClick = { refreshJobs() }, modifier = Modifier.weight(1f),
+                ElevatedCard(onClick = onMyJobs, modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 15.dp, horizontal = 8.dp),

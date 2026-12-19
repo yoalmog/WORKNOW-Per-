@@ -42,6 +42,7 @@ import com.worknow.peru.ui.settings.SettingsScreen
 import com.worknow.peru.ui.category.CategoryScreen
 import com.worknow.peru.ui.jobs.MyJobsScreen
 import com.worknow.peru.ui.profile.ProviderProfileScreen
+import com.worknow.peru.ui.notifications.NotificationsScreen
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch

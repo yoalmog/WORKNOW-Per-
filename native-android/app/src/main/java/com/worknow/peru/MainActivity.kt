@@ -38,6 +38,7 @@ import com.worknow.peru.ui.theme.WorknowTheme
 import com.worknow.peru.ui.settings.SettingsScreen
 import com.worknow.peru.ui.category.CategoryScreen
 import com.worknow.peru.ui.jobs.MyJobsScreen
+import com.worknow.peru.ui.profile.ProviderProfileScreen
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
@@ -88,6 +89,7 @@ private object Routes {
     const val Settings = "settings"
     const val Categories = "categories"
     const val MyJobs = "my-jobs"
+    const val ProviderProfile = "provider-profile"
 }
 
 @Composable
@@ -97,6 +99,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     val auth = remember(context) { SupabaseAuth(context.applicationContext) }
     val activity = context as? MainActivity
     var oauthError by remember { mutableStateOf<String?>(null) }
+    var selectedProvider by remember { mutableStateOf<SupabaseAuth.ProviderResult?>(null) }
 
     LaunchedEffect(activity?.oauthCallbackUri) {
         val callback = activity?.oauthCallbackUri ?: return@LaunchedEffect
@@ -173,7 +176,8 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             )
         }
         composable(Routes.ProviderApplication) { ProviderApplicationScreen(auth = auth, onBack = { nav.popBackStack() }) }
-        composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }) }
+        composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }, onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }) }
+        composable(Routes.ProviderProfile) { selectedProvider?.let { ProviderProfileScreen(provider = it, onBack = { nav.popBackStack() }) } }
         composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }) }
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { _ -> nav.navigate(Routes.ProviderSearch) }) }
         composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }

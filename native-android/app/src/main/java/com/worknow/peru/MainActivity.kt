@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.HomeRepairService
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -47,6 +48,7 @@ private object Routes {
     const val CreateJob = "create-job"
     const val JobCreated = "job-created"
     const val ProviderApplication = "provider-application"
+    const val ProviderSearch = "provider-search"
 }
 
 @Composable
@@ -86,6 +88,7 @@ private fun WorknowApp() {
                 auth = auth,
                 onCreateJob = { nav.navigate(Routes.CreateJob) },
                 onProviderApply = { nav.navigate(Routes.ProviderApplication) },
+                onExplore = { nav.navigate(Routes.ProviderSearch) },
                 onSignOut = { nav.navigate(Routes.Welcome) { popUpTo(Routes.Home) { inclusive = true } } }
             )
         }
@@ -97,6 +100,7 @@ private fun WorknowApp() {
             )
         }
         composable(Routes.ProviderApplication) { ProviderApplicationScreen(auth = auth, onBack = { nav.popBackStack() }) }
+        composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.JobCreated) {
             JobCreatedScreen(onDone = {
                 nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }
@@ -243,7 +247,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onSignOut: () -> Unit) {
+private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit) {
     val scope = rememberCoroutineScope()
     var signingOut by remember { mutableStateOf(false) }
     var loadingJobs by remember { mutableStateOf(true) }
@@ -322,6 +326,11 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                         Icon(Icons.Default.ArrowForward, contentDescription = null)
                     }
                 }
+            }
+            Button(onClick = onExplore, modifier = Modifier.fillMaxWidth().height(54.dp)) {
+                Icon(Icons.Default.Search, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("BUSCAR PROFESIONALES", fontWeight = FontWeight.Bold)
             }
             OutlinedCard(onClick = onProviderApply, modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,

@@ -31,8 +31,8 @@ import org.maplibre.android.maps.MapView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProviderClick: (SupabaseAuth.ProviderResult) -> Unit) {
-    var query by remember { mutableStateOf("") }
+internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProviderClick: (SupabaseAuth.ProviderResult) -> Unit, initialQuery: String = "") {
+    var query by remember { mutableStateOf(initialQuery) }
     var providers by remember { mutableStateOf<List<SupabaseAuth.ProviderResult>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }

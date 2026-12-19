@@ -48,9 +48,21 @@ private fun WorknowApp() {
     val nav = rememberNavController()
     val context = LocalContext.current
     val auth = remember(context) { SupabaseAuth(context.applicationContext) }
-    LaunchedEffect(Unit) {
-        if (auth.restoreSession() != null) nav.navigate(Routes.Home) {
-            popUpTo(Routes.Welcome) { inclusive = true }
+    LaunchedEffect(auth, nav) {
+        // Session restoration must never prevent the public welcome screen from rendering.
+        // Android Keystore / encrypted preferences can fail on some devices after restore,
+        // app-data migration, or OS updates; treat that as a signed-out startup.
+        val restored = try {
+            auth.restoreSession()
+        } catch (error: Exception) {
+            android.util.Log.e("WORKNOW", "Could not restore the saved session; opening Welcome screen.", error)
+            null
+        }
+        if (restored != null) {
+            nav.navigate(Routes.Home) {
+                popUpTo(Routes.Welcome) { inclusive = true }
+                launchSingleTop = true
+            }
         }
     }
     NavHost(navController = nav, startDestination = Routes.Welcome) {

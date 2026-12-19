@@ -7,6 +7,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.ViewList
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -32,6 +37,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var loading by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var showMap by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
 
     fun runSearch() {
@@ -113,9 +119,17 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 Text("CUSCO", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             }
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()) {
-                NativeProviderMap(Modifier.fillMaxWidth().height(205.dp))
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                SegmentedButton(selected = showMap, onClick = { showMap = true },
+                    shape = SegmentedButtonDefaults.itemShape(0), icon = { Icon(Icons.Default.Map, null) }) { Text("Mapa") }
+                SegmentedButton(selected = !showMap, onClick = { showMap = false },
+                    shape = SegmentedButtonDefaults.itemShape(1), icon = { Icon(Icons.Default.ViewList, null) }) { Text("Lista") }
+            }
+            if (showMap) {
+                Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.fillMaxWidth()) {
+                    NativeProviderMap(Modifier.fillMaxWidth().height(235.dp))
+                }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text("Resultados", style = MaterialTheme.typography.titleLarge,
@@ -156,24 +170,31 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.large) {
-                                Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(12.dp).size(24.dp))
+                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.size(62.dp)) {
+                                if (provider.avatarUrl != null) {
+                                    AsyncImage(model = provider.avatarUrl, contentDescription = "Foto de ${provider.displayName}",
+                                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                } else {
+                                    Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(15.dp).size(32.dp))
+                                }
                             }
                             Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(provider.displayName, style = MaterialTheme.typography.titleMedium,
                                     fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                                 Text(provider.headline, color = MaterialTheme.colorScheme.primary,
                                     style = MaterialTheme.typography.bodyMedium)
                             }
-                            Text("VERIFICADO", style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.large) {
+                                Text("✓", Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                    color = MaterialTheme.colorScheme.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
+                            }
                         }
                         if (provider.bio.isNotBlank()) Text(provider.bio, maxLines = 3,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("★ ${provider.rating} · ${provider.reviewCount} reseñas",
+                        Text("★ ${provider.rating} · ${provider.reviewCount} reseñas · ${provider.completedJobs} trabajos",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

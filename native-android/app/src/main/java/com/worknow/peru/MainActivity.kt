@@ -134,7 +134,9 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     NavHost(navController = nav, startDestination = Routes.Splash) {
         composable(Routes.Splash) {
             SplashScreen(onFinished = {
-                nav.navigate(Routes.Welcome) { popUpTo(Routes.Splash) { inclusive = true } }
+                if (nav.currentDestination?.route == Routes.Splash) {
+                    nav.navigate(Routes.Welcome) { popUpTo(Routes.Splash) { inclusive = true } }
+                }
             })
         }
         composable(Routes.Welcome) {

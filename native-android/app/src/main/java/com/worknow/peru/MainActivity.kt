@@ -257,7 +257,7 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                     }
                 }
             }
-            OutlinedCard(Modifier.fillMaxWidth(), onClick = onProviderApply) {
+            OutlinedCard(onClick = onProviderApply, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("¿Quieres trabajar con WORKNOW?", fontWeight = FontWeight.Bold)

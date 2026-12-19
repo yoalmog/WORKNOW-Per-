@@ -20,6 +20,10 @@ SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 
 Do not put a service-role/secret key in the app. `local.properties` is ignored by Git. CI can compile without credentials; authentication requires the two values at runtime.
 
+## Enable Google sign-in
+
+In Supabase Dashboard, open **Authentication → Sign In / Providers → Google**, enable the Google provider, and configure the Google OAuth Client ID and Client Secret from your Google Cloud OAuth consent setup. Add `com.worknow.peru://login-callback` to **Authentication → URL Configuration → Redirect URLs**. Keep the provider enabled and save the settings before testing the Google button. The Android app uses Supabase's browser-based OAuth + PKCE flow; no Google client secret is stored in the APK.
+
 ## Build
 
 Requires JDK 17, Gradle 8.9 and Android SDK Platform 35:
@@ -34,6 +38,7 @@ The standalone workflow `.github/workflows/native-android.yml` builds and upload
 ## Implemented native flows
 
 - Supabase email/password sign-in and account registration.
+- Native Google OAuth sign-in through Supabase PKCE and an Android deep-link callback (`com.worknow.peru://login-callback`).
 - Encrypted Android Keystore-backed persisted session, refresh and sign-out.
 - Customer category loading from the existing `categories` table.
 - Native job creation through the existing `create_job` RPC, preserving RLS and server validation.

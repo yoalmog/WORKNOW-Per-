@@ -295,6 +295,69 @@ class SupabaseAuth(context: Context) {
         } finally { connection.disconnect() }
     }
 
+    data class PortfolioItem(
+        val id: String,
+        val title: String,
+        val description: String,
+        val imageUrl: String?,
+        val sortOrder: Int
+    )
+
+    suspend fun myPortfolio(): List<PortfolioItem> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val encodedId = java.net.URLEncoder.encode(session.userId, "UTF-8")
+        val rows = org.json.JSONArray(get(
+            "/rest/v1/provider_portfolio_items?select=id,title,description,image_url,sort_order&provider_id=eq.$encodedId&order=sort_order.asc,created_at.desc",
+            session.accessToken
+        ))
+        return (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            PortfolioItem(row.getString("id"), row.optString("title"), row.optString("description"),
+                row.optString("image_url").takeIf { it.startsWith("https://") }, row.optInt("sort_order"))
+        }
+    }
+
+    suspend fun savePortfolioItem(id: String?, title: String, description: String, imageUrl: String?) {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        require(title.trim().length in 2..120) { "The project title must contain 2–120 characters." }
+        require(description.length <= 2000) { "The description is too long." }
+        val image = imageUrl?.trim()?.takeIf { it.isNotBlank() }
+        require(image == null || (image.startsWith("https://") && image.length <= 2048)) {
+            "Image address must be a valid HTTPS URL."
+        }
+        val body = JSONObject().put("title", title.trim()).put("description", description.trim())
+            .put("image_url", image ?: JSONObject.NULL)
+        if (id.isNullOrBlank()) {
+            val count = myPortfolio().size
+            insert("/rest/v1/provider_portfolio_items", body.put("provider_id", session.userId).put("sort_order", count), session.accessToken)
+        } else {
+            val encoded = java.net.URLEncoder.encode(id, "UTF-8")
+            patch("/rest/v1/provider_portfolio_items?id=eq.$encoded&provider_id=eq.${session.userId}", body, session.accessToken)
+        }
+    }
+
+    suspend fun deletePortfolioItem(id: String) {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val encoded = java.net.URLEncoder.encode(id, "UTF-8")
+        withContext(Dispatchers.IO) {
+            val connection = (URL("$baseUrl/rest/v1/provider_portfolio_items?id=eq.$encoded&provider_id=eq.${session.userId}").openConnection() as HttpURLConnection).apply {
+                requestMethod = "DELETE"
+                connectTimeout = 15000
+                readTimeout = 20000
+                setRequestProperty("apikey", apiKey)
+                setRequestProperty("Authorization", "Bearer ${session.accessToken}")
+            }
+            try {
+                val status = connection.responseCode
+                if (status !in 200..299) {
+                    val response = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    throw IllegalStateException(runCatching { JSONObject(response).optString("message") }.getOrNull()
+                        ?.takeIf { it.isNotBlank() } ?: "Could not delete portfolio item (HTTP $status).")
+                }
+            } finally { connection.disconnect() }
+        }
+    }
+
     data class EditableProviderProfile(
         val headline: String,
         val bio: String,

@@ -48,13 +48,19 @@ data class NativeJob(
  * encrypted preferences. It never writes user_roles or grants permissions.
  */
 class SupabaseAuth(context: Context) {
-    private val preferences = EncryptedSharedPreferences.create(
-        context,
-        "worknow_native_auth",
-        MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-    )
+    // Initialize Android Keystore-backed storage only when authentication is used.
+    // A storage initialization problem must not crash the app before Welcome is displayed.
+    private val preferences by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        EncryptedSharedPreferences.create(
+            context.applicationContext,
+            "worknow_native_auth",
+            MasterKey.Builder(context.applicationContext)
+                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                .build(),
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+        )
+    }
 
     private val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
     private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
@@ -329,7 +335,14 @@ class SupabaseAuth(context: Context) {
     }
 
     suspend fun restoreSession(): WorknowSession? {
-        val current = storedSession() ?: return null
+        // A broken or unavailable Keystore entry is treated as a signed-out state.
+        // The UI remains usable and the user can sign in again.
+        val current = try {
+            storedSession()
+        } catch (error: Exception) {
+            android.util.Log.e("WORKNOW", "Saved session could not be read; continuing signed out.", error)
+            return null
+        } ?: return null
         if (current.expiresAt > System.currentTimeMillis() / 1000L + 60L) return current
         return try {
             val json = request(

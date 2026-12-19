@@ -111,7 +111,6 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
 
     LaunchedEffect(activity?.oauthCallbackUri) {
         val callback = activity?.oauthCallbackUri ?: return@LaunchedEffect
-        activity.consumeOAuthCallback()
         val code = callback.getQueryParameter("code")
         val providerError = callback.getQueryParameter("error_description")
             ?: callback.getQueryParameter("error")
@@ -124,9 +123,14 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 popUpTo(Routes.Welcome) { inclusive = true }
                 launchSingleTop = true
             }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             oauthError = e.message ?: "No se pudo iniciar sesión con Google."
             nav.navigate(Routes.SignIn) { launchSingleTop = true }
+        } finally {
+            // Do not change the LaunchedEffect key before the PKCE exchange finishes.
+            activity?.consumeOAuthCallback()
         }
     }
 

@@ -38,13 +38,15 @@ The standalone workflow `.github/workflows/native-android.yml` builds and upload
 - Customer category loading from the existing `categories` table.
 - Native job creation through the existing `create_job` RPC, preserving RLS and server validation.
 - Customer's own job list loaded through authenticated PostgREST and existing RLS.
+- Native professional search against verified, available provider profiles, protected by existing RLS.
+- MapLibre map using the public OpenFreeMap Liberty style, shown on the customer home and search screens (initial view: Cusco).
 - Premium Modern light/dark palettes that follow Android system appearance.
 
 - Native professional application form with category selection and application-status display; submission uses the existing RLS-protected `provider_applications` table. Approval remains admin-only and no client-side role escalation is possible.
 
 ## Migration still in progress
 
-This is the first usable native customer slice, not yet feature parity with the current React Native application. Provider job queue/acceptance and role-aware provider dashboards, booking lifecycle, maps/GPS, realtime chat, push notifications, Mercado Pago checkout, disputes/admin tools, and full Spanish/English/Hebrew localization still need native implementations and device testing.
+This is the first usable native customer slice, not yet feature parity with the current React Native application. Provider job queue/acceptance and role-aware provider dashboards, booking lifecycle, GPS-based map recentering and job-location pinning, realtime chat, push notifications, Mercado Pago checkout, disputes/admin tools, and full Spanish/English/Hebrew localization still need native implementations and device testing.
 
 The existing Expo/React Native app, web app, Supabase schema, RLS policies, Edge Functions and production payment configuration remain untouched. Keep both app variants installable until the native parity checklist is complete.
 

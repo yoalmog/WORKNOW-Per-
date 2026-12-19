@@ -1038,13 +1038,17 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             PremiumScreenHero(
-                eyebrow = "ÚNETE A LA RED",
-                title = "Haz crecer tu\ntrabajo con nosotros.",
-                subtitle = "Presenta tu experiencia y conecta con clientes que necesitan tus servicios."
+                eyebrow = if (providerProfile != null) "TU PERFIL PROFESIONAL" else "ÚNETE A LA RED",
+                title = if (providerProfile != null) "Tu experiencia,\ntu mejor carta." else "Haz crecer tu\ntrabajo con nosotros.",
+                subtitle = if (providerProfile != null) "Actualiza tu presentación y muestra tus mejores proyectos a nuevos clientes."
+                    else "Presenta tu experiencia y conecta con clientes que necesitan tus servicios."
             )
             Text("Tu perfil profesional", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            Text("El equipo revisará tu solicitud. La aprobación y los permisos se asignan desde el servidor.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                if (providerProfile != null) "Mantén actualizados tus servicios y proyectos para que los clientes conozcan tu trabajo."
+                else "El equipo revisará tu solicitud. La aprobación y los permisos se asignan desde el servidor.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             if (loading) {
                 Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else if (existingStatus != null && providerProfile == null) {

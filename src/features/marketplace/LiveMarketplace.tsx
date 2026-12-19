@@ -21,7 +21,9 @@ import { LocationPicker, type Coordinates } from '../location/LocationPicker';
 import { registerPushDevice } from '../../lib/services/notifications';
 import { createMercadoPagoCheckout, startMercadoPagoConnection } from '../../lib/payments/mercadoPago';
 import { tokens } from '../../theme/tokens';
+import { getActivePalette, getActiveTheme } from '../../theme/theme';
 import type { AppRole, JobStatus, PaymentMethod } from '../../types/database';
+import type { ThemeMode } from '../../theme/theme';
 import { requireSupabase } from '../../lib/supabase';
 import { signOut } from '../../lib/services/auth';
 import {
@@ -89,7 +91,7 @@ const COPY: Record<Locale, Copy> = {
 };
 
 const CATEGORY_ICON: Record<string, string> = { plumbing: 'wrench', electricity: 'zap', repairs: 'toolbox', cleaning: 'spray', painting: 'paintbrush', gardening: 'leaf', moving: 'package', 'appliance-repair': 'settings' };
-const C = tokens.color;
+let C: any = getActivePalette();
 const NEXT_PROVIDER_STATUS: Partial<Record<JobStatus, JobStatus>> = { confirmed: 'en_route', en_route: 'arrived', arrived: 'in_progress', in_progress: 'awaiting_customer_approval' };
 
 function money(value: number) {
@@ -119,7 +121,7 @@ function UiButton({ label, onPress, disabled = false, secondary = false, busy = 
   return (
     <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress}
       style={({ pressed }) => [styles.button, secondary && styles.buttonSecondary, (disabled || busy) && styles.buttonDisabled, pressed && styles.pressed]}>
-      {busy && !disabled ? <ActivityIndicator color={secondary ? C.primary : '#FFFFFF'} size="small" /> : <Text style={[styles.buttonText, secondary && styles.buttonTextSecondary]}>{label}</Text>}
+      {busy && !disabled ? <ActivityIndicator color={secondary ? C.primary : C.surface} size="small" /> : <Text style={[styles.buttonText, secondary && styles.buttonTextSecondary]}>{label}</Text>}
     </Pressable>
   );
 }
@@ -138,10 +140,12 @@ function UiField({ label, value, onChangeText, placeholder, multiline = false, k
   );
 }
 
-export function LiveMarketplace({ session, locale, onLocaleChange, onSignOut }: {
+export function LiveMarketplace({ session, locale, onLocaleChange, themeMode, onThemeModeChange, onSignOut }: {
   session: Session;
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
+  themeMode: ThemeMode;
+  onThemeModeChange: (mode: ThemeMode) => void;
   onSignOut: () => void;
 }) {
   const copy = COPY[locale];
@@ -411,7 +415,7 @@ export function LiveMarketplace({ session, locale, onLocaleChange, onSignOut }: 
 
 
   if (loading) {
-    return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" /><View style={styles.loading}><ActivityIndicator size="large" color={C.primary} /><Text style={styles.muted}>{copy.loading}</Text></View></SafeAreaView>;
+    return <SafeAreaView style={styles.safe}><StatusBar barStyle={getActiveTheme() === 'dark' ? 'light-content' : 'dark-content'} /><View style={styles.loading}><ActivityIndicator size="large" color={C.primary} /><Text style={styles.muted}>{copy.loading}</Text></View></SafeAreaView>;
   }
 
   return (
@@ -424,6 +428,10 @@ export function LiveMarketplace({ session, locale, onLocaleChange, onSignOut }: 
             <View><Text style={styles.brandName}>WORKNOW</Text><Text style={styles.brandSub}>{copy.brandSub}</Text></View>
           </View>
           <View style={styles.headerActions}>
+            <Pressable accessibilityRole="button" accessibilityLabel={locale === 'he' ? 'שינוי מראה' : locale === 'en' ? 'Change appearance' : 'Cambiar apariencia'} onPress={() => onThemeModeChange(themeMode === 'system' ? 'light' : themeMode === 'light' ? 'dark' : 'system')} style={styles.themeButton}>
+              <Icon name="settings" size={15} color={C.primary} />
+              <Text style={styles.langText}>{themeMode === 'system' ? 'AUTO' : themeMode.toUpperCase()}</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" onPress={() => onLocaleChange(locale === 'es' ? 'en' : locale === 'en' ? 'he' : 'es')} style={styles.langButton}><Text style={styles.langText}>{locale.toUpperCase()}</Text></Pressable>
             <Pressable accessibilityRole="button" onPress={onSignOut} style={styles.signOutButton}><Icon name="log-out" size={17} color={C.danger} /></Pressable>
           </View>
@@ -457,7 +465,7 @@ export function LiveMarketplace({ session, locale, onLocaleChange, onSignOut }: 
                 <View style={styles.categoryGrid}>
                   {categories.map((item) => {
                     const name = locale === 'he' ? item.name_he : locale === 'en' ? item.name_en : item.name_es;
-                    return <Pressable key={item.id} onPress={() => setSelectedCategoryId(item.id)} style={[styles.categoryChip, selectedCategoryId === item.id && styles.categoryChipSelected]}><Icon name={(CATEGORY_ICON[item.slug] ?? 'wrench') as any} size={16} color={selectedCategoryId === item.id ? '#FFFFFF' : C.primary} /><Text style={[styles.categoryChipText, selectedCategoryId === item.id && styles.categoryChipTextSelected]}>{name}</Text></Pressable>;
+                    return <Pressable key={item.id} onPress={() => setSelectedCategoryId(item.id)} style={[styles.categoryChip, selectedCategoryId === item.id && styles.categoryChipSelected]}><Icon name={(CATEGORY_ICON[item.slug] ?? 'wrench') as any} size={16} color={selectedCategoryId === item.id ? C.surface : C.primary} /><Text style={[styles.categoryChipText, selectedCategoryId === item.id && styles.categoryChipTextSelected]}>{name}</Text></Pressable>;
                   })}
                 </View>
                 <UiField rtl={rtl} onEdited={() => setError('')} label={copy.description} value={description} onChangeText={setDescription} placeholder="Describe el problema, medidas y detalles…" multiline />
@@ -517,7 +525,7 @@ export function LiveMarketplace({ session, locale, onLocaleChange, onSignOut }: 
             <View style={styles.stack}>
               {!providerProfile || providerProfile.approval_state !== 'verified' ? <UiCard><Text style={styles.cardTitle}>{copy.pendingVerify}</Text><Text style={styles.helper}>{copy.applyText}</Text><View style={styles.noticeBox}><Icon name="clock" size={17} color={C.warning} /><Text style={styles.noticeText}>{providerProfile?.approval_state ?? 'pending'}</Text></View></UiCard> : <>
                 <UiCard>
-                  <View style={styles.availabilityRow}><View style={{ flex: 1, gap: 4 }}><Text style={styles.cardTitle}>{copy.providerTitle}</Text><Text style={styles.helper}>{copy.providerIntro}</Text></View><Switch value={Boolean(providerProfile.accepting_jobs)} onValueChange={(value) => void updateAvailability(value)} trackColor={{ true: '#9DD7BE', false: '#D7DFDA' }} thumbColor={providerProfile.accepting_jobs ? C.primary : '#FFFFFF'} /></View>
+                  <View style={styles.availabilityRow}><View style={{ flex: 1, gap: 4 }}><Text style={styles.cardTitle}>{copy.providerTitle}</Text><Text style={styles.helper}>{copy.providerIntro}</Text></View><Switch value={Boolean(providerProfile.accepting_jobs)} onValueChange={(value) => void updateAvailability(value)} trackColor={{ true: '#9DD7BE', false: '#D7DFDA' }} thumbColor={providerProfile.accepting_jobs ? C.primary : C.surface} /></View>
                   <Text style={styles.helper}>{providerProfile.accepting_jobs ? copy.online : copy.offline}</Text>
                   <View style={styles.providerStats}><Text style={styles.statValue}>★ {Number(providerProfile.rating).toFixed(1)}</Text><Text style={styles.helper}>{providerProfile.completed_jobs} trabajos completados</Text><Text style={styles.helper}>Radio: {providerProfile.service_radius_km} km</Text></View>
                   <LocationPicker locale={locale} value={providerCoordinates} onChange={(coordinates) => { setProviderCoordinates(coordinates); void runAction(async () => { const { error: locationError } = await client.from('provider_private_locations').upsert({ provider_id: userId, latitude: coordinates.latitude, longitude: coordinates.longitude, accuracy_meters: coordinates.accuracy ?? null, updated_at: new Date().toISOString() }, { onConflict: 'provider_id' }); if (locationError) throw locationError; }, locale === 'he' ? 'המיקום הפרטי עודכן' : locale === 'en' ? 'Private location updated' : 'Ubicación privada actualizada'); }} label={locale === 'he' ? 'עדכן מיקום מקצועי' : locale === 'en' ? 'Update professional location' : 'Actualizar ubicación profesional'} />
@@ -554,7 +562,14 @@ export function LiveMarketplace({ session, locale, onLocaleChange, onSignOut }: 
   );
 }
 
-const styles = StyleSheet.create({
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.canvas },
   shell: { flex: 1, width: '100%', maxWidth: 1100, alignSelf: 'center' },
   rtl: { direction: 'rtl' },
@@ -562,11 +577,12 @@ const styles = StyleSheet.create({
   header: { minHeight: 72, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brandRow: { flexDirection: 'row', gap: 11, alignItems: 'center' },
   brandMark: { width: 42, height: 42, borderRadius: 13, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
-  brandMarkText: { color: '#FFFFFF', fontSize: 22, fontWeight: '900' },
+  brandMarkText: { color: C.surface, fontSize: 22, fontWeight: '900' },
   brandName: { color: C.ink, fontSize: 16, fontWeight: '900', letterSpacing: 1.3 },
   brandSub: { color: C.inkSubtle, fontSize: 10, marginTop: 3 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   langButton: { minWidth: 40, height: 38, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
+  themeButton: { minWidth: 72, height: 38, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   langText: { color: C.primary, fontSize: 11, fontWeight: '900' },
   signOutButton: { width: 40, height: 38, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 20, paddingBottom: 50, gap: 17 },
@@ -581,18 +597,18 @@ const styles = StyleSheet.create({
   tabText: { color: C.inkMuted, fontSize: 12, fontWeight: '800' },
   tabTextActive: { color: C.primary },
   stack: { gap: 14 },
-  card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 17, padding: 17, gap: 13, ...tokens.shadow.card },
+  card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 21, padding: 19, gap: 13, ...tokens.shadow.card },
   cardTitle: { color: C.ink, fontSize: 16, lineHeight: 22, fontWeight: '900' },
   field: { gap: 7 },
   label: { color: C.ink, fontSize: 11, fontWeight: '900' },
-  input: { minHeight: 46, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 10, backgroundColor: '#FCFDFC', color: C.ink, paddingHorizontal: 12, fontSize: 13 },
+  input: { minHeight: 46, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 13, backgroundColor: C.surface, color: C.ink, paddingHorizontal: 12, fontSize: 13 },
   inputMultiline: { minHeight: 92, paddingTop: 12 },
   twoCols: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   categoryChip: { flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: 1, borderColor: C.border, backgroundColor: C.surface, borderRadius: 11, paddingHorizontal: 10, paddingVertical: 10 },
   categoryChipSelected: { backgroundColor: C.primary, borderColor: C.primary },
   categoryChipText: { color: C.inkMuted, fontSize: 11, fontWeight: '700' },
-  categoryChipTextSelected: { color: '#FFFFFF' },
+  categoryChipTextSelected: { color: C.surface },
   helper: { color: C.inkSubtle, fontSize: 10, lineHeight: 15 },
   helperWarning: { color: C.warning, backgroundColor: C.warningSoft, borderRadius: 10, padding: 11, fontSize: 10, lineHeight: 16 },
   paymentToggle: { flexDirection: 'row', gap: 5, padding: 4, borderRadius: 10, backgroundColor: C.surfaceMuted, minHeight: 46 },
@@ -600,10 +616,10 @@ const styles = StyleSheet.create({
   paymentChoiceActive: { backgroundColor: C.surface, ...tokens.shadow.card },
   paymentChoiceText: { color: C.inkMuted, fontSize: 11, fontWeight: '800' },
   paymentChoiceTextActive: { color: C.primary },
-  button: { minHeight: 47, backgroundColor: C.primary, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 11 },
+  button: { minHeight: 47, backgroundColor: C.primary, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 11 },
   buttonSecondary: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.borderStrong },
   buttonDisabled: { opacity: 0.55 },
-  buttonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900', textAlign: 'center' },
+  buttonText: { color: C.surface, fontSize: 12, fontWeight: '900', textAlign: 'center' },
   buttonTextSecondary: { color: C.primary },
   pressed: { opacity: 0.85 },
   sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
@@ -634,3 +650,9 @@ const styles = StyleSheet.create({
   footerBrand: { color: C.ink, fontSize: 12, fontWeight: '900', letterSpacing: 1 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
 });
+    cachedStyleTheme = key;
+  }
+  return cachedStyles;
+}
+const styles: any = new Proxy({}, { get: (_target, property) => getCachedStyles()[property as string] });
+

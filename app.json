@@ -5,7 +5,7 @@
     "slug": "worknow-peru",
     "version": "0.8.3",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "scheme": "worknow",
     "ios": {
       "supportsTablet": true,

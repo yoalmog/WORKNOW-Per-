@@ -1,6 +1,8 @@
 package com.worknow.peru
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -35,9 +37,23 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    var oauthCallbackUri by mutableStateOf<Uri?>(null)
+        private set
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        oauthCallbackUri = intent?.data
         setContent { WorknowTheme { WorknowApp() } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        oauthCallbackUri = intent.data
+    }
+
+    fun consumeOAuthCallback() {
+        oauthCallbackUri = null
     }
 }
 
@@ -56,6 +72,30 @@ private fun WorknowApp() {
     val nav = rememberNavController()
     val context = LocalContext.current
     val auth = remember(context) { SupabaseAuth(context.applicationContext) }
+    val activity = context as? MainActivity
+    var oauthError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(activity?.oauthCallbackUri) {
+        val callback = activity?.oauthCallbackUri ?: return@LaunchedEffect
+        activity.consumeOAuthCallback()
+        val code = callback.getQueryParameter("code")
+        val providerError = callback.getQueryParameter("error_description")
+            ?: callback.getQueryParameter("error")
+        try {
+            if (!providerError.isNullOrBlank()) throw IllegalStateException(providerError)
+            if (code.isNullOrBlank()) throw IllegalStateException("Google sign-in was cancelled or did not return an authorization code.")
+            auth.exchangeGoogleCode(code)
+            oauthError = null
+            nav.navigate(Routes.Home) {
+                popUpTo(Routes.Welcome) { inclusive = true }
+                launchSingleTop = true
+            }
+        } catch (e: Exception) {
+            oauthError = e.message ?: "No se pudo iniciar sesión con Google."
+            nav.navigate(Routes.SignIn) { launchSingleTop = true }
+        }
+    }
+
     LaunchedEffect(auth, nav) {
         // Session restoration must never prevent the public welcome screen from rendering.
         // Android Keystore / encrypted preferences can fail on some devices after restore,
@@ -81,7 +121,7 @@ private fun WorknowApp() {
             )
         }
         composable(Routes.SignIn) {
-            SignInScreen(auth = auth, onBack = { nav.popBackStack() }, onAuthenticated = { nav.navigate(Routes.Home) { popUpTo(Routes.Welcome) { inclusive = true } } })
+            SignInScreen(auth = auth, onBack = { nav.popBackStack() }, onAuthenticated = { nav.navigate(Routes.Home) { popUpTo(Routes.Welcome) { inclusive = true } } }, onGoogleSignIn = { oauthError = null; context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(auth.googleOAuthUrl()))) }, oauthError = oauthError)
         }
         composable(Routes.Home) {
             HomeScreen(
@@ -199,7 +239,7 @@ private fun NativeFeature(icon: androidx.compose.ui.graphics.vector.ImageVector,
 }
 
 @Composable
-private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated: () -> Unit) {
+private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated: () -> Unit, onGoogleSignIn: () -> Unit, oauthError: String?) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var fullName by remember { mutableStateOf("") }
@@ -222,6 +262,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
             OutlinedTextField(value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Contraseña (mínimo 8 caracteres)") }, singleLine = true, enabled = !busy, visualTransformation = PasswordVisualTransformation(), shape = MaterialTheme.shapes.large)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
+            oauthError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Button(onClick = {
                 error = null; message = null; busy = true
                 scope.launch {
@@ -236,6 +277,16 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
             }, enabled = !busy && email.isNotBlank() && password.length >= 8 && (!isSignUp || fullName.trim().length >= 2), modifier = Modifier.fillMaxWidth().height(52.dp)) {
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                 else Text(if (isSignUp) "CREAR CUENTA" else "INICIAR SESIÓN")
+            }
+            OutlinedButton(
+                onClick = { error = null; message = null; onGoogleSignIn() },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = MaterialTheme.shapes.large
+            ) {
+                Text("G", fontWeight = FontWeight.Black, fontSize = 20.sp)
+                Spacer(Modifier.width(10.dp))
+                Text("CONTINUAR CON GOOGLE", fontWeight = FontWeight.Bold)
             }
             TextButton(onClick = { isSignUp = !isSignUp; error = null; message = null }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text(if (isSignUp) "¿Ya tienes cuenta? Inicia sesión" else "¿Nuevo en WORKNOW? Crear cuenta")

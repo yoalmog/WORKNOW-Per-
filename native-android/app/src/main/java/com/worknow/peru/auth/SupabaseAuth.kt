@@ -336,6 +336,37 @@ class SupabaseAuth(context: Context) {
         preferences.edit().clear().apply()
     }
 
+    private val googleRedirectUri = "com.worknow.peru://login-callback"
+
+    /** Starts Supabase's native PKCE OAuth flow; Google credentials stay in the browser. */
+    fun googleOAuthUrl(): String {
+        ensureConfigured()
+        val verifierBytes = ByteArray(48).also { java.security.SecureRandom().nextBytes(it) }
+        val verifier = android.util.Base64.encodeToString(
+            verifierBytes,
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+        )
+        val challenge = android.util.Base64.encodeToString(
+            java.security.MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)),
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+        )
+        preferences.edit().putString("google_pkce_verifier", verifier).apply()
+        fun enc(value: String) = java.net.URLEncoder.encode(value, "UTF-8")
+        return "$baseUrl/auth/v1/authorize?provider=google&redirect_to=${enc(googleRedirectUri)}&code_challenge=${enc(challenge)}&code_challenge_method=s256"
+    }
+
+    suspend fun exchangeGoogleCode(code: String): WorknowSession {
+        require(code.isNotBlank()) { "Google did not return an authorization code." }
+        val verifier = preferences.getString("google_pkce_verifier", null)
+            ?: throw IllegalStateException("The Google sign-in session expired. Please try again.")
+        val json = request(
+            "/auth/v1/token?grant_type=pkce",
+            JSONObject().put("auth_code", code).put("code_verifier", verifier)
+        )
+        preferences.edit().remove("google_pkce_verifier").apply()
+        return sessionFrom(json)
+    }
+
     suspend fun signIn(email: String, password: String): WorknowSession {
         val normalized = email.trim().lowercase()
         require(Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(normalized)) {

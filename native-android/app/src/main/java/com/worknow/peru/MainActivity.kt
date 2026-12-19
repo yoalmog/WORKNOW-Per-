@@ -38,6 +38,7 @@ import com.worknow.peru.ui.settings.SettingsScreen
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private var darkThemeEnabled by mutableStateOf(false)
@@ -73,6 +74,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private object Routes {
+    const val Splash = "splash"
     const val Welcome = "welcome"
     const val SignIn = "sign-in"
     const val Home = "home"
@@ -129,7 +131,12 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             }
         }
     }
-    NavHost(navController = nav, startDestination = Routes.Welcome) {
+    NavHost(navController = nav, startDestination = Routes.Splash) {
+        composable(Routes.Splash) {
+            SplashScreen(onFinished = {
+                nav.navigate(Routes.Welcome) { popUpTo(Routes.Splash) { inclusive = true } }
+            })
+        }
         composable(Routes.Welcome) {
             WelcomeScreen(
                 onCustomer = { nav.navigate(Routes.SignIn) },
@@ -163,6 +170,51 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             JobCreatedScreen(onDone = {
                 nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }
             })
+        }
+    }
+}
+
+
+@Composable
+private fun SplashScreen(onFinished: () -> Unit) {
+    LaunchedEffect(Unit) {
+        delay(950)
+        onFinished()
+    }
+    androidx.compose.foundation.layout.Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Surface(
+                color = MaterialTheme.colorScheme.primary,
+                shape = MaterialTheme.shapes.extraLarge
+            ) {
+                Icon(
+                    Icons.Default.HomeRepairService,
+                    contentDescription = "WORKNOW Perú",
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.padding(22.dp).size(54.dp)
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("WORK", fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Text("NOW", fontSize = 30.sp, fontWeight = FontWeight.Black,
+                    letterSpacing = 1.sp, color = MaterialTheme.colorScheme.primary)
+            }
+            Text("PERÚ  ·  CONECTA  ·  ENCUENTRA  ·  TRABAJA",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                letterSpacing = .8.sp)
+            Spacer(Modifier.height(8.dp))
+            CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                color = MaterialTheme.colorScheme.primary,
+                strokeWidth = 2.dp
+            )
         }
     }
 }

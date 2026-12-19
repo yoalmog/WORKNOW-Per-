@@ -56,13 +56,14 @@ jobs:
 
       - name: Verify native project
         run: |
-          test -f native-android/gradlew
+          test -f native-android/settings.gradle.kts
+          test -f native-android/build.gradle.kts
           test -f native-android/app/build.gradle.kts
-          chmod +x native-android/gradlew
+          gradle --version
 
       - name: Build debug APK
         working-directory: native-android
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Verify APK
         run: test -s native-android/app/build/outputs/apk/debug/app-debug.apk

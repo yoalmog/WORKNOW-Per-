@@ -273,7 +273,7 @@ private fun WelcomeScreen(onCustomer: () -> Unit, onProvider: () -> Unit) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.secondary
+                color = Color(0xFF073F49)
             ) {
                 Column(Modifier.padding(25.dp), verticalArrangement = Arrangement.spacedBy(17.dp)) {
                     Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .22f), shape = MaterialTheme.shapes.large) {
@@ -327,7 +327,7 @@ private fun WelcomeScreen(onCustomer: () -> Unit, onProvider: () -> Unit) {
 @Composable
 private fun NativeFeature(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, description: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
+        Surface(color = Color(0xFF073F49)Container, shape = MaterialTheme.shapes.large) {
             Icon(icon, contentDescription = null, modifier = Modifier.padding(14.dp).size(22.dp),
                 tint = MaterialTheme.colorScheme.primary)
         }
@@ -352,7 +352,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             TextButton(onClick = onBack, enabled = !busy) { Text("← Volver") }
-            Surface(color = MaterialTheme.colorScheme.secondary, shape = MaterialTheme.shapes.extraLarge,
+            Surface(color = Color(0xFF073F49), shape = MaterialTheme.shapes.extraLarge,
                 modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .2f), shape = MaterialTheme.shapes.large) {
@@ -533,7 +533,7 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                     Icon(Icons.Default.Settings, contentDescription = "Configuración", tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
-            Surface(color = MaterialTheme.colorScheme.secondary, shape = MaterialTheme.shapes.extraLarge,
+            Surface(color = Color(0xFF073F49), shape = MaterialTheme.shapes.extraLarge,
                 modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -733,7 +733,7 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
 @Composable
 private fun PremiumScreenHero(eyebrow: String, title: String, subtitle: String) {
     Surface(
-        color = MaterialTheme.colorScheme.secondary,
+        color = Color(0xFF073F49),
         shape = MaterialTheme.shapes.extraLarge,
         modifier = Modifier.fillMaxWidth()
     ) {

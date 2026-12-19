@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,7 +59,7 @@ fun NotificationsScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSecondary.copy(alpha = .76f),
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.1f
+                        letterSpacing = 1.1.sp
                     )
                     Text(
                         "Siempre al día.\nSin perder ningún detalle.",

@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +66,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSecondary,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.1f
+                            letterSpacing = 1.1.sp
                         )
                     }
                     Text(
@@ -169,7 +170,7 @@ private fun SettingsSectionTitle(title: String, subtitle: String) {
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 1.0f
+            letterSpacing = 1.sp
         )
         Text(
             subtitle,

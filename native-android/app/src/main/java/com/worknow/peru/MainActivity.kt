@@ -101,60 +101,90 @@ private fun WorknowApp() {
 
 @Composable
 private fun WelcomeScreen(onCustomer: () -> Unit, onProvider: () -> Unit) {
-    Scaffold { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 28.dp),
+            modifier = Modifier.fillMaxSize().padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
-            Surface(color = MaterialTheme.colorScheme.primary, shape = MaterialTheme.shapes.large) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(22.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primary) {
                     Icon(Icons.Default.HomeRepairService, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(38.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text("WORKNOW", style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Black)
-                        Text("SERVICIOS LOCALES · PERÚ",
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .85f),
-                            style = MaterialTheme.typography.labelMedium)
+                        tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(13.dp).size(30.dp))
+                }
+                Column {
+                    Text("WORKNOW", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.onBackground, letterSpacing = 1.2.sp)
+                    Text("PERÚ  ·  SERVICIOS LOCALES", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                }
+                Spacer(Modifier.weight(1f))
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.extraLarge) {
+                    Text("PERÚ", modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        fontWeight = FontWeight.Bold)
+                }
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.primary
+            ) {
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = MaterialTheme.shapes.extraLarge) {
+                        Text("TU HOGAR. TUS REGLAS.", Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    }
+                    Text("Lo que necesitas,\ncon quien sabe hacerlo.",
+                        style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onPrimary, lineHeight = 40.sp)
+                    Text("Encuentra profesionales de confianza para resolver los trabajos de tu día a día.",
+                        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .86f))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
+                        Text("Servicios cerca de ti · En todo Perú", color = MaterialTheme.colorScheme.onPrimary,
+                            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Text("Resuelve lo de casa. A tu precio.",
-                style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-            Text("Publica lo que necesitas y conecta con profesionales de tu zona.",
-                style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            NativeFeature(Icons.Default.Build, "Profesionales locales verificados")
-            NativeFeature(Icons.Default.LocationOn, "Servicios cerca de ti")
-            NativeFeature(Icons.Default.Person, "Tú decides a quién contratar")
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onCustomer, modifier = Modifier.fillMaxWidth().height(54.dp)) {
-                Text("BUSCO UN SERVICIO")
-                Spacer(Modifier.width(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("Una forma más fácil de avanzar", style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                NativeFeature(Icons.Default.Build, "Profesionales locales", "Conecta con especialistas de tu zona.")
+                NativeFeature(Icons.Default.LocationOn, "A tu manera", "Describe el trabajo y define tu oferta.")
+                NativeFeature(Icons.Default.Person, "Tú eliges", "Revisa opciones y decide con quién trabajar.")
+            }
+            Spacer(Modifier.height(2.dp))
+            Button(onClick = onCustomer, modifier = Modifier.fillMaxWidth().height(58.dp),
+                shape = MaterialTheme.shapes.large) {
+                Text("BUSCO UN SERVICIO", fontWeight = FontWeight.Bold, letterSpacing = .5.sp)
+                Spacer(Modifier.width(10.dp))
                 Icon(Icons.Default.ArrowForward, contentDescription = null)
             }
-            OutlinedButton(onClick = onProvider, modifier = Modifier.fillMaxWidth().height(54.dp)) {
-                Text("SOY PROFESIONAL")
+            OutlinedButton(onClick = onProvider, modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = MaterialTheme.shapes.large) {
+                Text("SOY PROFESIONAL", fontWeight = FontWeight.Bold, letterSpacing = .5.sp)
             }
-            Text("Versión nativa Android · Kotlin + Jetpack Compose",
+            Text("WORKNOW · PLATAFORMA NATIVA ANDROID", modifier = Modifier.fillMaxWidth(),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 @Composable
-private fun NativeFeature(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
-            Icon(icon, contentDescription = null, modifier = Modifier.padding(12.dp),
+private fun NativeFeature(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, description: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
+            Icon(icon, contentDescription = null, modifier = Modifier.padding(14.dp).size(22.dp),
                 tint = MaterialTheme.colorScheme.primary)
         }
-        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -214,78 +244,106 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
         loadingJobs = true
         error = null
         scope.launch {
-            try {
-                jobs = auth.myJobs()
-            } catch (e: Exception) {
-                error = e.message ?: "No se pudieron cargar tus solicitudes."
-            } finally {
-                loadingJobs = false
-            }
+            try { jobs = auth.myJobs() }
+            catch (e: Exception) { error = e.message ?: "No se pudieron cargar tus solicitudes." }
+            finally { loadingJobs = false }
         }
     }
-
     LaunchedEffect(Unit) { refreshJobs() }
 
-    Scaffold(topBar = {
-        TopAppBar(
-            title = {
-                Column {
-                    Text("WORKNOW", fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
-                    Text("Tu marketplace de servicios", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            },
-            actions = {
-                TextButton(onClick = { refreshJobs() }, enabled = !loadingJobs) { Text("ACTUALIZAR") }
-                TextButton(enabled = !signingOut, onClick = {
-                    signingOut = true
-                    scope.launch {
-                        try { auth.signOut(); onSignOut() }
-                        catch (e: Exception) { error = e.message ?: "No se pudo cerrar sesión." }
-                        finally { signingOut = false }
-                    }
-                }) { Text(if (signingOut) "..." else "SALIR") }
-            }
-        )
-    }) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text("Hola 👋", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("¿Qué necesitas resolver hoy?", style = MaterialTheme.typography.titleLarge)
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Publica un trabajo", style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("Describe el servicio, indica tu zona y define tu oferta.",
-                        color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Button(onClick = onCreateJob, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Text("CREAR SOLICITUD")
-                    }
-                }
-            }
-            OutlinedCard(onClick = onProviderApply, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("¿Quieres trabajar con WORKNOW?", fontWeight = FontWeight.Bold)
-                        Text("Solicita la revisión de tu perfil profesional.", style = MaterialTheme.typography.bodySmall,
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                title = {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text("WORKNOW", fontWeight = FontWeight.Black, letterSpacing = 1.sp,
+                            color = MaterialTheme.colorScheme.primary)
+                        Text("Tu espacio de servicios", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("SOLICITAR →", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                },
+                actions = {
+                    IconButton(onClick = { refreshJobs() }, enabled = !loadingJobs) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Actualizar solicitudes")
+                    }
+                    TextButton(enabled = !signingOut, onClick = {
+                        signingOut = true
+                        scope.launch {
+                            try { auth.signOut(); onSignOut() }
+                            catch (e: Exception) { error = e.message ?: "No se pudo cerrar sesión." }
+                            finally { signingOut = false }
+                        }
+                    }) { Text(if (signingOut) "..." else "SALIR", fontWeight = FontWeight.Bold) }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("¡Hola! 👋", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                Text("¿Qué necesitas resolver hoy?", style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Surface(color = MaterialTheme.colorScheme.primary, shape = MaterialTheme.shapes.extraLarge,
+                modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f),
+                        shape = MaterialTheme.shapes.medium) {
+                        Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.padding(9.dp).size(22.dp))
+                    }
+                    Text("¿Tienes algo por hacer?", style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+                    Text("Publica tu trabajo, cuéntanos qué necesitas y recibe propuestas de profesionales.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .86f))
+                    Button(onClick = onCreateJob, modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = MaterialTheme.shapes.large,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.primary)) {
+                        Text("CREAR SOLICITUD", fontWeight = FontWeight.ExtraBold, letterSpacing = .5.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Icon(Icons.Default.ArrowForward, contentDescription = null)
+                    }
+                }
+            }
+            OutlinedCard(onClick = onProviderApply, modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+                Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
+                        Icon(Icons.Default.Work, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(12.dp).size(24.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("¿Eres profesional?", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text("Únete a WORKNOW y ofrece tus servicios.", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("Tus solicitudes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.weight(1f))
-                Text(jobs.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(Modifier.weight(1f)) {
+                    Text("Tus solicitudes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text("El seguimiento de tus trabajos", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
+                    Text(jobs.size.toString(), modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                        color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.Bold)
+                }
             }
             error?.let {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    shape = MaterialTheme.shapes.large) {
                     Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onErrorContainer)
                 }
             }
@@ -294,25 +352,36 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                     CircularProgressIndicator()
                 }
             } else if (jobs.isEmpty() && error == null) {
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Todavía no tienes solicitudes", fontWeight = FontWeight.SemiBold)
-                        Text("Cuando publiques tu primer trabajo, aquí podrás seguir su estado.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.extraLarge) {
+                            Icon(Icons.Default.Assignment, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(17.dp).size(30.dp))
+                        }
+                        Text("Aún no tienes solicitudes", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text("Cuando publiques tu primer trabajo, aparecerá aquí.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
             } else {
                 jobs.forEach { job ->
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                             Text(job.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(job.description, style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
                                 Text(job.city, style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(Modifier.weight(1f))
-                                Text("S/ ${job.offeredPrice}", fontWeight = FontWeight.Bold,
+                                Text("S/ ${job.offeredPrice}", fontWeight = FontWeight.ExtraBold,
                                     color = MaterialTheme.colorScheme.primary)
                             }
                             AssistChip(onClick = {}, label = { Text(job.status.replace('_', ' ').uppercase()) })
@@ -323,7 +392,6 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
         }
     }
 }
-
 
 @Composable
 private fun JobCreatedScreen(onDone: () -> Unit) {

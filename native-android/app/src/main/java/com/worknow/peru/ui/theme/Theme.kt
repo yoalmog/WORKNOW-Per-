@@ -6,6 +6,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.unit.dp
 
 private val WorknowLight = lightColorScheme(
     primary = Color(0xFF1D4ED8),
@@ -49,6 +52,14 @@ private val WorknowDark = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6)
 )
 
+private val WorknowShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp)
+)
+
 @Composable
 fun WorknowTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -57,6 +68,7 @@ fun WorknowTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) WorknowDark else WorknowLight,
         typography = androidx.compose.material3.Typography(),
+        shapes = WorknowShapes,
         content = content
     )
 }

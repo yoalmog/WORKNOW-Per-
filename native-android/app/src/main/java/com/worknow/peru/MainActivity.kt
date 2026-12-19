@@ -100,6 +100,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     val activity = context as? MainActivity
     var oauthError by remember { mutableStateOf<String?>(null) }
     var selectedProvider by remember { mutableStateOf<SupabaseAuth.ProviderResult?>(null) }
+    var selectedCategoryQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(activity?.oauthCallbackUri) {
         val callback = activity?.oauthCallbackUri ?: return@LaunchedEffect
@@ -176,10 +177,10 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             )
         }
         composable(Routes.ProviderApplication) { ProviderApplicationScreen(auth = auth, onBack = { nav.popBackStack() }) }
-        composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }, onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }) }
+        composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }, onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }, initialQuery = selectedCategoryQuery) }
         composable(Routes.ProviderProfile) { selectedProvider?.let { ProviderProfileScreen(provider = it, onBack = { nav.popBackStack() }) } }
         composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }) }
-        composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { _ -> nav.navigate(Routes.ProviderSearch) }) }
+        composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }
         composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.JobCreated) {
             JobCreatedScreen(onDone = {

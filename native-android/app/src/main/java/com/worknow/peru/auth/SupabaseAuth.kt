@@ -27,7 +27,8 @@ data class WorkCategory(
     val id: String,
     val nameEs: String,
     val nameEn: String,
-    val nameHe: String
+    val nameHe: String,
+    val icon: String = "🛠️"
 )
 
 data class NativeJob(
@@ -48,13 +49,19 @@ data class NativeJob(
  * encrypted preferences. It never writes user_roles or grants permissions.
  */
 class SupabaseAuth(context: Context) {
-    private val preferences = EncryptedSharedPreferences.create(
-        context,
-        "worknow_native_auth",
-        MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-    )
+    // Initialize Android Keystore-backed storage only when authentication is used.
+    // A storage initialization problem must not crash the app before Welcome is displayed.
+    private val preferences by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        EncryptedSharedPreferences.create(
+            context.applicationContext,
+            "worknow_native_auth",
+            MasterKey.Builder(context.applicationContext)
+                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                .build(),
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+        )
+    }
 
     private val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
     private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
@@ -124,10 +131,129 @@ class SupabaseAuth(context: Context) {
         }
     }
 
+
+    private suspend fun insert(path: String, body: JSONObject, bearer: String) = withContext(Dispatchers.IO) {
+        ensureConfigured()
+        val connection = (URL("$baseUrl$path").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15000
+            readTimeout = 20000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("Prefer", "return=minimal")
+            setRequestProperty("apikey", apiKey)
+            setRequestProperty("Authorization", "Bearer $bearer")
+        }
+        try {
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val status = connection.responseCode
+            if (status !in 200..299) {
+                val response = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val json = runCatching { JSONObject(response) }.getOrNull()
+                val message = json?.optString("message").orEmpty()
+                    .ifBlank { json?.optString("details").orEmpty() }
+                    .ifBlank { "Request failed (HTTP $status)." }
+                throw IllegalStateException(message)
+            }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    suspend fun providerApplicationStatus(): Pair<String, String?>? {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val encodedId = java.net.URLEncoder.encode(session.userId, "UTF-8")
+        val json = get("/rest/v1/provider_applications?select=status,reviewer_note&provider_id=eq.$encodedId&limit=1", session.accessToken)
+        val rows = org.json.JSONArray(json)
+        if (rows.length() == 0) return null
+        val row = rows.getJSONObject(0)
+        return row.optString("status") to row.optString("reviewer_note").takeIf { it.isNotBlank() }
+    }
+
+    suspend fun submitProviderApplication(headline: String, bio: String, experience: String, categoryIds: List<String>) {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        require(headline.trim().length in 4..100) { "Enter a professional title (4–100 characters)." }
+        require(bio.trim().length >= 20) { "Describe your services in at least 20 characters." }
+        require(categoryIds.isNotEmpty()) { "Select at least one service category." }
+        val ids = org.json.JSONArray().apply { categoryIds.distinct().forEach { put(it) } }
+        insert(
+            "/rest/v1/provider_applications",
+            JSONObject()
+                .put("provider_id", session.userId)
+                .put("headline", headline.trim())
+                .put("bio", buildString {
+                    append(bio.trim())
+                    if (experience.isNotBlank()) append("\n\nExperiencia: ").append(experience.trim())
+                })
+                .put("requested_categories", ids)
+                .put("status", "pending"),
+            session.accessToken
+        )
+    }
+
+
+    data class ProviderResult(
+        val userId: String,
+        val displayName: String,
+        val headline: String,
+        val bio: String,
+        val rating: String,
+        val reviewCount: Int,
+        val avatarUrl: String? = null,
+        val completedJobs: Int = 0
+    )
+
+    suspend fun featuredProviders(): List<ProviderResult> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val json = get(
+            "/rest/v1/provider_profiles?select=user_id,display_name,avatar_url,headline,bio,rating,review_count,completed_jobs&approval_state=eq.verified&accepting_jobs=eq.true&order=rating.desc&limit=8",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            ProviderResult(
+                userId = row.getString("user_id"),
+                displayName = row.optString("display_name", "Profesional"),
+                headline = row.optString("headline"),
+                bio = row.optString("bio"),
+                rating = row.optString("rating", "0"),
+                reviewCount = row.optInt("review_count", 0),
+                avatarUrl = row.optString("avatar_url").takeIf { it.startsWith("https://") },
+                completedJobs = row.optInt("completed_jobs", 0)
+            )
+        }
+    }
+
+    suspend fun searchProviders(query: String): List<ProviderResult> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val term = query.trim()
+        require(term.length >= 2) { "Escribe al menos 2 caracteres para buscar." }
+        val encoded = java.net.URLEncoder.encode("%$term%", "UTF-8")
+        val json = get(
+            "/rest/v1/provider_profiles?select=user_id,display_name,avatar_url,headline,bio,rating,review_count,completed_jobs&approval_state=eq.verified&accepting_jobs=eq.true&or=(display_name.ilike.$encoded,headline.ilike.$encoded,bio.ilike.$encoded)&order=rating.desc&limit=50",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            ProviderResult(
+                userId = row.getString("user_id"),
+                displayName = row.optString("display_name", "Profesional"),
+                headline = row.optString("headline"),
+                bio = row.optString("bio"),
+                rating = row.optString("rating", "0"),
+                reviewCount = row.optInt("review_count", 0),
+                avatarUrl = row.optString("avatar_url").takeIf { it.startsWith("https://") },
+                completedJobs = row.optInt("completed_jobs", 0)
+            )
+        }
+    }
+
     suspend fun activeCategories(): List<WorkCategory> {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val json = get(
-            "/rest/v1/categories?select=id,name_es,name_en,name_he&is_active=eq.true&order=sort_order.asc",
+            "/rest/v1/categories?select=id,name_es,name_en,name_he,icon&is_active=eq.true&order=sort_order.asc",
             session.accessToken
         )
         val rows = org.json.JSONArray(json)
@@ -137,7 +263,8 @@ class SupabaseAuth(context: Context) {
                 id = row.getString("id"),
                 nameEs = row.optString("name_es"),
                 nameEn = row.optString("name_en"),
-                nameHe = row.optString("name_he")
+                nameHe = row.optString("name_he"),
+                icon = row.optString("icon", "🛠️")
             )
         }
     }
@@ -237,6 +364,37 @@ class SupabaseAuth(context: Context) {
         preferences.edit().clear().apply()
     }
 
+    private val googleRedirectUri = "com.worknow.peru://login-callback"
+
+    /** Starts Supabase's native PKCE OAuth flow; Google credentials stay in the browser. */
+    fun googleOAuthUrl(): String {
+        ensureConfigured()
+        val verifierBytes = ByteArray(48).also { java.security.SecureRandom().nextBytes(it) }
+        val verifier = android.util.Base64.encodeToString(
+            verifierBytes,
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+        )
+        val challenge = android.util.Base64.encodeToString(
+            java.security.MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)),
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+        )
+        preferences.edit().putString("google_pkce_verifier", verifier).apply()
+        fun enc(value: String) = java.net.URLEncoder.encode(value, "UTF-8")
+        return "$baseUrl/auth/v1/authorize?provider=google&redirect_to=${enc(googleRedirectUri)}&code_challenge=${enc(challenge)}&code_challenge_method=s256"
+    }
+
+    suspend fun exchangeGoogleCode(code: String): WorknowSession {
+        require(code.isNotBlank()) { "Google did not return an authorization code." }
+        val verifier = preferences.getString("google_pkce_verifier", null)
+            ?: throw IllegalStateException("The Google sign-in session expired. Please try again.")
+        val json = request(
+            "/auth/v1/token?grant_type=pkce",
+            JSONObject().put("auth_code", code).put("code_verifier", verifier)
+        )
+        preferences.edit().remove("google_pkce_verifier").apply()
+        return sessionFrom(json)
+    }
+
     suspend fun signIn(email: String, password: String): WorknowSession {
         val normalized = email.trim().lowercase()
         require(Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(normalized)) {
@@ -271,7 +429,14 @@ class SupabaseAuth(context: Context) {
     }
 
     suspend fun restoreSession(): WorknowSession? {
-        val current = storedSession() ?: return null
+        // A broken or unavailable Keystore entry is treated as a signed-out state.
+        // The UI remains usable and the user can sign in again.
+        val current = try {
+            storedSession()
+        } catch (error: Exception) {
+            android.util.Log.e("WORKNOW", "Saved session could not be read; continuing signed out.", error)
+            return null
+        } ?: return null
         if (current.expiresAt > System.currentTimeMillis() / 1000L + 60L) return current
         return try {
             val json = request(

@@ -39,6 +39,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.ui.theme.WorknowTheme
+import com.worknow.peru.ui.home.HomeScreen
 import com.worknow.peru.ui.settings.SettingsScreen
 import com.worknow.peru.ui.category.CategoryScreen
 import com.worknow.peru.ui.jobs.MyJobsScreen

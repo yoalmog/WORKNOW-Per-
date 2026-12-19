@@ -12,21 +12,26 @@ Two-sided local-services marketplace for Peru. The interface must feel dependabl
 - Admin flow: operational KPI grid → active jobs → user and dispute queues.
 
 ## Visual direction
-Harmonized blend of Minimal / Clean, Corporate / Professional, and E-commerce / Product Focused. Use quiet surfaces, generous whitespace, crisp borders, strong typographic hierarchy, one dominant CTA, and focused information density. Avoid generic gradients, glassmorphism, oversized decoration, excessive pills, neon, and emoji icons.
+Premium Modern builds on a Minimal / Clean foundation: a confident blend of Uber's utility, Airbnb's clarity, and a polished marketplace aesthetic. Use deep navy anchors, electric-blue primary actions, cool neutral surfaces, generous whitespace, crisp borders, strong typographic hierarchy, and one dominant CTA per screen. Use restrained elevation and purposeful micro-interactions. Avoid generic gradients, glassmorphism, oversized decoration, excessive pills, neon, and emoji icons.
 
 ## Color tokens
-- Canvas: `#F5F7F5`
-- Surface: `#FFFFFF`
-- Muted surface: `#F0F4F1`
-- Ink: `#172B24`
-- Secondary text: `#53645B`
-- Subtle text: `#78877F`
-- Border: `#E1E9E3`
-- Primary: `#087A55`
-- Primary hover: `#066747`
-- Primary soft: `#E5F4EC`
-- Dark hero: `#102C25`
-- Accent: `#C88A35`
+- Light canvas: `#F6F8FC`
+- Light surface: `#FFFFFF`
+- Muted surface: `#F1F4FA`
+- Ink: `#111B2E`
+- Secondary text: `#475569`
+- Subtle text: `#64748B`
+- Border: `#E2E8F0`
+- Primary electric blue: `#1D4ED8`
+- Primary hover: `#1E40AF`
+- Deep navy: `#101B34`
+- Accent amber: `#F0A43A`
+- Dark canvas: `#0B1220`
+- Dark surface: `#121C2D`
+- Dark ink: `#F1F5F9`
+- Dark primary: `#78A6FF`
+
+The token file contains parallel semantic light and dark palettes. The app supports System, Light, and Dark appearance modes; the selected preference is stored locally. Shared screens and supporting marketplace components consume the active semantic palette.
 - Error: `#B6423A`
 - Info: `#315F9D`
 
@@ -63,8 +68,8 @@ Use consistent 1.8px stroke SVG icons. No emoji as UI icons. Keep decorative ico
 - Scale: headings 34/25/20 px; body 15/14 px; supporting 12/11 px. Spanish language defaults; adjust line‑height for accented characters.
 
 ## Workflow & Guidelines
-- **Brand positioning:** Modern Premium Marketplace — clean, modern, professional, and trustworthy; green WORKNOW accent on neutral backgrounds.
-- **Color palette:** Brand green (`#087A55`), neutrals `#F5F7F5` (canvas), `#FFFFFF` (surface), subtle gray‑green `#F0F4F1`.
+- **Brand positioning:** Premium Modern Marketplace — clean, modern, professional, and trustworthy; electric-blue primary actions anchored by deep navy and cool neutral surfaces.
+- **Color palette:** Electric blue (`#1D4ED8`), deep navy (`#101B34`), cool neutral light surfaces, and coordinated dark semantic surfaces.
 - **Typography:** Spanish‑friendly sans‑serif (Inter) for body; Cormorant Garamond for headings; tabular numerals for prices/counts.
 - **Icons:** SVG only (Phosphor/Lucide/Heroicons); no emoji UI icons; decorative icons aria‑hidden, icon‑only actions have accessible labels.
 - **Responsiveness:** Mobile‑first; single‑column on phones, two‑column cards on tablet when min 320px, full sidebar on desktop.

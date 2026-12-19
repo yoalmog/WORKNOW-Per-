@@ -61,9 +61,33 @@ jobs:
           test -f native-android/app/build.gradle.kts
           gradle --version
 
-      - name: Build debug APK
+      - name: Build debug APK (retry transient HTTP 429)
         working-directory: native-android
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3 4; do
+            echo "Gradle build attempt ${attempt}/4"
+            log_file="$(mktemp)"
+            if gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee "$log_file"; then
+              rm -f "$log_file"
+              exit 0
+            fi
+            status=${PIPESTATUS[0]}
+            if ! grep -qE 'HTTP 429|status code 429|Received status code 429|Too Many Requests' "$log_file"; then
+              echo "Build failed for a reason other than HTTP 429; not retrying."
+              rm -f "$log_file"
+              exit "$status"
+            fi
+            rm -f "$log_file"
+            if [ "$attempt" -eq 4 ]; then
+              echo "Dependency repository kept returning HTTP 429 after four attempts."
+              exit "$status"
+            fi
+            delay=$((attempt * 30))
+            echo "Dependency repository rate-limited this attempt; waiting ${delay}s before retry."
+            sleep "$delay"
+          done
 
       - name: Verify APK
         run: test -s native-android/app/build/outputs/apk/debug/app-debug.apk

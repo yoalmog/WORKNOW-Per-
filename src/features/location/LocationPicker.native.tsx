@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Camera, Map, Marker } from '@maplibre/maplibre-react-native';
 import * as Location from 'expo-location';
 import { tokens } from '../../theme/tokens';
+import { getActivePalette } from '../../theme/theme';
 import type { Coordinates } from './LocationPicker';
 
 type Props = {
@@ -12,7 +13,7 @@ type Props = {
   label?: string;
 };
 
-const C = tokens.color;
+let C: any = getActivePalette();
 const CUSCO: [number, number] = [-71.96746, -13.53195];
 const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
@@ -124,7 +125,14 @@ export function LocationPicker({ locale, value, onChange, label }: Props) {
   );
 }
 
-const s = StyleSheet.create({
+let cachedStyles: any;
+let cachedStyleTheme = '';
+function getCachedStyles() {
+  const palette = getActivePalette();
+  const key = palette.canvas;
+  if (!cachedStyles || cachedStyleTheme !== key) {
+    C = palette;
+    cachedStyles = StyleSheet.create({
   card: {
     padding: 12,
     borderRadius: 12,
@@ -176,3 +184,9 @@ const s = StyleSheet.create({
   error: { color: C.danger, fontSize: 10, lineHeight: 14 },
   attribution: { color: C.inkMuted, fontSize: 9, textAlign: 'right' },
 });
+    cachedStyleTheme = key;
+  }
+  return cachedStyles;
+}
+const s: any = new Proxy({}, { get: (_target, property) => getCachedStyles()[property as string] });
+

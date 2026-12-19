@@ -514,6 +514,26 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
 }
 
 @Composable
+private fun PremiumScreenHero(eyebrow: String, title: String, subtitle: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondary,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .18f), shape = MaterialTheme.shapes.large) {
+                Text(eyebrow, Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
+            }
+            Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black,
+                color = Color.White, lineHeight = 35.sp)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD4E1E5))
+        }
+    }
+}
+
+@Composable
 private fun JobCreatedScreen(onDone: () -> Unit) {
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
@@ -522,20 +542,18 @@ private fun JobCreatedScreen(onDone: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge) {
-                Icon(
-                    imageVector = Icons.Default.HomeRepairService,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(24.dp).size(48.dp)
-                )
+                Icon(Icons.Default.HomeRepairService, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(26.dp).size(54.dp))
             }
             Spacer(Modifier.height(24.dp))
-            Text("¡Solicitud publicada!", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
-            Text(
-                "Tu solicitud se guardó correctamente. Los profesionales elegibles podrán verla según las reglas de WORKNOW.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Text("¡Todo listo!", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
+            Text("Tu solicitud\nfue publicada.", style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onBackground,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text("Guardamos los detalles correctamente. Los profesionales elegibles podrán verla según las reglas de WORKNOW.",
+                style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(24.dp))
             Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                 Text("VOLVER AL INICIO")
@@ -593,8 +611,15 @@ private fun CreateJobScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Cuéntanos qué necesitas", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-            Text("Completa los detalles para que los profesionales puedan enviarte propuestas.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PremiumScreenHero(
+                eyebrow = "NUEVO PROYECTO",
+                title = "Cuéntanos qué\nnecesitas resolver.",
+                subtitle = "Completa los detalles y recibe propuestas de profesionales verificados."
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.Assignment, null, tint = MaterialTheme.colorScheme.primary)
+                Text("Detalles del trabajo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            }
             Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.extraLarge,
                 modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -725,12 +750,13 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge) {
-                Icon(Icons.Default.Work, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(18.dp).size(34.dp))
-            }
-            Text("Trabaja con WORKNOW", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-            Text("Completa tu perfil. El equipo revisará la solicitud y asignará el rol profesional desde el servidor.",
+            PremiumScreenHero(
+                eyebrow = "ÚNETE A LA RED",
+                title = "Haz crecer tu\ntrabajo con nosotros.",
+                subtitle = "Presenta tu experiencia y conecta con clientes que necesitan tus servicios."
+            )
+            Text("Tu perfil profesional", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text("El equipo revisará tu solicitud. La aprobación y los permisos se asignan desde el servidor.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (loading) {
                 Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }

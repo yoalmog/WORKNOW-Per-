@@ -204,14 +204,18 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
     var error by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    Scaffold { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge) {
+                Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(18.dp).size(34.dp))
+            }
             TextButton(onClick = onBack, enabled = !busy) { Text("← Volver") }
-            Text(if (isSignUp) "Crea tu cuenta" else "Bienvenido de nuevo", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text(if (isSignUp) "Regístrate para empezar en WORKNOW Perú." else "Inicia sesión en WORKNOW Perú.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (isSignUp) "Crea tu cuenta" else "Bienvenido de nuevo", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
+            Text(if (isSignUp) "Regístrate para empezar en WORKNOW Perú." else "Accede a tu cuenta y continúa con tus servicios.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
             if (isSignUp) OutlinedTextField(value = fullName, onValueChange = { fullName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Nombre completo") }, singleLine = true, enabled = !busy)
-            OutlinedTextField(value = email, onValueChange = { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Correo electrónico") }, singleLine = true, enabled = !busy)
-            OutlinedTextField(value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Contraseña (mínimo 8 caracteres)") }, singleLine = true, enabled = !busy, visualTransformation = PasswordVisualTransformation())
+            OutlinedTextField(value = email, onValueChange = { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Correo electrónico") }, singleLine = true, enabled = !busy, shape = MaterialTheme.shapes.large)
+            OutlinedTextField(value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Contraseña (mínimo 8 caracteres)") }, singleLine = true, enabled = !busy, visualTransformation = PasswordVisualTransformation(), shape = MaterialTheme.shapes.large)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
             Button(onClick = {
@@ -466,9 +470,11 @@ private fun CreateJobScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Crear solicitud", fontWeight = FontWeight.Bold) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                title = { Text("Crear solicitud", fontWeight = FontWeight.ExtraBold) },
                 navigationIcon = { TextButton(onClick = onBack, enabled = !submitting) { Text("← Volver") } }
             )
         }
@@ -477,7 +483,11 @@ private fun CreateJobScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Cuéntanos qué necesitas", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Cuéntanos qué necesitas", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+            Text("Completa los detalles para que los profesionales puedan enviarte propuestas.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.extraLarge,
+                modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Tu dirección exacta se guarda de forma privada y solo se comparte según las reglas del servicio.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
@@ -526,6 +536,7 @@ private fun CreateJobScreen(
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            }
             Button(
                 onClick = {
                     val amount = price.toDoubleOrNull()
@@ -595,19 +606,25 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
         } finally { loading = false }
     }
 
-    Scaffold(topBar = {
-        TopAppBar(title = { Text("Registro profesional", fontWeight = FontWeight.Bold) },
+    Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = {
+        TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            title = { Text("Registro profesional", fontWeight = FontWeight.ExtraBold) },
             navigationIcon = { TextButton(onClick = onBack, enabled = !submitting) { Text("← Volver") } })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Trabaja con WORKNOW", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge) {
+                Icon(Icons.Default.Work, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(18.dp).size(34.dp))
+            }
+            Text("Trabaja con WORKNOW", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
             Text("Completa tu perfil. El equipo revisará la solicitud y asignará el rol profesional desde el servidor.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (loading) {
                 Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else if (existingStatus != null) {
-                Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Tu solicitud ya existe", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("Estado: ${existingStatus!!.first.replace('_', ' ').uppercase()}",

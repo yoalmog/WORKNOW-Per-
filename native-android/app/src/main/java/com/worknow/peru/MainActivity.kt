@@ -476,63 +476,92 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(19.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("¡Hola! 👋", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
-                Text("¿Qué vamos a resolver hoy?", style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Default.LocationOn, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text("Lima, Perú", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    Text("Encuentra servicios cerca de ti", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = onSettings) {
+                    Icon(Icons.Default.Settings, contentDescription = "Configuración", tint = MaterialTheme.colorScheme.onSurface)
+                }
             }
             Surface(color = MaterialTheme.colorScheme.secondary, shape = MaterialTheme.shapes.extraLarge,
                 modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .2f), shape = MaterialTheme.shapes.medium) {
-                            Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(10.dp).size(22.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("WORKNOW  ·  PERÚ", color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                            Text("Encuentra el\nprofesional ideal", style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Black, color = Color.White, lineHeight = 32.sp)
+                            Text("O publica tu trabajo y recibe propuestas.",
+                                style = MaterialTheme.typography.bodySmall, color = Color(0xFFD4E1E5))
                         }
-                        Spacer(Modifier.weight(1f))
-                        Text("NUEVA SOLICITUD", color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, letterSpacing = .8.sp)
+                        Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .18f), shape = MaterialTheme.shapes.extraLarge) {
+                            Icon(Icons.Default.Build, null, tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(17.dp).size(48.dp))
+                        }
                     }
-                    Text("¿Tienes algo\npor hacer?", style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Black, color = Color.White, lineHeight = 34.sp)
-                    Text("Cuéntanos qué necesitas. Los profesionales podrán enviarte sus propuestas.",
-                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD4E1E5))
-                    Button(onClick = onCreateJob, modifier = Modifier.fillMaxWidth().height(54.dp),
+                    Surface(
+                        onClick = onExplore,
+                        color = MaterialTheme.colorScheme.surface,
                         shape = MaterialTheme.shapes.large,
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary)) {
-                        Text("PUBLICAR UN TRABAJO", fontWeight = FontWeight.ExtraBold)
-                        Spacer(Modifier.width(9.dp)); Icon(Icons.Default.ArrowForward, null)
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text("Buscar profesionales...", modifier = Modifier.weight(1f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium)
+                            Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary)
+                        }
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                ElevatedCard(onClick = onCreateJob, modifier = Modifier.weight(1f),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 15.dp, horizontal = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
+                            Icon(Icons.Default.Assignment, null, tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(10.dp).size(22.dp))
+                        }
+                        Text("Publicar\ntrabajo", style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold, lineHeight = 17.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                }
                 ElevatedCard(onClick = onExplore, modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 15.dp, horizontal = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
-                            Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(11.dp).size(22.dp))
+                            Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(10.dp).size(22.dp))
                         }
-                        Text("Buscar\nprofesionales", fontWeight = FontWeight.ExtraBold,
-                            style = MaterialTheme.typography.titleMedium, lineHeight = 21.sp)
-                        Text("Explorar perfiles", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall)
+                        Text("Buscar\nprofesionales", style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold, lineHeight = 17.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
-                ElevatedCard(onClick = onProviderApply, modifier = Modifier.weight(1f),
+                ElevatedCard(onClick = { refreshJobs() }, modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Surface(color = MaterialTheme.colorScheme.tertiary.copy(alpha = .2f), shape = MaterialTheme.shapes.medium) {
-                            Icon(Icons.Default.Work, null, tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.padding(11.dp).size(22.dp))
+                    Column(Modifier.fillMaxWidth().padding(vertical = 15.dp, horizontal = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
+                            Icon(Icons.Default.Work, null, tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(10.dp).size(22.dp))
                         }
-                        Text("Soy\nprofesional", fontWeight = FontWeight.ExtraBold,
-                            style = MaterialTheme.typography.titleMedium, lineHeight = 21.sp)
-                        Text("Unirme a WORKNOW", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall)
+                        Text("Mis\ntrabajos", style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold, lineHeight = 17.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
             }

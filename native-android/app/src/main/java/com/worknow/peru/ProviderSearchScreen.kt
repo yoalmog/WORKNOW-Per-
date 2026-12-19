@@ -120,9 +120,9 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                     color = MaterialTheme.colorScheme.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             }
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(selected = showMap, onClick = { showMap = true },
+                SegmentedButton(selected = showMap, onClick = { showMap = true }, count = 2,
                     shape = SegmentedButtonDefaults.itemShape(0), icon = { Icon(Icons.Default.Map, null) }) { Text("Mapa") }
-                SegmentedButton(selected = !showMap, onClick = { showMap = false },
+                SegmentedButton(selected = !showMap, onClick = { showMap = false }, count = 2,
                     shape = SegmentedButtonDefaults.itemShape(1), icon = { Icon(Icons.Default.ViewList, null) }) { Text("Lista") }
             }
             if (showMap) {

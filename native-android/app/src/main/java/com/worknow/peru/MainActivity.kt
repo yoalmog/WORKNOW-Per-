@@ -249,49 +249,75 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
     var message by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge) {
-                Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(18.dp).size(34.dp))
-            }
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+            .padding(horizontal = 22.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             TextButton(onClick = onBack, enabled = !busy) { Text("← Volver") }
-            Text(if (isSignUp) "Crea tu cuenta" else "Bienvenido de nuevo", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
-            Text(if (isSignUp) "Regístrate para empezar en WORKNOW Perú." else "Accede a tu cuenta y continúa con tus servicios.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-            if (isSignUp) OutlinedTextField(value = fullName, onValueChange = { fullName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Nombre completo") }, singleLine = true, enabled = !busy, shape = MaterialTheme.shapes.large)
-            OutlinedTextField(value = email, onValueChange = { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Correo electrónico") }, singleLine = true, enabled = !busy, shape = MaterialTheme.shapes.large)
-            OutlinedTextField(value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Contraseña (mínimo 8 caracteres)") }, singleLine = true, enabled = !busy, visualTransformation = PasswordVisualTransformation(), shape = MaterialTheme.shapes.large)
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            message?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
-            oauthError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            Button(onClick = {
-                error = null; message = null; busy = true
-                scope.launch {
-                    try {
-                        if (isSignUp) {
-                            val result = auth.signUp(email, password, fullName)
-                            if (result.session != null) onAuthenticated() else { message = "Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión."; isSignUp = false }
-                        } else { auth.signIn(email, password); onAuthenticated() }
-                    } catch (e: Exception) { error = e.message ?: "No se pudo completar la autenticación." }
-                    finally { busy = false }
+            Surface(color = MaterialTheme.colorScheme.secondary, shape = MaterialTheme.shapes.extraLarge,
+                modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .2f), shape = MaterialTheme.shapes.large) {
+                        Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(12.dp).size(28.dp))
+                    }
+                    Text(if (isSignUp) "Tu cuenta.\nTu siguiente paso." else "Qué bueno\nverte de nuevo.",
+                        style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black,
+                        color = Color.White, lineHeight = 39.sp)
+                    Text(if (isSignUp) "Únete a WORKNOW Perú y empieza a conectar." else "Entra y continúa con tus servicios.",
+                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD4E1E5))
                 }
-            }, enabled = !busy && email.isNotBlank() && password.length >= 8 && (!isSignUp || fullName.trim().length >= 2), modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
-                else Text(if (isSignUp) "CREAR CUENTA" else "INICIAR SESIÓN")
             }
-            OutlinedButton(
-                onClick = { error = null; message = null; onGoogleSignIn() },
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = MaterialTheme.shapes.large
-            ) {
-                Text("G", fontWeight = FontWeight.Black, fontSize = 20.sp)
-                Spacer(Modifier.width(10.dp))
-                Text("CONTINUAR CON GOOGLE", fontWeight = FontWeight.Bold)
+            Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.extraLarge,
+                modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Text(if (isSignUp) "Crear cuenta" else "Iniciar sesión",
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    if (isSignUp) OutlinedTextField(value = fullName, onValueChange = { fullName = it },
+                        modifier = Modifier.fillMaxWidth(), label = { Text("Nombre completo") },
+                        singleLine = true, enabled = !busy, shape = MaterialTheme.shapes.large)
+                    OutlinedTextField(value = email, onValueChange = { email = it },
+                        modifier = Modifier.fillMaxWidth(), label = { Text("Correo electrónico") },
+                        singleLine = true, enabled = !busy, shape = MaterialTheme.shapes.large)
+                    OutlinedTextField(value = password, onValueChange = { password = it },
+                        modifier = Modifier.fillMaxWidth(), label = { Text("Contraseña (mínimo 8 caracteres)") },
+                        singleLine = true, enabled = !busy, visualTransformation = PasswordVisualTransformation(),
+                        shape = MaterialTheme.shapes.large)
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    message?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
+                    oauthError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    Button(onClick = {
+                        error = null; message = null; busy = true
+                        scope.launch {
+                            try {
+                                if (isSignUp) {
+                                    val result = auth.signUp(email, password, fullName)
+                                    if (result.session != null) onAuthenticated()
+                                    else { message = "Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión."; isSignUp = false }
+                                } else { auth.signIn(email, password); onAuthenticated() }
+                            } catch (e: Exception) { error = e.message ?: "No se pudo completar la autenticación." }
+                            finally { busy = false }
+                        }
+                    }, enabled = !busy && email.isNotBlank() && password.length >= 8 &&
+                        (!isSignUp || fullName.trim().length >= 2),
+                        modifier = Modifier.fillMaxWidth().height(54.dp), shape = MaterialTheme.shapes.large) {
+                        if (busy) CircularProgressIndicator(Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+                        else Text(if (isSignUp) "CREAR CUENTA" else "INICIAR SESIÓN", fontWeight = FontWeight.ExtraBold)
+                    }
+                    OutlinedButton(onClick = { error = null; message = null; onGoogleSignIn() },
+                        enabled = !busy, modifier = Modifier.fillMaxWidth().height(54.dp),
+                        shape = MaterialTheme.shapes.large) {
+                        Text("G", fontWeight = FontWeight.Black, fontSize = 20.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Text("CONTINUAR CON GOOGLE", fontWeight = FontWeight.Bold)
+                    }
+                    TextButton(onClick = { isSignUp = !isSignUp; error = null; message = null },
+                        enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (isSignUp) "¿Ya tienes cuenta? Inicia sesión" else "¿Nuevo en WORKNOW? Crear cuenta")
+                    }
+                }
             }
-            TextButton(onClick = { isSignUp = !isSignUp; error = null; message = null }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                Text(if (isSignUp) "¿Ya tienes cuenta? Inicia sesión" else "¿Nuevo en WORKNOW? Crear cuenta")
-            }
-            Text("Tu cuenta se autentica directamente con Supabase. Los permisos profesionales se asignan únicamente desde el servidor.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Tu cuenta se autentica de forma segura. Los permisos profesionales se asignan únicamente desde el servidor.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

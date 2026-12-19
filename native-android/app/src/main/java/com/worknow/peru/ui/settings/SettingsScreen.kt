@@ -36,7 +36,9 @@ import androidx.compose.ui.unit.dp
 fun SettingsScreen(
     isDarkTheme: Boolean,
     onThemeChange: (Boolean) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onNotifications: () -> Unit = {},
+    onProfile: () -> Unit = {}
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -79,8 +81,8 @@ fun SettingsScreen(
                     Switch(checked = isDarkTheme, onCheckedChange = onThemeChange)
                 }
             }
-            PreferenceRow(Icons.Default.Notifications, "Notificaciones", "Preferencias de avisos")
-            PreferenceRow(Icons.Default.Person, "Mi perfil", "Información de tu cuenta")
+            PreferenceRow(Icons.Default.Notifications, "Notificaciones", "Centro de actividad y avisos", onNotifications)
+            PreferenceRow(Icons.Default.Person, "Mi perfil", "Información de tu cuenta", onProfile)
             PreferenceRow(Icons.Default.Language, "Idioma", "Español")
             PreferenceRow(Icons.Default.Security, "Privacidad y seguridad", "Protección de tu cuenta y datos")
         }
@@ -88,8 +90,9 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun PreferenceRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String) {
+private fun PreferenceRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)

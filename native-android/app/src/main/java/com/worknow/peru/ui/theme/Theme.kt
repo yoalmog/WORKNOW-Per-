@@ -10,54 +10,59 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
+// Premium Modern: warm porcelain surfaces, deep ink typography and vivid teal accents.
 private val WorknowLight = lightColorScheme(
-    primary = Color(0xFF1D4ED8),
+    primary = Color(0xFF087F8C),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFDBEAFE),
-    onPrimaryContainer = Color(0xFF102A63),
-    secondary = Color(0xFF101B34),
+    primaryContainer = Color(0xFFD5F4F1),
+    onPrimaryContainer = Color(0xFF063F46),
+    secondary = Color(0xFF172B3A),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE8EDF6),
-    onSecondaryContainer = Color(0xFF17243D),
-    background = Color(0xFFF6F8FC),
-    onBackground = Color(0xFF111B2E),
-    surface = Color.White,
-    onSurface = Color(0xFF111B2E),
-    surfaceVariant = Color(0xFFF1F4FA),
-    onSurfaceVariant = Color(0xFF475569),
-    outline = Color(0xFFE2E8F0),
+    secondaryContainer = Color(0xFFE7EEF1),
+    onSecondaryContainer = Color(0xFF172B3A),
+    tertiary = Color(0xFFF2A541),
+    onTertiary = Color(0xFF33200A),
+    background = Color(0xFFF5F7F8),
+    onBackground = Color(0xFF14232D),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF14232D),
+    surfaceVariant = Color(0xFFEDF2F3),
+    onSurfaceVariant = Color(0xFF64747D),
+    outline = Color(0xFFDCE5E8),
     error = Color(0xFFB42318),
     errorContainer = Color(0xFFFEE4E2),
     onErrorContainer = Color(0xFF7A271A)
 )
 
 private val WorknowDark = darkColorScheme(
-    primary = Color(0xFF78A6FF),
-    onPrimary = Color(0xFF08275F),
-    primaryContainer = Color(0xFF173B78),
-    onPrimaryContainer = Color(0xFFDCE8FF),
-    secondary = Color(0xFFB8C7E4),
-    onSecondary = Color(0xFF1C2A43),
-    secondaryContainer = Color(0xFF253650),
-    onSecondaryContainer = Color(0xFFDCE5F5),
-    background = Color(0xFF0B1220),
-    onBackground = Color(0xFFF1F5F9),
-    surface = Color(0xFF121C2D),
-    onSurface = Color(0xFFF1F5F9),
-    surfaceVariant = Color(0xFF1A273B),
-    onSurfaceVariant = Color(0xFFCBD5E1),
-    outline = Color(0xFF334155),
+    primary = Color(0xFF55D6CB),
+    onPrimary = Color(0xFF003B3F),
+    primaryContainer = Color(0xFF07545A),
+    onPrimaryContainer = Color(0xFFB9F2EC),
+    secondary = Color(0xFFB9CBD1),
+    onSecondary = Color(0xFF1B3039),
+    secondaryContainer = Color(0xFF263D46),
+    onSecondaryContainer = Color(0xFFDCE9EC),
+    tertiary = Color(0xFFFFC16B),
+    onTertiary = Color(0xFF3A2507),
+    background = Color(0xFF0B171D),
+    onBackground = Color(0xFFEAF2F3),
+    surface = Color(0xFF12232B),
+    onSurface = Color(0xFFEAF2F3),
+    surfaceVariant = Color(0xFF1B3039),
+    onSurfaceVariant = Color(0xFFB6C7CC),
+    outline = Color(0xFF314850),
     error = Color(0xFFFF8A80),
     errorContainer = Color(0xFF5C2525),
     onErrorContainer = Color(0xFFFFDAD6)
 )
 
 private val WorknowShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
 @Composable

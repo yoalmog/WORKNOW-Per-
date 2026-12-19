@@ -1,6 +1,8 @@
 package com.worknow.peru.ui.profile
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -32,7 +34,7 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, onBack: () -> U
         }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp, vertical = 12.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
             Card(
@@ -85,6 +87,31 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, onBack: () -> U
                         provider.bio.ifBlank { "Este profesional todavía no ha agregado una descripción." },
                         color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge
                     )
+                }
+            }
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = scheme.surfaceVariant.copy(alpha = 0.55f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Surface(shape = CircleShape, color = scheme.primaryContainer, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Default.Verified, null, tint = scheme.primary, modifier = Modifier.padding(11.dp))
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                        Text("Reputación en WORKNOW", color = scheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (provider.reviewCount > 0)
+                                "Calificación ${provider.rating} basada en ${provider.reviewCount} reseñas de clientes."
+                            else "Todavía no hay reseñas de clientes para este profesional.",
+                            color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                 }
             }
             Text("WORKNOW · PERÚ", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)

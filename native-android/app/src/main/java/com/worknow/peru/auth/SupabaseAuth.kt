@@ -27,7 +27,8 @@ data class WorkCategory(
     val id: String,
     val nameEs: String,
     val nameEn: String,
-    val nameHe: String
+    val nameHe: String,
+    val icon: String = "🛠️"
 )
 
 data class NativeJob(
@@ -197,7 +198,9 @@ class SupabaseAuth(context: Context) {
         val headline: String,
         val bio: String,
         val rating: String,
-        val reviewCount: Int
+        val reviewCount: Int,
+        val avatarUrl: String? = null,
+        val completedJobs: Int = 0
     )
 
     suspend fun searchProviders(query: String): List<ProviderResult> {
@@ -206,7 +209,7 @@ class SupabaseAuth(context: Context) {
         require(term.length >= 2) { "Escribe al menos 2 caracteres para buscar." }
         val encoded = java.net.URLEncoder.encode("%$term%", "UTF-8")
         val json = get(
-            "/rest/v1/provider_profiles?select=user_id,display_name,headline,bio,rating,review_count&approval_state=eq.verified&accepting_jobs=eq.true&or=(display_name.ilike.$encoded,headline.ilike.$encoded,bio.ilike.$encoded)&order=rating.desc&limit=50",
+            "/rest/v1/provider_profiles?select=user_id,display_name,avatar_url,headline,bio,rating,review_count,completed_jobs&approval_state=eq.verified&accepting_jobs=eq.true&or=(display_name.ilike.$encoded,headline.ilike.$encoded,bio.ilike.$encoded)&order=rating.desc&limit=50",
             session.accessToken
         )
         val rows = org.json.JSONArray(json)
@@ -218,7 +221,9 @@ class SupabaseAuth(context: Context) {
                 headline = row.optString("headline"),
                 bio = row.optString("bio"),
                 rating = row.optString("rating", "0"),
-                reviewCount = row.optInt("review_count", 0)
+                reviewCount = row.optInt("review_count", 0),
+                avatarUrl = row.optString("avatar_url").takeIf { it.startsWith("https://") },
+                completedJobs = row.optInt("completed_jobs", 0)
             )
         }
     }
@@ -226,7 +231,7 @@ class SupabaseAuth(context: Context) {
     suspend fun activeCategories(): List<WorkCategory> {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val json = get(
-            "/rest/v1/categories?select=id,name_es,name_en,name_he&is_active=eq.true&order=sort_order.asc",
+            "/rest/v1/categories?select=id,name_es,name_en,name_he,icon&is_active=eq.true&order=sort_order.asc",
             session.accessToken
         )
         val rows = org.json.JSONArray(json)
@@ -236,7 +241,8 @@ class SupabaseAuth(context: Context) {
                 id = row.getString("id"),
                 nameEs = row.optString("name_es"),
                 nameEn = row.optString("name_en"),
-                nameHe = row.optString("name_he")
+                nameHe = row.optString("name_he"),
+                icon = row.optString("icon", "🛠️")
             )
         }
     }

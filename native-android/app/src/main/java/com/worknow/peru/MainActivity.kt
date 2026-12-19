@@ -191,7 +191,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }, onNotifications = { nav.navigate(Routes.Notifications) }, onProfile = { nav.navigate(Routes.ProviderApplication) }) }
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }
         composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }
-        composable(Routes.Notifications) { NotificationsScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.Notifications) { NotificationsScreen(onBack = { nav.popBackStack() }, onViewJobs = { nav.navigate(Routes.MyJobs) }) }
         composable(Routes.JobCreated) {
             JobCreatedScreen(onDone = {
                 nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }

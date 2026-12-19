@@ -14,8 +14,25 @@ android {
         val configFile = rootProject.file("local.properties")
         if (configFile.exists()) configFile.inputStream().use { input -> load(input) }
     }
-    fun configValue(property: String, env: String): String =
-        (System.getenv(env) ?: localConfig.getProperty(property) ?: "")
+    // Reuse the existing public Supabase client settings from the repository's
+    // root .env / .env.example so native builds work without manual duplication.
+    val dotenvConfig = Properties().apply {
+        listOf(rootProject.file("../.env"), rootProject.file("../.env.example")).forEach { file ->
+            if (file.exists()) file.forEachLine { line ->
+                val trimmed = line.trim()
+                if (trimmed.isNotEmpty() && !trimmed.startsWith("#") && trimmed.contains("=")) {
+                    val key = trimmed.substringBefore("=").trim()
+                    val value = trimmed.substringAfter("=").trim().removeSurrounding("\"")
+                    if (!containsKey(key)) setProperty(key, value)
+                }
+            }
+        }
+    }
+    fun configValue(property: String, env: String, expoEnv: String): String =
+        (System.getenv(env)
+            ?: localConfig.getProperty(property)
+            ?: dotenvConfig.getProperty(expoEnv)
+            ?: "")
             .replace("\\", "\\\\").replace("\"", "\\\"")
 
     buildFeatures {
@@ -28,8 +45,8 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0-native"
-        buildConfigField("String", "SUPABASE_URL", "\"${configValue("SUPABASE_URL", "SUPABASE_URL")}\"")
-        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${configValue("SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PUBLISHABLE_KEY")}\"")
+        buildConfigField("String", "SUPABASE_URL", "\"${configValue("SUPABASE_URL", "SUPABASE_URL", "EXPO_PUBLIC_SUPABASE_URL")}\"")
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${configValue("SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PUBLISHABLE_KEY", "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY")}\"")
     }
 
     buildTypes {

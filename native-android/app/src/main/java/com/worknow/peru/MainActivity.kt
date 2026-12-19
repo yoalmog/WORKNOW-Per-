@@ -327,7 +327,7 @@ private fun WelcomeScreen(onCustomer: () -> Unit, onProvider: () -> Unit) {
 @Composable
 private fun NativeFeature(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, description: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Surface(color = Color(0xFF073F49)Container, shape = MaterialTheme.shapes.large) {
+        Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.large) {
             Icon(icon, contentDescription = null, modifier = Modifier.padding(14.dp).size(22.dp),
                 tint = MaterialTheme.colorScheme.primary)
         }

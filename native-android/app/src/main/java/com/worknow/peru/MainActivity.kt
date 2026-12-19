@@ -998,6 +998,7 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var bio by remember { mutableStateOf("") }
     var experience by remember { mutableStateOf("") }
     var existingStatus by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    var providerProfile by remember { mutableStateOf<com.worknow.peru.auth.SupabaseAuth.EditableProviderProfile?>(null) }
     var loading by remember { mutableStateOf(true) }
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -1008,6 +1009,8 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
         try {
             categories = auth.activeCategories()
             existingStatus = auth.providerApplicationStatus()
+            providerProfile = auth.myProviderProfile()
+            providerProfile?.let { profile -> headline = profile.headline; bio = profile.bio; experience = profile.experienceYears.toString(); selectedIds = profile.categoryIds }
         } catch (e: Exception) {
             error = e.message ?: "No se pudo cargar el formulario."
         } finally { loading = false }
@@ -1015,7 +1018,7 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = {
         TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            title = { Text("Registro profesional", fontWeight = FontWeight.ExtraBold) },
+            title = { Text(if (providerProfile != null) "Editar perfil profesional" else "Registro profesional", fontWeight = FontWeight.ExtraBold) },
             navigationIcon = { TextButton(onClick = onBack, enabled = !submitting) { Text("← Volver") } })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
@@ -1030,7 +1033,7 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (loading) {
                 Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            } else if (existingStatus != null) {
+            } else if (existingStatus != null && providerProfile == null) {
                 Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1065,9 +1068,9 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     error = null
                     scope.launch {
                         try {
-                            auth.submitProviderApplication(headline, bio, experience, selectedIds.toList())
+                            if (providerProfile != null) auth.updateMyProviderProfile(headline, bio, experience.toIntOrNull() ?: 0, selectedIds.toList()) else auth.submitProviderApplication(headline, bio, experience, selectedIds.toList())
                             submitted = true
-                            existingStatus = "submitted" to null
+                            if (providerProfile == null) existingStatus = "submitted" to null else providerProfile = auth.myProviderProfile()
                         } catch (e: Exception) {
                             error = e.message ?: "No se pudo enviar la solicitud."
                         } finally { submitting = false }
@@ -1076,10 +1079,10 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     headline.trim().length in 4..100 && bio.trim().length >= 20 && selectedIds.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().height(54.dp)) {
                     if (submitting) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
-                    else Text("ENVIAR PARA REVISIÓN")
+                    else Text(if (providerProfile != null) "GUARDAR CAMBIOS" else "ENVIAR PARA REVISIÓN")
                 }
             }
-            if (submitted) Text("¡Solicitud enviada! Recibirás el acceso profesional después de la aprobación administrativa.",
+            if (submitted) Text(if (providerProfile != null) "¡Perfil actualizado correctamente!" else "¡Solicitud enviada! Recibirás el acceso profesional después de la aprobación administrativa.",
                 color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
     }

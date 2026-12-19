@@ -203,6 +203,28 @@ class SupabaseAuth(context: Context) {
         val completedJobs: Int = 0
     )
 
+    suspend fun featuredProviders(): List<ProviderResult> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val json = get(
+            "/rest/v1/provider_profiles?select=user_id,display_name,avatar_url,headline,bio,rating,review_count,completed_jobs&approval_state=eq.verified&accepting_jobs=eq.true&order=rating.desc&limit=8",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            ProviderResult(
+                userId = row.getString("user_id"),
+                displayName = row.optString("display_name", "Profesional"),
+                headline = row.optString("headline"),
+                bio = row.optString("bio"),
+                rating = row.optString("rating", "0"),
+                reviewCount = row.optInt("review_count", 0),
+                avatarUrl = row.optString("avatar_url").takeIf { it.startsWith("https://") },
+                completedJobs = row.optInt("completed_jobs", 0)
+            )
+        }
+    }
+
     suspend fun searchProviders(query: String): List<ProviderResult> {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val term = query.trim()

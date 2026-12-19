@@ -47,8 +47,20 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
         searched = true
         scope.launch {
             try { providers = auth.searchProviders(query.trim()) }
-            catch (e: Exception) { error = e.message ?: "No se pudo completar la búsqueda." }
+            catch (e: Exception) {
+                providers = emptyList()
+                error = e.message ?: "No se pudo completar la búsqueda."
+            }
             finally { loading = false }
+        }
+    }
+
+    // Category selection arrives as initialQuery; execute it automatically so
+    // choosing a category opens useful results instead of an idle search form.
+    LaunchedEffect(initialQuery) {
+        if (initialQuery.trim().length >= 2) {
+            query = initialQuery
+            runSearch()
         }
     }
 
@@ -113,11 +125,14 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text("Cerca de ti", style = MaterialTheme.typography.titleLarge,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Zona de búsqueda", style = MaterialTheme.typography.titleLarge,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                    Text("Vista general de Cusco · ubicación exacta de profesionales no disponible todavía",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Spacer(Modifier.weight(1f))
-                Text("CUSCO", style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             }
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 SegmentedButton(selected = showMap, onClick = { showMap = true },

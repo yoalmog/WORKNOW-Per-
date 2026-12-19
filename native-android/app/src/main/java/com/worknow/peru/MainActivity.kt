@@ -30,6 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -90,6 +93,7 @@ private object Routes {
     const val Categories = "categories"
     const val MyJobs = "my-jobs"
     const val ProviderProfile = "provider-profile"
+    const val Notifications = "notifications"
 }
 
 @Composable
@@ -166,7 +170,9 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 onSignOut = { nav.navigate(Routes.Welcome) { popUpTo(Routes.Home) { inclusive = true } } },
                 onSettings = { nav.navigate(Routes.Settings) },
                 onCategories = { nav.navigate(Routes.Categories) },
-                onMyJobs = { nav.navigate(Routes.MyJobs) }
+                onMyJobs = { nav.navigate(Routes.MyJobs) },
+                onNotifications = { nav.navigate(Routes.Notifications) },
+                onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }
             )
         }
         composable(Routes.CreateJob) {
@@ -182,6 +188,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }) }
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }
         composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }
+        composable(Routes.Notifications) { NotificationsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.JobCreated) {
             JobCreatedScreen(onDone = {
                 nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }
@@ -409,11 +416,13 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit, onSettings: () -> Unit, onCategories: () -> Unit, onMyJobs: () -> Unit) {
+private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit, onSettings: () -> Unit, onCategories: () -> Unit, onMyJobs: () -> Unit, onNotifications: () -> Unit, onProviderClick: (SupabaseAuth.ProviderResult) -> Unit) {
     val scope = rememberCoroutineScope()
     var signingOut by remember { mutableStateOf(false) }
     var loadingJobs by remember { mutableStateOf(true) }
     var jobs by remember { mutableStateOf<List<com.worknow.peru.auth.NativeJob>>(emptyList()) }
+    var featuredProviders by remember { mutableStateOf<List<SupabaseAuth.ProviderResult>>(emptyList()) }
+    var loadingProviders by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
     fun refreshJobs() {
@@ -425,7 +434,14 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
             finally { loadingJobs = false }
         }
     }
-    LaunchedEffect(Unit) { refreshJobs() }
+    LaunchedEffect(Unit) {
+        refreshJobs()
+        scope.launch {
+            try { featuredProviders = auth.featuredProviders() }
+            catch (e: Exception) { android.util.Log.w("WORKNOW", "Featured professionals are unavailable.", e) }
+            finally { loadingProviders = false }
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -475,6 +491,7 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                     }
                 },
                 actions = {
+                    IconButton(onClick = onNotifications) { Icon(Icons.Default.Notifications, contentDescription = "Notificaciones") }
                     IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, contentDescription = "Configuración") }
                     IconButton(onClick = { refreshJobs() }, enabled = !loadingJobs) {
                         Icon(Icons.Default.Refresh, contentDescription = "Actualizar solicitudes")
@@ -499,7 +516,7 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(Icons.Default.LocationOn, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text("Lima, Perú", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    Text("Cusco, Perú", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     Text("Encuentra servicios cerca de ti", style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

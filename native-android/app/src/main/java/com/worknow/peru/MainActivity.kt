@@ -853,8 +853,15 @@ private fun CreateJobScreen(
                 subtitle = "Completa los detalles y recibe propuestas de profesionales verificados."
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.Assignment, null, tint = MaterialTheme.colorScheme.primary)
-                Text("Detalles del trabajo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp)) {
+                    Icon(Icons.Default.Assignment, null, tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(10.dp).size(21.dp))
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Detalles del trabajo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text("PASO 1 · DESCRIBE TU SOLICITUD", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = .5.sp)
+                }
             }
             Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.extraLarge,
                 modifier = Modifier.fillMaxWidth()) {
@@ -910,6 +917,28 @@ private fun CreateJobScreen(
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
             }
+            if (price.isNotBlank()) {
+                val previewAmount = price.toDoubleOrNull()
+                if (previewAmount != null && previewAmount > 0) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Tu presupuesto", style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Oferta estimada", style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold)
+                            }
+                            Text("S/ %.2f".format(previewAmount), style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
             Button(
                 onClick = {
                     val amount = price.toDoubleOrNull()
@@ -945,7 +974,8 @@ private fun CreateJobScreen(
                     }
                 },
                 enabled = !submitting && !loadingCategories && categories.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth().height(54.dp)
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(18.dp)
             ) {
                 if (submitting) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                 else Text("PUBLICAR SOLICITUD")

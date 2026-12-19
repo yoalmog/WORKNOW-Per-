@@ -10,6 +10,11 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,7 +26,9 @@ import com.worknow.peru.auth.SupabaseAuth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, onBack: () -> Unit) {
+fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseAuth, onBack: () -> Unit) {
+    var portfolio by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.PortfolioItem>>(emptyList()) }
+    LaunchedEffect(provider.userId) { portfolio = runCatching { auth.providerPortfolio(provider.userId) }.getOrDefault(emptyList()) }
     val scheme = MaterialTheme.colorScheme
     Scaffold(
         containerColor = scheme.background,
@@ -87,6 +94,24 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, onBack: () -> U
                         provider.bio.ifBlank { "Este profesional todavía no ha agregado una descripción." },
                         color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge
                     )
+                }
+            }
+            if (portfolio.isNotEmpty()) {
+                Text("Trabajos realizados", color = scheme.onSurface,
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                portfolio.forEach { item ->
+                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = scheme.surface),
+                        modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            item.imageUrl?.let { url ->
+                                AsyncImage(model = url, contentDescription = item.title,
+                                    modifier = Modifier.fillMaxWidth().height(190.dp), contentScale = ContentScale.Crop)
+                            }
+                            Text(item.title, color = scheme.onSurface,
+                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            if (item.description.isNotBlank()) Text(item.description, color = scheme.onSurfaceVariant)
+                        }
+                    }
                 }
             }
             Card(

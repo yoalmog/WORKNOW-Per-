@@ -353,18 +353,29 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             TextButton(onClick = onBack, enabled = !busy) { Text("← Volver") }
-            Surface(color = Color(0xFF073F49), shape = MaterialTheme.shapes.extraLarge,
+            Surface(color = Color(0xFF073F49), shape = RoundedCornerShape(28.dp),
                 modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .2f), shape = MaterialTheme.shapes.large) {
-                        Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(12.dp).size(28.dp))
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(12.dp)) {
+                            Icon(Icons.Default.HomeRepairService, null, tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(10.dp).size(25.dp))
+                        }
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("WORK", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                                Text("NOW", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                            }
+                            Text("PERÚ · CONECTA · ENCUENTRA · TRABAJA", color = Color(0xFFD4E1E5),
+                                style = MaterialTheme.typography.labelSmall, letterSpacing = .4.sp)
+                        }
                     }
-                    Text(if (isSignUp) "Tu cuenta.\nTu siguiente paso." else "Qué bueno\nverte de nuevo.",
+                    Spacer(Modifier.height(5.dp))
+                    Text(if (isSignUp) "Crea tu cuenta" else "Bienvenido",
                         style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black,
-                        color = Color.White, lineHeight = 39.sp)
-                    Text(if (isSignUp) "Únete a WORKNOW Perú y empieza a conectar." else "Entra y continúa con tus servicios.",
-                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD4E1E5))
+                        color = Color.White)
+                    Text(if (isSignUp) "Únete a WORKNOW Perú y empieza a conectar." else "Inicia sesión para continuar.",
+                        style = MaterialTheme.typography.bodyLarge, color = Color(0xFFD4E1E5))
                 }
             }
             Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.extraLarge,
@@ -372,6 +383,19 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Text(if (isSignUp) "Crear cuenta" else "Iniciar sesión",
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    OutlinedButton(onClick = { error = null; message = null; onGoogleSignIn() },
+                        enabled = !busy, modifier = Modifier.fillMaxWidth().height(54.dp),
+                        shape = RoundedCornerShape(18.dp)) {
+                        Text("G", fontWeight = FontWeight.Black, fontSize = 20.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Text("CONTINUAR CON GOOGLE", fontWeight = FontWeight.Bold)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+                        Text("  o con correo  ", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall)
+                        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+                    }
                     if (isSignUp) OutlinedTextField(value = fullName, onValueChange = { fullName = it },
                         modifier = Modifier.fillMaxWidth(), label = { Text("Nombre completo") },
                         singleLine = true, enabled = !busy, shape = MaterialTheme.shapes.large)
@@ -404,13 +428,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
                             color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                         else Text(if (isSignUp) "CREAR CUENTA" else "INICIAR SESIÓN", fontWeight = FontWeight.ExtraBold)
                     }
-                    OutlinedButton(onClick = { error = null; message = null; onGoogleSignIn() },
-                        enabled = !busy, modifier = Modifier.fillMaxWidth().height(54.dp),
-                        shape = MaterialTheme.shapes.large) {
-                        Text("G", fontWeight = FontWeight.Black, fontSize = 20.sp)
-                        Spacer(Modifier.width(10.dp))
-                        Text("CONTINUAR CON GOOGLE", fontWeight = FontWeight.Bold)
-                    }
+
                     TextButton(onClick = { isSignUp = !isSignUp; error = null; message = null },
                         enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                         Text(if (isSignUp) "¿Ya tienes cuenta? Inicia sesión" else "¿Nuevo en WORKNOW? Crear cuenta")

@@ -126,7 +126,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit) {
 }
 
 @Composable
-private fun NativeProviderMap(modifier: Modifier = Modifier) {
+internal fun NativeProviderMap(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val mapView = remember {

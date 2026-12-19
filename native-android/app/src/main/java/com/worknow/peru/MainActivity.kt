@@ -39,6 +39,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.ui.theme.WorknowTheme
+import com.worknow.peru.ui.home.HomeScreen
 import com.worknow.peru.ui.settings.SettingsScreen
 import com.worknow.peru.ui.category.CategoryScreen
 import com.worknow.peru.ui.jobs.MyJobsScreen
@@ -190,7 +191,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }, onNotifications = { nav.navigate(Routes.Notifications) }, onProfile = { nav.navigate(Routes.ProviderApplication) }) }
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }
         composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }
-        composable(Routes.Notifications) { NotificationsScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.Notifications) { NotificationsScreen(onBack = { nav.popBackStack() }, onViewJobs = { nav.navigate(Routes.MyJobs) }) }
         composable(Routes.JobCreated) {
             JobCreatedScreen(onDone = {
                 nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }
@@ -352,18 +353,29 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             TextButton(onClick = onBack, enabled = !busy) { Text("← Volver") }
-            Surface(color = Color(0xFF073F49), shape = MaterialTheme.shapes.extraLarge,
+            Surface(color = Color(0xFF073F49), shape = RoundedCornerShape(28.dp),
                 modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .2f), shape = MaterialTheme.shapes.large) {
-                        Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(12.dp).size(28.dp))
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(12.dp)) {
+                            Icon(Icons.Default.HomeRepairService, null, tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(10.dp).size(25.dp))
+                        }
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("WORK", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                                Text("NOW", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                            }
+                            Text("PERÚ · CONECTA · ENCUENTRA · TRABAJA", color = Color(0xFFD4E1E5),
+                                style = MaterialTheme.typography.labelSmall, letterSpacing = .4.sp)
+                        }
                     }
-                    Text(if (isSignUp) "Tu cuenta.\nTu siguiente paso." else "Qué bueno\nverte de nuevo.",
+                    Spacer(Modifier.height(5.dp))
+                    Text(if (isSignUp) "Crea tu cuenta" else "Bienvenido",
                         style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black,
-                        color = Color.White, lineHeight = 39.sp)
-                    Text(if (isSignUp) "Únete a WORKNOW Perú y empieza a conectar." else "Entra y continúa con tus servicios.",
-                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD4E1E5))
+                        color = Color.White)
+                    Text(if (isSignUp) "Únete a WORKNOW Perú y empieza a conectar." else "Inicia sesión para continuar.",
+                        style = MaterialTheme.typography.bodyLarge, color = Color(0xFFD4E1E5))
                 }
             }
             Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.extraLarge,
@@ -371,6 +383,19 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Text(if (isSignUp) "Crear cuenta" else "Iniciar sesión",
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    OutlinedButton(onClick = { error = null; message = null; onGoogleSignIn() },
+                        enabled = !busy, modifier = Modifier.fillMaxWidth().height(54.dp),
+                        shape = RoundedCornerShape(18.dp)) {
+                        Text("G", fontWeight = FontWeight.Black, fontSize = 20.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Text("CONTINUAR CON GOOGLE", fontWeight = FontWeight.Bold)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+                        Text("  o con correo  ", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall)
+                        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+                    }
                     if (isSignUp) OutlinedTextField(value = fullName, onValueChange = { fullName = it },
                         modifier = Modifier.fillMaxWidth(), label = { Text("Nombre completo") },
                         singleLine = true, enabled = !busy, shape = MaterialTheme.shapes.large)
@@ -403,13 +428,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
                             color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                         else Text(if (isSignUp) "CREAR CUENTA" else "INICIAR SESIÓN", fontWeight = FontWeight.ExtraBold)
                     }
-                    OutlinedButton(onClick = { error = null; message = null; onGoogleSignIn() },
-                        enabled = !busy, modifier = Modifier.fillMaxWidth().height(54.dp),
-                        shape = MaterialTheme.shapes.large) {
-                        Text("G", fontWeight = FontWeight.Black, fontSize = 20.sp)
-                        Spacer(Modifier.width(10.dp))
-                        Text("CONTINUAR CON GOOGLE", fontWeight = FontWeight.Bold)
-                    }
+
                     TextButton(onClick = { isSignUp = !isSignUp; error = null; message = null },
                         enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                         Text(if (isSignUp) "¿Ya tienes cuenta? Inicia sesión" else "¿Nuevo en WORKNOW? Crear cuenta")
@@ -834,8 +853,15 @@ private fun CreateJobScreen(
                 subtitle = "Completa los detalles y recibe propuestas de profesionales verificados."
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.Assignment, null, tint = MaterialTheme.colorScheme.primary)
-                Text("Detalles del trabajo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp)) {
+                    Icon(Icons.Default.Assignment, null, tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(10.dp).size(21.dp))
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Detalles del trabajo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text("PASO 1 · DESCRIBE TU SOLICITUD", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = .5.sp)
+                }
             }
             Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.extraLarge,
                 modifier = Modifier.fillMaxWidth()) {
@@ -891,6 +917,28 @@ private fun CreateJobScreen(
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
             }
+            if (price.isNotBlank()) {
+                val previewAmount = price.toDoubleOrNull()
+                if (previewAmount != null && previewAmount > 0) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Tu presupuesto", style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Oferta estimada", style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold)
+                            }
+                            Text("S/ %.2f".format(previewAmount), style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
             Button(
                 onClick = {
                     val amount = price.toDoubleOrNull()
@@ -926,7 +974,8 @@ private fun CreateJobScreen(
                     }
                 },
                 enabled = !submitting && !loadingCategories && categories.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth().height(54.dp)
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(18.dp)
             ) {
                 if (submitting) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                 else Text("PUBLICAR SOLICITUD")

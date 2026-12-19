@@ -38,6 +38,20 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
     var searched by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var showMap by remember { mutableStateOf(true) }
+    var sortMenuExpanded by remember { mutableStateOf(false) }
+    var sortOption by remember { mutableStateOf("rating") }
+    val sortedProviders = remember(providers, sortOption) {
+        when (sortOption) {
+            "jobs" -> providers.sortedByDescending { it.completedJobs }
+            "reviews" -> providers.sortedByDescending { it.reviewCount }
+            else -> providers.sortedByDescending { it.rating.toDoubleOrNull() ?: 0.0 }
+        }
+    }
+    val sortLabel = when (sortOption) {
+        "jobs" -> "Más trabajos"
+        "reviews" -> "Más reseñas"
+        else -> "Mejor valorados"
+    }
     val scope = rememberCoroutineScope()
 
     fun runSearch() {
@@ -147,11 +161,31 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text("Resultados", style = MaterialTheme.typography.titleLarge,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Resultados", style = MaterialTheme.typography.titleLarge,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                    if (searched && !loading) Text("${providers.size} profesionales encontrados",
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Spacer(Modifier.weight(1f))
-                if (searched && !loading) Text("${providers.size} encontrados",
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Box {
+                    OutlinedButton(onClick = { sortMenuExpanded = true }, shape = MaterialTheme.shapes.large) {
+                        Text(sortLabel, style = MaterialTheme.typography.labelMedium)
+                        Icon(Icons.Default.ViewList, contentDescription = "Ordenar resultados",
+                            modifier = Modifier.padding(start = 5.dp).size(16.dp))
+                    }
+                    DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Mejor valorados") }, onClick = {
+                            sortOption = "rating"; sortMenuExpanded = false
+                        })
+                        DropdownMenuItem(text = { Text("Más trabajos") }, onClick = {
+                            sortOption = "jobs"; sortMenuExpanded = false
+                        })
+                        DropdownMenuItem(text = { Text("Más reseñas") }, onClick = {
+                            sortOption = "reviews"; sortMenuExpanded = false
+                        })
+                    }
+                }
             }
             error?.let {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
@@ -180,7 +214,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 Text("Empieza escribiendo el servicio que necesitas para ver profesionales disponibles.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
-            providers.forEach { provider ->
+            sortedProviders.forEach { provider ->
                 ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
                     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

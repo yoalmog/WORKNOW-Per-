@@ -2,56 +2,83 @@ package com.worknow.peru.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-// Premium Modern: warm porcelain surfaces, deep ink typography and vivid teal accents.
+/**
+ * WORKNOW Perú — Premium Modern design tokens.
+ * Keep semantic colors centralized so every native screen shares the same visual language.
+ */
+object WorknowTokens {
+    val Primary = Color(0xFF079C9C)
+    val Secondary = Color(0xFF16B5AE)
+    val DarkTeal = Color(0xFF073F49)
+    val BackgroundLight = Color(0xFFF4F7FB)
+    val SurfaceLight = Color(0xFFFFFFFF)
+    val TextPrimary = Color(0xFF172B3A)
+    val TextSecondary = Color(0xFF64748B)
+    val Success = Color(0xFF20B982)
+    val Error = Color(0xFFD93636)
+    val DarkBackground = Color(0xFF101C24)
+    val DarkSurface = Color(0xFF172832)
+    val DarkSurfaceElevated = Color(0xFF203640)
+    val DarkText = Color(0xFFF3F8FA)
+    val DarkTextSecondary = Color(0xFFB2C3CB)
+    val RadiusCard = 24.dp
+    val RadiusControl = 18.dp
+    val RadiusPill = 100.dp
+    val ScreenHorizontalPadding = 20.dp
+    val CardPadding = 18.dp
+    val SectionSpacing = 20.dp
+    val ControlHeight = 56.dp
+}
+
 private val WorknowLight = lightColorScheme(
-    primary = Color(0xFF087F8C),
+    primary = WorknowTokens.Primary,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD5F4F1),
-    onPrimaryContainer = Color(0xFF063F46),
-    secondary = Color(0xFF172B3A),
+    primaryContainer = Color(0xFFD7F4F1),
+    onPrimaryContainer = WorknowTokens.DarkTeal,
+    secondary = WorknowTokens.DarkTeal,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE7EEF1),
-    onSecondaryContainer = Color(0xFF172B3A),
-    tertiary = Color(0xFFF2A541),
-    onTertiary = Color(0xFF33200A),
-    background = Color(0xFFF5F7F8),
-    onBackground = Color(0xFF14232D),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF14232D),
-    surfaceVariant = Color(0xFFEDF2F3),
-    onSurfaceVariant = Color(0xFF64747D),
-    outline = Color(0xFFDCE5E8),
-    error = Color(0xFFB42318),
-    errorContainer = Color(0xFFFEE4E2),
-    onErrorContainer = Color(0xFF7A271A)
+    secondaryContainer = Color(0xFFE5F1F3),
+    onSecondaryContainer = WorknowTokens.TextPrimary,
+    tertiary = Color(0xFFF2B84B),
+    onTertiary = Color(0xFF33240A),
+    background = WorknowTokens.BackgroundLight,
+    onBackground = WorknowTokens.TextPrimary,
+    surface = WorknowTokens.SurfaceLight,
+    onSurface = WorknowTokens.TextPrimary,
+    surfaceVariant = Color(0xFFEAF0F5),
+    onSurfaceVariant = WorknowTokens.TextSecondary,
+    outline = Color(0xFFD8E2EA),
+    error = WorknowTokens.Error,
+    errorContainer = Color(0xFFFFE4E3),
+    onErrorContainer = Color(0xFF7D2424)
 )
 
 private val WorknowDark = darkColorScheme(
-    primary = Color(0xFF55D6CB),
+    primary = Color(0xFF35C9C1),
     onPrimary = Color(0xFF003B3F),
     primaryContainer = Color(0xFF07545A),
-    onPrimaryContainer = Color(0xFFB9F2EC),
-    secondary = Color(0xFFB9CBD1),
-    onSecondary = Color(0xFF1B3039),
-    secondaryContainer = Color(0xFF263D46),
-    onSecondaryContainer = Color(0xFFDCE9EC),
-    tertiary = Color(0xFFFFC16B),
-    onTertiary = Color(0xFF3A2507),
-    background = Color(0xFF0B171D),
-    onBackground = Color(0xFFEAF2F3),
-    surface = Color(0xFF12232B),
-    onSurface = Color(0xFFEAF2F3),
-    surfaceVariant = Color(0xFF1B3039),
-    onSurfaceVariant = Color(0xFFB6C7CC),
-    outline = Color(0xFF314850),
+    onPrimaryContainer = Color(0xFFD0F8F4),
+    secondary = Color(0xFFB8D0D5),
+    onSecondary = Color(0xFF19323A),
+    secondaryContainer = WorknowTokens.DarkSurfaceElevated,
+    onSecondaryContainer = WorknowTokens.DarkText,
+    tertiary = Color(0xFFFFC66D),
+    onTertiary = Color(0xFF3A2808),
+    background = WorknowTokens.DarkBackground,
+    onBackground = WorknowTokens.DarkText,
+    surface = WorknowTokens.DarkSurface,
+    onSurface = WorknowTokens.DarkText,
+    surfaceVariant = WorknowTokens.DarkSurfaceElevated,
+    onSurfaceVariant = WorknowTokens.DarkTextSecondary,
+    outline = Color(0xFF38515B),
     error = Color(0xFFFF8A80),
     errorContainer = Color(0xFF5C2525),
     onErrorContainer = Color(0xFFFFDAD6)
@@ -60,9 +87,9 @@ private val WorknowDark = darkColorScheme(
 private val WorknowShapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp),
     small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp)
 )
 
 @Composable

@@ -210,10 +210,10 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
                 Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(18.dp).size(34.dp))
             }
-            TextButton(onClick = onBack, enabled = !busy) { Text("← Volver") }
+            TextButton(onClick = onBack, enabled = !busy, shape = MaterialTheme.shapes.large) { Text("← Volver") }
             Text(if (isSignUp) "Crea tu cuenta" else "Bienvenido de nuevo", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
             Text(if (isSignUp) "Regístrate para empezar en WORKNOW Perú." else "Accede a tu cuenta y continúa con tus servicios.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-            if (isSignUp) OutlinedTextField(value = fullName, onValueChange = { fullName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Nombre completo") }, singleLine = true, enabled = !busy)
+            if (isSignUp) OutlinedTextField(value = fullName, onValueChange = { fullName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Nombre completo") }, singleLine = true, enabled = !busy, shape = MaterialTheme.shapes.large)
             OutlinedTextField(value = email, onValueChange = { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Correo electrónico") }, singleLine = true, enabled = !busy, shape = MaterialTheme.shapes.large)
             OutlinedTextField(value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Contraseña (mínimo 8 caracteres)") }, singleLine = true, enabled = !busy, visualTransformation = PasswordVisualTransformation(), shape = MaterialTheme.shapes.large)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -405,7 +405,7 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
 
 @Composable
 private fun JobCreatedScreen(onDone: () -> Unit) {
-    Scaffold { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(28.dp),
             verticalArrangement = Arrangement.Center,
@@ -420,7 +420,7 @@ private fun JobCreatedScreen(onDone: () -> Unit) {
                 )
             }
             Spacer(Modifier.height(24.dp))
-            Text("¡Solicitud publicada!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("¡Solicitud publicada!", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
             Text(
                 "Tu solicitud se guardó correctamente. Los profesionales elegibles podrán verla según las reglas de WORKNOW.",
                 style = MaterialTheme.typography.bodyLarge,
@@ -475,7 +475,7 @@ private fun CreateJobScreen(
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 title = { Text("Crear solicitud", fontWeight = FontWeight.ExtraBold) },
-                navigationIcon = { TextButton(onClick = onBack, enabled = !submitting) { Text("← Volver") } }
+                navigationIcon = { TextButton(onClick = onBack, enabled = !submitting, shape = MaterialTheme.shapes.large) { Text("← Volver") } }
             )
         }
     ) { padding ->
@@ -502,7 +502,8 @@ private fun CreateJobScreen(
                     label = { Text("Categoría") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
                     modifier = Modifier.fillMaxWidth().menuAnchor(),
-                    enabled = !loadingCategories && categories.isNotEmpty() && !submitting
+                    enabled = !loadingCategories && categories.isNotEmpty() && !submitting,
+                    shape = MaterialTheme.shapes.large
                 )
                 ExposedDropdownMenu(
                     expanded = categoryMenuExpanded,
@@ -516,19 +517,19 @@ private fun CreateJobScreen(
                     }
                 }
             }
-            OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("Título (4–120 caracteres)") }, singleLine = true, enabled = !submitting)
-            OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(), label = { Text("Descripción (mínimo 10 caracteres)") }, minLines = 3, enabled = !submitting)
-            OutlinedTextField(city, { city = it }, Modifier.fillMaxWidth(), label = { Text("Ciudad") }, singleLine = true, enabled = !submitting)
-            OutlinedTextField(district, { district = it }, Modifier.fillMaxWidth(), label = { Text("Distrito (opcional)") }, singleLine = true, enabled = !submitting)
-            OutlinedTextField(address, { address = it }, Modifier.fillMaxWidth(), label = { Text("Dirección exacta") }, singleLine = true, enabled = !submitting)
-            OutlinedTextField(reference, { reference = it }, Modifier.fillMaxWidth(), label = { Text("Referencia (opcional)") }, singleLine = true, enabled = !submitting)
-            OutlinedTextField(price, { value -> price = value.filter { it.isDigit() || it == '.' } }, Modifier.fillMaxWidth(), label = { Text("Tu oferta (S/ PEN)") }, singleLine = true, enabled = !submitting)
+            OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("Título (4–120 caracteres)") }, singleLine = true, enabled = !submitting, shape = MaterialTheme.shapes.large)
+            OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(), label = { Text("Descripción (mínimo 10 caracteres)") }, minLines = 3, enabled = !submitting, shape = MaterialTheme.shapes.large)
+            OutlinedTextField(city, { city = it }, Modifier.fillMaxWidth(), label = { Text("Ciudad") }, singleLine = true, enabled = !submitting, shape = MaterialTheme.shapes.large)
+            OutlinedTextField(district, { district = it }, Modifier.fillMaxWidth(), label = { Text("Distrito (opcional)") }, singleLine = true, enabled = !submitting, shape = MaterialTheme.shapes.large)
+            OutlinedTextField(address, { address = it }, Modifier.fillMaxWidth(), label = { Text("Dirección exacta") }, singleLine = true, enabled = !submitting, shape = MaterialTheme.shapes.large)
+            OutlinedTextField(reference, { reference = it }, Modifier.fillMaxWidth(), label = { Text("Referencia (opcional)") }, singleLine = true, enabled = !submitting, shape = MaterialTheme.shapes.large)
+            OutlinedTextField(price, { value -> price = value.filter { it.isDigit() || it == '.' } }, Modifier.fillMaxWidth(), label = { Text("Tu oferta (S/ PEN)") }, singleLine = true, enabled = !submitting, shape = MaterialTheme.shapes.large)
             Text("Forma de pago", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = paymentMethod == "cash", onClick = { paymentMethod = "cash" }, enabled = !submitting)
+                RadioButton(selected = paymentMethod == "cash", onClick = { paymentMethod = "cash" }, enabled = !submitting, shape = MaterialTheme.shapes.large)
                 Text("Efectivo")
                 Spacer(Modifier.width(20.dp))
-                RadioButton(selected = paymentMethod == "digital", onClick = { paymentMethod = "digital" }, enabled = !submitting)
+                RadioButton(selected = paymentMethod == "digital", onClick = { paymentMethod = "digital" }, enabled = !submitting, shape = MaterialTheme.shapes.large)
                 Text("Digital")
             }
             if (paymentMethod == "digital") {
@@ -609,7 +610,7 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = {
         TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             title = { Text("Registro profesional", fontWeight = FontWeight.ExtraBold) },
-            navigationIcon = { TextButton(onClick = onBack, enabled = !submitting) { Text("← Volver") } })
+            navigationIcon = { TextButton(onClick = onBack, enabled = !submitting, shape = MaterialTheme.shapes.large) { Text("← Volver") } })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -635,17 +636,17 @@ private fun ProviderApplicationScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 }
             } else {
                 OutlinedTextField(headline, { headline = it }, Modifier.fillMaxWidth(),
-                    label = { Text("Especialidad / título profesional") }, singleLine = true, enabled = !submitting)
+                    label = { Text("Especialidad / título profesional") }, singleLine = true, enabled = !submitting, shape = MaterialTheme.shapes.large)
                 OutlinedTextField(bio, { bio = it }, Modifier.fillMaxWidth(),
-                    label = { Text("Describe tus servicios y experiencia") }, minLines = 4, enabled = !submitting)
+                    label = { Text("Describe tus servicios y experiencia") }, minLines = 4, enabled = !submitting, shape = MaterialTheme.shapes.large)
                 OutlinedTextField(experience, { experience = it }, Modifier.fillMaxWidth(),
-                    label = { Text("Años de experiencia y referencias (opcional)") }, minLines = 2, enabled = !submitting)
+                    label = { Text("Años de experiencia y referencias (opcional)") }, minLines = 2, enabled = !submitting, shape = MaterialTheme.shapes.large)
                 Text("Categorías de servicio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 categories.forEach { category ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = selectedIds.contains(category.id), onCheckedChange = { checked ->
                             selectedIds = if (checked) selectedIds + category.id else selectedIds - category.id
-                        }, enabled = !submitting)
+                        }, enabled = !submitting, shape = MaterialTheme.shapes.large)
                         Text(category.nameEs)
                     }
                 }

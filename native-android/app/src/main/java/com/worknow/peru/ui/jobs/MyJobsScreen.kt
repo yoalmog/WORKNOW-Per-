@@ -1,0 +1,317 @@
+package com.worknow.peru.ui.jobs
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.WorkOutline
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.worknow.peru.auth.NativeJob
+import com.worknow.peru.auth.SupabaseAuth
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private enum class JobsFilter(val label: String) {
+    ALL("Todos"), ACTIVE("Activos"), FINISHED("Finalizados")
+}
+
+private val finishedStatuses = setOf("completed", "cancelled", "disputed", "expired")
+
+private fun NativeJob.isFinished(): Boolean = status.lowercase() in finishedStatuses
+
+private fun NativeJob.statusLabel(): String = when (status.lowercase()) {
+    "published" -> "Publicado"
+    "searching" -> "Buscando profesional"
+    "candidate_pending" -> "Candidato pendiente"
+    "confirmed" -> "Confirmado"
+    "en_route" -> "En camino"
+    "arrived" -> "Profesional llegó"
+    "in_progress" -> "En progreso"
+    "awaiting_customer_approval" -> "Esperando aprobación"
+    "completed" -> "Completado"
+    "cancelled" -> "Cancelado"
+    "disputed" -> "En disputa"
+    "expired" -> "Vencido"
+    else -> status.replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
+private fun NativeJob.formattedDate(): String {
+    return runCatching {
+        val instant = runCatching { Instant.parse(createdAt) }.getOrElse {
+            OffsetDateTime.parse(createdAt).toInstant()
+        }
+        DateTimeFormatter.ofPattern("dd MMM yyyy", Locale("es", "PE"))
+            .withZone(ZoneId.systemDefault()).format(instant)
+    }.getOrDefault("")
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
+    var jobs by remember { mutableStateOf<List<NativeJob>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var selectedFilter by remember { mutableStateOf(JobsFilter.ALL) }
+    var query by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    fun refresh() {
+        loading = true
+        error = null
+        scope.launch {
+            try {
+                jobs = auth.myJobs()
+            } catch (e: Exception) {
+                error = e.message ?: "No se pudieron cargar tus trabajos."
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) { refresh() }
+
+    val activeCount = jobs.count { !it.isFinished() }
+    val finishedCount = jobs.size - activeCount
+    val visibleJobs = jobs.filter { job ->
+        val matchesFilter = when (selectedFilter) {
+            JobsFilter.ALL -> true
+            JobsFilter.ACTIVE -> !job.isFinished()
+            JobsFilter.FINISHED -> job.isFinished()
+        }
+        val term = query.trim()
+        matchesFilter && (term.isBlank() ||
+            job.title.contains(term, ignoreCase = true) ||
+            job.description.contains(term, ignoreCase = true) ||
+            job.city.contains(term, ignoreCase = true))
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text("Mis trabajos", fontWeight = FontWeight.ExtraBold)
+                        Text("GESTIONA TUS SOLICITUDES", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = .7.sp)
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { refresh() }, enabled = !loading) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Actualizar")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+            )
+        }
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(26.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(20.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("Tus solicitudes,\nsiempre al día.", style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text("Consulta el estado y los detalles de cada trabajo.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .78f))
+                        }
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface.copy(alpha = .72f)) {
+                            Icon(Icons.Default.WorkOutline, null, tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(16.dp).size(30.dp))
+                        }
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SummaryTile("TOTAL", jobs.size.toString(), Modifier.weight(1f))
+                    SummaryTile("ACTIVOS", activeCount.toString(), Modifier.weight(1f))
+                    SummaryTile("FINALIZADOS", finishedCount.toString(), Modifier.weight(1f))
+                }
+
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Buscar por título o ciudad") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(18.dp)
+                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    JobsFilter.values().forEach { filter ->
+                        val count = when (filter) {
+                            JobsFilter.ALL -> jobs.size
+                            JobsFilter.ACTIVE -> activeCount
+                            JobsFilter.FINISHED -> finishedCount
+                        }
+                        FilterChip(
+                            selected = selectedFilter == filter,
+                            onClick = { selectedFilter = filter },
+                            label = { Text("${filter.label}  $count") },
+                            shape = RoundedCornerShape(50)
+                        )
+                    }
+                }
+            }
+
+            when {
+                loading && jobs.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                error != null && jobs.isEmpty() -> Column(
+                    Modifier.fillMaxWidth().padding(28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text("No pudimos cargar tus trabajos", style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold)
+                    Text(error.orEmpty(), color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = { refresh() }) {
+                        Icon(Icons.Default.Refresh, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Reintentar")
+                    }
+                }
+                visibleJobs.isEmpty() -> Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 34.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                        Icon(Icons.Default.WorkOutline, null, tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(20.dp).size(34.dp))
+                    }
+                    Text(
+                        if (jobs.isEmpty()) "Aún no tienes trabajos" else "No hay resultados",
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        if (jobs.isEmpty()) "Cuando publiques una solicitud, aparecerá aquí."
+                        else "Prueba con otro filtro o término de búsqueda.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (error != null) item {
+                        Text(error.orEmpty(), color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    items(visibleJobs, key = { it.id }) { job -> JobCard(job) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryTile(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.primary)
+            Text(label, style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun JobCard(job: NativeJob) {
+    val finished = job.isFinished()
+    val statusColor = when (job.status.lowercase()) {
+        "completed" -> MaterialTheme.colorScheme.primary
+        "cancelled", "disputed", "expired" -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.tertiary
+    }
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(color = statusColor.copy(alpha = .13f), shape = RoundedCornerShape(50)) {
+                    Text(job.statusLabel(), Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                        color = statusColor, style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.weight(1f))
+                if (job.formattedDate().isNotBlank()) {
+                    Icon(Icons.Default.CalendarToday, null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(13.dp))
+                    Text(job.formattedDate(), style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Text(job.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+            if (job.description.isNotBlank()) {
+                Text(job.description, style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .55f))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.LocationOn, null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(job.city.ifBlank { "Perú" }, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.weight(1f))
+                Text(
+                    "S/ ${job.offeredPrice}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Black,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+}

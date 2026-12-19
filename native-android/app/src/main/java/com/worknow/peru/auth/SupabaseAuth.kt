@@ -269,6 +269,95 @@ class SupabaseAuth(context: Context) {
         }
     }
 
+    private suspend fun patch(path: String, body: JSONObject, bearer: String) = withContext(Dispatchers.IO) {
+        ensureConfigured()
+        val connection = (URL("$baseUrl$path").openConnection() as HttpURLConnection).apply {
+            requestMethod = "PATCH"
+            connectTimeout = 15000
+            readTimeout = 20000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("Prefer", "return=minimal")
+            setRequestProperty("apikey", apiKey)
+            setRequestProperty("Authorization", "Bearer $bearer")
+        }
+        try {
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val status = connection.responseCode
+            if (status !in 200..299) {
+                val response = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val json = runCatching { JSONObject(response) }.getOrNull()
+                val message = json?.optString("message").orEmpty()
+                    .ifBlank { json?.optString("details").orEmpty() }
+                    .ifBlank { "Update failed (HTTP $status)." }
+                throw IllegalStateException(message)
+            }
+        } finally { connection.disconnect() }
+    }
+
+    data class EditableProviderProfile(
+        val headline: String,
+        val bio: String,
+        val experienceYears: Int,
+        val categoryIds: Set<String>
+    )
+
+    suspend fun myProviderProfile(): EditableProviderProfile? {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val profileJson = get("/rest/v1/provider_profiles?select=headline,bio&user_id=eq.${session.userId}&limit=1", session.accessToken)
+        val profiles = org.json.JSONArray(profileJson)
+        if (profiles.length() == 0) return null
+        val profile = profiles.getJSONObject(0)
+        val skillsJson = get("/rest/v1/provider_skills?select=category_id,experience_years&provider_id=eq.${session.userId}", session.accessToken)
+        val skills = org.json.JSONArray(skillsJson)
+        val ids = (0 until skills.length()).map { skills.getJSONObject(it).getString("category_id") }.toSet()
+        val years = (0 until skills.length()).maxOfOrNull { skills.getJSONObject(it).optInt("experience_years", 0) } ?: 0
+        return EditableProviderProfile(profile.optString("headline"), profile.optString("bio"), years, ids)
+    }
+
+    suspend fun updateMyProviderProfile(headline: String, bio: String, experienceYears: Int, categoryIds: List<String>) {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        require(headline.trim().length in 4..100) { "Enter a professional title (4–100 characters)." }
+        require(bio.trim().length >= 20) { "Describe your services in at least 20 characters." }
+        require(experienceYears in 0..80) { "Experience must be between 0 and 80 years." }
+        require(categoryIds.isNotEmpty()) { "Select at least one service category." }
+        val encodedId = java.net.URLEncoder.encode(session.userId, "UTF-8")
+        patch("/rest/v1/provider_profiles?user_id=eq.$encodedId",
+            JSONObject().put("headline", headline.trim()).put("bio", bio.trim()), session.accessToken)
+        val deleteUrl = URL("$baseUrl/rest/v1/provider_skills?provider_id=eq.$encodedId")
+        withContext(Dispatchers.IO) {
+            val connection = (deleteUrl.openConnection() as HttpURLConnection).apply {
+                requestMethod = "DELETE"; connectTimeout = 15000; readTimeout = 20000
+                setRequestProperty("apikey", apiKey); setRequestProperty("Authorization", "Bearer ${session.accessToken}")
+            }
+            try {
+                val status = connection.responseCode
+                if (status !in 200..299) throw IllegalStateException("Could not update professional categories (HTTP $status).")
+            } finally { connection.disconnect() }
+        }
+        categoryIds.distinct().forEach { categoryId ->
+            insert("/rest/v1/provider_skills", JSONObject()
+                .put("provider_id", session.userId).put("category_id", categoryId)
+                .put("experience_years", experienceYears), session.accessToken)
+        }
+    }
+
+    suspend fun updateJob(job: NativeJob, title: String, description: String, offeredPrice: Double, city: String) {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        require(job.status.lowercase() in setOf("published", "searching")) {
+            "This request can no longer be edited because it has entered the assignment process."
+        }
+        require(title.trim().length in 4..120) { "The title must contain 4–120 characters." }
+        require(description.trim().length in 10..5000) { "The description must contain 10–5000 characters." }
+        require(offeredPrice > 0) { "Enter a valid price." }
+        require(city.trim().isNotBlank()) { "Enter a city." }
+        val id = java.net.URLEncoder.encode(job.id, "UTF-8")
+        patch("/rest/v1/jobs?id=eq.$id&customer_id=eq.${session.userId}",
+            JSONObject().put("title", title.trim()).put("description", description.trim())
+                .put("offered_price", offeredPrice).put("city", city.trim()).put("region", city.trim()),
+            session.accessToken)
+    }
+
     suspend fun myJobs(): List<NativeJob> {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val json = get(

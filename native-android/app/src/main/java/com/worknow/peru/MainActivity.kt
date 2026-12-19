@@ -284,6 +284,12 @@ private fun WelcomeScreen(onCustomer: () -> Unit, onProvider: () -> Unit) {
                     Text("Tu próximo\ntrabajo empieza aquí.",
                         style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black,
                         color = Color.White, lineHeight = 43.sp)
+                    AsyncImage(
+                        model = "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=1200&h=560&fit=crop",
+                        contentDescription = "Paisaje de Machu Picchu, Perú",
+                        modifier = Modifier.fillMaxWidth().height(158.dp),
+                        contentScale = ContentScale.Crop
+                    )
                     Text("Conecta con profesionales de tu ciudad y resuelve lo que necesitas, sin complicaciones.",
                         style = MaterialTheme.typography.bodyLarge, color = Color(0xFFD4E1E5))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

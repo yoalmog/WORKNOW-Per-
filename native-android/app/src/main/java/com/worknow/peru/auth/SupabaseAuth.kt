@@ -43,6 +43,23 @@ data class NativeJob(
     val createdAt: String
 )
 
+data class NativeConversation(
+    val bookingId: String,
+    val status: String,
+    val customerId: String,
+    val providerId: String,
+    val createdAt: String,
+    val lastMessage: String = ""
+)
+
+data class NativeChatMessage(
+    val id: String,
+    val bookingId: String,
+    val senderId: String,
+    val body: String,
+    val createdAt: String
+)
+
 /**
  * Minimal native Supabase Auth client. It uses only the project's public
  * publishable key and stores refresh credentials with Android Keystore-backed
@@ -681,6 +698,75 @@ class SupabaseAuth(context: Context) {
             clearSession()
             null
         }
+    }
+
+    suspend fun myConversations(): List<NativeConversation> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val json = get(
+            "/rest/v1/bookings?select=id,status,customer_id,provider_id,created_at&or=(customer_id.eq.${session.userId},provider_id.eq.${session.userId})&order=created_at.desc&limit=50",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        val conversations = (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            NativeConversation(
+                bookingId = row.getString("id"),
+                status = row.optString("status"),
+                customerId = row.getString("customer_id"),
+                providerId = row.getString("provider_id"),
+                createdAt = row.optString("created_at")
+            )
+        }
+        if (conversations.isEmpty()) return emptyList()
+
+        val ids = conversations.joinToString(",") { it.bookingId }
+        val messagesJson = get(
+            "/rest/v1/messages?select=id,booking_id,sender_id,body,created_at&booking_id=in.($ids)&order=created_at.desc&limit=200",
+            session.accessToken
+        )
+        val messages = org.json.JSONArray(messagesJson)
+        val latestByBooking = LinkedHashMap<String, String>()
+        for (index in 0 until messages.length()) {
+            val row = messages.getJSONObject(index)
+            val bookingId = row.getString("booking_id")
+            if (bookingId !in latestByBooking) latestByBooking[bookingId] = row.optString("body")
+        }
+        return conversations.map { it.copy(lastMessage = latestByBooking[it.bookingId].orEmpty()) }
+    }
+
+    suspend fun bookingMessages(bookingId: String): List<NativeChatMessage> {
+        require(bookingId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid booking reference." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val json = get(
+            "/rest/v1/messages?select=id,booking_id,sender_id,body,created_at&booking_id=eq.$bookingId&order=created_at.asc&limit=200",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            NativeChatMessage(
+                id = row.getString("id"),
+                bookingId = row.getString("booking_id"),
+                senderId = row.getString("sender_id"),
+                body = row.optString("body"),
+                createdAt = row.optString("created_at")
+            )
+        }
+    }
+
+    suspend fun sendBookingMessage(bookingId: String, body: String) {
+        val text = body.trim()
+        require(text.isNotEmpty() && text.length <= 4000) { "Message must contain 1–4000 characters." }
+        require(bookingId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid booking reference." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        insert(
+            "/rest/v1/messages",
+            JSONObject()
+                .put("booking_id", bookingId)
+                .put("sender_id", session.userId)
+                .put("body", text),
+            session.accessToken
+        )
     }
 
     suspend fun signOut() {

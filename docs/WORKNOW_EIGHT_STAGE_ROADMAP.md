@@ -33,6 +33,7 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 ## Stage 3 — Verified ratings and reviews
 - [x] Add native provider review history and customer submission from completed customer/provider bookings.
 - [x] Review submission sends booking/reviewer/reviewed-user identity to the existing reviews table; Supabase RLS verifies the completed booking and participant relationship, and the unique constraint prevents duplicates.
+- [x] Add a database trigger and backfill to keep provider profile rating/review-count aggregates synchronized with review inserts, updates and deletes.
 - [ ] Verify successful and rejected submissions against the hosted Supabase project with real customer/provider accounts.
 - Exit criteria: spoofed, duplicate and unrelated reviews are rejected by the database.
 

@@ -47,6 +47,4 @@ $$;
 -- as a guarded wrapper over private.set_provider_approval_state. Do not add a text overload:
 -- PostgREST would have two candidates for the same JSON string argument.
 revoke all on function public.review_provider_application(uuid, boolean) from public, anon;
-revoke all on function public.set_provider_approval_state(uuid, text) from public, anon;
 grant execute on function public.review_provider_application(uuid, boolean) to authenticated;
-grant execute on function public.set_provider_approval_state(uuid, text) to authenticated;

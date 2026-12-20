@@ -19,7 +19,7 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 ## Stage 1 — Provider discovery: search, filters and map
 - [x] Improve search across provider name, headline, bio and professional category (Spanish, English, Hebrew; accent-insensitive category matching).
 - [x] Add sort options and clear empty/loading/error states already present in the native search screen.
-- [x] Add an additive Supabase migration defining a separate opt-in public service-area table, with owner-only writes, verified/accepting provider visibility, RLS, and server-side coordinate rounding to two decimal places.
+- [x] Add an additive Supabase migration defining a separate opt-in public service-area table, owner-only writes, authenticated reads limited to verified providers accepting jobs, RLS, and server-side coordinate rounding to two decimal places.
 - [ ] Add native provider opt-in controls and fetch/map real service-area markers; synchronize map/list selection.
 - [ ] Apply migration to the target Supabase project and verify public/owner access with real accounts.
 - Public map markers must use only `provider_public_service_areas`, never `provider_private_locations`.
@@ -69,4 +69,4 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 5. Stop for user review. No merge to `main` without explicit approval.
 
 ## Current delivery note
-Migration `20261220000100_provider_public_service_areas.sql` is committed on the feature branch but has not been applied to the hosted Supabase project. It creates the privacy-safe database contract only; the Android opt-in controls and map markers are still pending.
+Migration `20261220000100_provider_public_service_areas.sql` is committed on the feature branch but has not been applied to the hosted Supabase project. Reads are authenticated-only because the visibility policy checks the existing protected provider profile row. The migration rounds coordinates server-side to two decimal places. It defines the privacy-safe database contract only; Android opt-in controls and map markers are still pending.

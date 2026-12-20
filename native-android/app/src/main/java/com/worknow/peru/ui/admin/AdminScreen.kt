@@ -1,0 +1,146 @@
+package com.worknow.peru.ui.admin
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.worknow.peru.auth.SupabaseAuth
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var applications by remember { mutableStateOf<List<SupabaseAuth.AdminApplication>>(emptyList()) }
+    var providers by remember { mutableStateOf<List<SupabaseAuth.AdminProvider>>(emptyList()) }
+    var disputes by remember { mutableStateOf<List<SupabaseAuth.AdminDispute>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var workingId by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
+
+    fun refresh() {
+        scope.launch {
+            loading = true
+            error = null
+            try {
+                // Every read independently verifies the admin role on the server.
+                applications = auth.adminApplications()
+                providers = auth.adminProviders()
+                disputes = auth.adminDisputes()
+            } catch (e: Exception) {
+                error = e.message ?: "No se pudo cargar el panel de administración."
+            } finally { loading = false }
+        }
+    }
+    LaunchedEffect(Unit) { refresh() }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Administración", fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Volver") } },
+                actions = { IconButton(onClick = { refresh() }) { Icon(Icons.Default.Refresh, contentDescription = "Actualizar") } }
+            )
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(WorknowTokens.ScreenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            item {
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Centro de confianza y operaciones", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("La autorización se comprueba con user_roles y Supabase RLS. Las operaciones sensibles se ejecutan mediante RPC del servidor.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            if (loading) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+            error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
+            notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }
+            item { Text("Solicitudes pendientes · ${applications.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            if (!loading && applications.isEmpty()) item { Text("No hay solicitudes pendientes.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            items(applications, key = { it.id }) { application ->
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text(application.headline.ifBlank { "Solicitud profesional" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("ID: ${application.providerId.take(8)} · ${application.createdAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(application.bio, style = MaterialTheme.typography.bodyMedium, maxLines = 5)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(enabled = workingId == null, onClick = {
+                                scope.launch {
+                                    workingId = application.id
+                                    try {
+                                        auth.reviewProviderApplication(application.id, true)
+                                        notice = "Solicitud aprobada."
+                                        refresh()
+                                    } catch (e: Exception) { error = e.message }
+                                    finally { workingId = null }
+                                }
+                            }) { Text(if (workingId == application.id) "Procesando…" else "Aprobar") }
+                            OutlinedButton(enabled = workingId == null, onClick = {
+                                scope.launch {
+                                    workingId = application.id
+                                    try {
+                                        auth.reviewProviderApplication(application.id, false)
+                                        notice = "Solicitud rechazada."
+                                        refresh()
+                                    } catch (e: Exception) { error = e.message }
+                                    finally { workingId = null }
+                                }
+                            }) { Text("Rechazar") }
+                        }
+                    }
+                }
+            }
+            item { Text("Verificación de profesionales · ${providers.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            items(providers, key = { it.userId }) { provider ->
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(provider.displayName.ifBlank { "Profesional ${provider.userId.take(8)}" }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text("${provider.headline} · ★ ${"%.1f".format(provider.rating)} · ${provider.completedJobs} trabajos · ${provider.approvalState}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (provider.approvalState != "verified") Button(enabled = workingId == null, onClick = {
+                                scope.launch {
+                                    workingId = provider.userId
+                                    try { auth.setProviderApprovalState(provider.userId, "verified"); notice = "Profesional verificado."; refresh() }
+                                    catch (e: Exception) { error = e.message }
+                                    finally { workingId = null }
+                                }
+                            }) { Text("Verificar") }
+                            if (provider.approvalState != "suspended") OutlinedButton(enabled = workingId == null, onClick = {
+                                scope.launch {
+                                    workingId = provider.userId
+                                    try { auth.setProviderApprovalState(provider.userId, "suspended"); notice = "Profesional suspendido."; refresh() }
+                                    catch (e: Exception) { error = e.message }
+                                    finally { workingId = null }
+                                }
+                            }) { Text("Suspender") }
+                        }
+                    }
+                }
+            }
+            item { Text("Disputas y reportes · ${disputes.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            items(disputes, key = { it.id }) { dispute ->
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("${dispute.reason} · ${dispute.status}", fontWeight = FontWeight.Bold)
+                        Text("Booking: ${dispute.bookingId.take(8)} · ${dispute.createdAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(dispute.description.ifBlank { "Sin descripción" }, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            item { Text("Los pagos permanecen fuera de este panel nativo hasta validar conciliación y permisos de lectura.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+}

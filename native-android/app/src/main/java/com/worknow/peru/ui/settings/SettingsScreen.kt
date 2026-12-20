@@ -23,7 +23,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onNotifications: () -> Unit = {},
     onProfile: () -> Unit = {},
-    onServiceArea: () -> Unit = {}
+    onServiceArea: () -> Unit = {},
+    onAdmin: () -> Unit = {}
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,

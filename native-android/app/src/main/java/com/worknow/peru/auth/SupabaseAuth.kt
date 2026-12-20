@@ -120,7 +120,7 @@ class SupabaseAuth(context: Context) {
                 val status = connection.responseCode
                 val stream = if (status in 200..299) connection.inputStream else connection.errorStream
                 val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-                val json = if (response.isBlank()) JSONObject() else JSONObject(response)
+                val json = if (response.isBlank()) JSONObject() else runCatching { JSONObject(response) }.getOrElse { JSONObject().put("response", response) }
                 if (status !in 200..299) {
                     val message = json.optString("msg")
                         .ifBlank { json.optString("message") }

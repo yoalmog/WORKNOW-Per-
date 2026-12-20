@@ -51,6 +51,11 @@ using (
   )
 );
 
+drop policy if exists provider_public_service_areas_owner_read on public.provider_public_service_areas;
+create policy provider_public_service_areas_owner_read
+on public.provider_public_service_areas for select to authenticated
+using (provider_id = (select auth.uid()));
+
 drop policy if exists provider_public_service_areas_owner_insert on public.provider_public_service_areas;
 create policy provider_public_service_areas_owner_insert
 on public.provider_public_service_areas for insert to authenticated

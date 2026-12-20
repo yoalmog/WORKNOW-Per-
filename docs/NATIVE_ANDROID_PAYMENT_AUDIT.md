@@ -38,7 +38,7 @@ The webhook validates the Mercado Pago HMAC signature, fetches the payment from 
 
 ## Important release gaps and risks
 
-1. **No native Android payment UX:** no native payment screen, seller connection entry point, checkout launch/return handling or payment status history was found in the Kotlin app.
+1. **Partial native payment-method selection only:** job creation lets the customer select `cash` or `digital` and explicitly warns that online payments are not enabled. No native seller connection entry point, checkout launch/return handling or payment status history was found in the Kotlin app.
 2. **No subscription model:** no subscription/plan schema or lifecycle was found in the hosted tables reviewed. Do not add recurring billing UI until product terms, entitlements, renewals, cancellation, failed-payment handling and server-side enforcement are designed.
 3. **Mercado Pago onboarding:** live marketplace approval, seller KYC/OAuth, production credentials, fee percentage and redirect/webhook configuration must be verified by the account owner.
 4. **Peru funding-method coverage:** Split 1:1 may restrict payer funding sources. Confirm the actual methods available to intended Peruvian customers with Mercado Pago before relying on it as the only digital method.
@@ -48,7 +48,7 @@ The webhook validates the Mercado Pago HMAC signature, fetches the payment from 
 
 ## Native implementation plan
 
-1. Keep payment status read-only in the native app initially; load only rows allowed by participant RLS.
+1. Preserve the existing job-creation choice and its clear warning that digital payment is not enabled. Add payment status as read-only in the native app initially; load only rows allowed by participant RLS.
 2. Add a provider "Connect Mercado Pago" flow that calls the authenticated OAuth initiation function and opens only its returned authorization URL. Never handle provider tokens in Android.
 3. Add a customer checkout action only for an eligible completed digital-payment booking. Call the authenticated checkout Edge Function; open the returned checkout URL with Android Custom Tabs/browser.
 4. Handle the configured HTTPS/deep-link return as a navigation hint only. Refresh payment status from Supabase; never trust query parameters or client redirects as proof of payment.

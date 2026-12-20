@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.worknow.peru.auth.NativeChatMessage
 import com.worknow.peru.auth.NativeConversation
 import com.worknow.peru.auth.SupabaseAuth
+import com.worknow.peru.ui.theme.WorknowTokens
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,7 +90,7 @@ fun ChatScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             )
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(padding).padding(WorknowTokens.CardPadding)) {
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(8.dp))
@@ -135,7 +136,7 @@ fun ChatScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                                 Surface(
                                     color = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(WorknowTokens.RadiusControl),
                                     modifier = Modifier.widthIn(max = 300.dp)
                                 ) {
                                     Text(message.body, Modifier.padding(horizontal = 14.dp, vertical = 10.dp))

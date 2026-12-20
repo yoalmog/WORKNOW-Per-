@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.worknow.peru.ui.theme.WorknowTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,12 +46,12 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 color = MaterialTheme.colorScheme.secondary
             ) {
                 Column(
@@ -87,7 +88,7 @@ fun SettingsScreen(
             SettingsSectionTitle("APARIENCIA", "Adapta la aplicación a tu entorno.")
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Row(
@@ -137,7 +138,7 @@ fun SettingsScreen(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusControl),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .65f)
             ) {
                 Row(

@@ -21,7 +21,8 @@ fun SettingsScreen(
     onThemeChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     onNotifications: () -> Unit = {},
-    onProfile: () -> Unit = {}
+    onProfile: () -> Unit = {},
+    onServiceArea: () -> Unit = {}
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -125,6 +126,13 @@ fun SettingsScreen(
                 title = "Notificaciones",
                 subtitle = "Consulta avisos y actividad reciente",
                 onClick = onNotifications
+            )
+
+            PreferenceRow(
+                icon = Icons.Default.LocationOn,
+                title = "Área pública de servicio",
+                subtitle = "Controla si tu zona aproximada aparece en el mapa",
+                onClick = onServiceArea
             )
 
             Surface(

@@ -74,6 +74,12 @@ data class NativeChatMessage(
     val createdAt: String
 )
 
+data class NativePayment(
+    val id: String, val bookingId: String, val method: String, val status: String,
+    val currency: String, val grossAmount: String, val createdAt: String,
+    val paidAt: String?, val isPayer: Boolean
+)
+
 /**
  * Minimal native Supabase Auth client. It uses only the project's public
  * publishable key and stores refresh credentials with Android Keystore-backed
@@ -1195,6 +1201,34 @@ class SupabaseAuth(context: Context) {
             JSONObject().put("p_dispute_id", disputeId).put("p_status", status),
             session.accessToken
         )
+    }
+
+
+    /** Read-only payment history; RLS restricts results to the authenticated participant. */
+    suspend fun myPayments(): List<NativePayment> {
+        val session = restoreSession()
+            ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val userId = java.net.URLEncoder.encode(session.userId, "UTF-8")
+        val json = get(
+            "/rest/v1/payments?select=id,booking_id,payer_id,method,status,currency,gross_amount,created_at,paid_at" +
+                "&or=(payer_id.eq.$userId,provider_id.eq.$userId)&order=created_at.desc&limit=100",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            NativePayment(
+                id = row.getString("id"),
+                bookingId = row.getString("booking_id"),
+                method = row.getString("method"),
+                status = row.getString("status"),
+                currency = row.optString("currency", "PEN").trim(),
+                grossAmount = row.getString("gross_amount"),
+                createdAt = row.optString("created_at"),
+                paidAt = row.optString("paid_at").takeIf { it.isNotBlank() && it != "null" },
+                isPayer = row.getString("payer_id") == session.userId
+            )
+        }
     }
 
 }

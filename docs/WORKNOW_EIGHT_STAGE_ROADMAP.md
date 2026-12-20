@@ -60,7 +60,9 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 - [x] Apply shared spacing, card-radius and surface tokens to the native home screen; improve hero height and breathing room without changing its actions or data.
 - [x] Apply shared spacing, card-radius and surface tokens across provider search, provider profiles, jobs, chat, notifications, settings and service-area preferences; preserve existing actions and data flows.
 - [ ] Finish a full visual pass for booking/detail states and any remaining secondary screens.
-- [ ] Review navigation, loading/empty/error states, dark mode, touch targets and accessibility across all primary screens.
+- [x] Confirm light/dark palettes are wired through Material 3 and the user's explicit theme choice is persisted across app restarts.
+- [x] Remove prefilled Cusco coordinates from the public service-area form; load failures are surfaced and latitude/longitude ranges are validated before saving.
+- [ ] Complete navigation, loading/empty/error, touch-target and accessibility review across all primary screens.
 - Exit criteria: all primary screens reviewed in light/dark mode, consistent components and accessibility basics checked. Stage remains in progress.
 
 ## Stage 7 — Admin and trust operations
@@ -85,4 +87,4 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 The native push audit is recorded in `docs/NATIVE_ANDROID_PUSH_SETUP.md`. The existing Edge Function sends only Expo push tokens, while the Native Android app has no Expo Notifications module or Firebase Messaging integration. Do not write FCM tokens into the existing `expo_push_token` column. Native push implementation is blocked on a Firebase project / Android app registration and a secure `google-services.json` setup path; the FCM sender and compatible server token schema must also be added. No real device delivery is claimed.
 
 ## Current delivery note
-Migration `20261220000100_provider_public_service_areas.sql` and native opt-in/map-marker code are committed on the feature branch. The migration has not been applied to the hosted Supabase project. Reads are authenticated-only; public visibility is restricted to verified providers accepting jobs. Coordinates are rounded server-side to two decimal places. Stage 6 shared design tokens are now applied to home, provider search, profiles, jobs, chat, notifications, settings and service-area preferences. Final accessibility/navigation review and Android CI for the latest UI commit remain pending.
+Migration `20261220000100_provider_public_service_areas.sql` and native opt-in/map-marker code are committed on the feature branch. The migration has not been applied to the hosted Supabase project. Reads are authenticated-only; public visibility is restricted to verified providers accepting jobs. Coordinates are rounded server-side to two decimal places. Stage 6 shared design tokens are now applied to home, provider search, profiles, jobs, chat, notifications, settings and service-area preferences. The explicit light/dark theme preference is persisted. Public service-area inputs no longer default to Cusco coordinates, and numeric geographic bounds are validated before save. Final accessibility/navigation review and Android CI for the latest UI commit remain pending.

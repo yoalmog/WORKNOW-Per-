@@ -686,6 +686,29 @@ class SupabaseAuth(context: Context) {
      * Provider-side confirmed bookings. The booking row is the authority for assignment;
      * job progress is changed only through the existing server RPCs.
      */
+    suspend fun availableJobs(): List<NativeJob> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val json = get(
+            "/rest/v1/jobs?select=id,title,description,offered_price,currency,city,status,payment_method,created_at&status=in.(published,searching,candidate_pending)&order=created_at.desc&limit=50",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            NativeJob(
+                id = row.getString("id"),
+                title = row.optString("title"),
+                description = row.optString("description"),
+                offeredPrice = row.optString("offered_price"),
+                currency = row.optString("currency", "PEN"),
+                city = row.optString("city"),
+                status = row.optString("status"),
+                paymentMethod = row.optString("payment_method"),
+                createdAt = row.optString("created_at")
+            )
+        }
+    }
+
     suspend fun claimJobPriority(jobId: String): JSONObject {
         require(jobId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid job reference." }
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")

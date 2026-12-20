@@ -22,6 +22,14 @@
 
 No admin account is created by this release. After the intended administrator signs up, grant the `admin` role through a trusted owner-controlled Supabase procedure / SQL session. Do not expose this operation in the public app and do not use user-editable Auth metadata as authorization.
 
+## Native Android moderation starter
+
+- Settings includes an Administration entry; the native Compose screen checks the signed-in user's `user_roles.role = admin` row before each read or action.
+- Pending provider applications can be approved/rejected through `review_provider_application`.
+- Provider verification/suspension uses `set_provider_approval_state`.
+- Disputes are read-only in the native app; resolution writes are intentionally not exposed until an audited server-side RPC is available.
+- This starter does not grant roles, access private phone numbers, preview identity documents, or process payments.
+
 ## Remaining work
 
 - Secure document viewer using short-lived signed URLs and explicit audit events.

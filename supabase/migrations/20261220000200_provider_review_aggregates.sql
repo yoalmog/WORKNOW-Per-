@@ -1,5 +1,6 @@
--- Keep the provider profile's cached rating/count in sync with verified reviews.
--- This trigger runs with the migration owner; clients cannot write provider rating fields directly.
+-- Keep cached provider ratings synchronized with the existing, booking-verified reviews table.
+-- The hosted baseline already has an INSERT-only reviews_update_provider_rating trigger.
+-- Replace it with one trigger that also handles updates/deletes without double-counting inserts.
 
 create or replace function private.refresh_provider_review_stats(p_provider_id uuid)
 returns void
@@ -45,6 +46,7 @@ begin
 end;
 $$;
 
+drop trigger if exists reviews_update_provider_rating on public.reviews;
 drop trigger if exists reviews_sync_provider_stats on public.reviews;
 create trigger reviews_sync_provider_stats
 after insert or update or delete on public.reviews

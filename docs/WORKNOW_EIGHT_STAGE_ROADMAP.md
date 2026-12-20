@@ -42,7 +42,8 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 - [x] Add provider progress actions through the existing `advance_job_status` RPC: confirmed → en route → arrived → in progress → awaiting customer approval.
 - [x] Add customer completion confirmation through `confirm_job_completion` and cancellation with a required reason through `cancel_job`.
 - [x] Add native customer approval/rejection of the active priority candidate through the existing `approve_job_candidate` and `reject_job_candidate` RPCs, with the 120-second server approval window shown in the UI.
-- [ ] Add a provider-facing native job feed/claim queue and schedule-change UI. The current schema exposes `scheduled_for` at job creation but defines no reschedule RPC; do not implement direct client-side schedule writes.
+- [x] Add a provider-facing native job feed sourced through existing RLS and queue entry through `claim_job_priority`; customer approval/rejection uses the existing queue RPCs.
+- [ ] Add schedule-change UI only if a server-authorized reschedule RPC is introduced. The current schema exposes `scheduled_for` at job creation but defines no reschedule RPC; do not implement direct client-side schedule writes.
 - Keep the existing job lifecycle authoritative on the server; the app does not update job or booking status directly.
 - Exit criteria: invalid transitions and conflicting bookings are rejected; customer/provider views stay consistent; verify each RPC against hosted Supabase with real customer/provider accounts.
 

@@ -24,6 +24,7 @@ fun SettingsScreen(
     onNotifications: () -> Unit = {},
     onProfile: () -> Unit = {},
     onServiceArea: () -> Unit = {},
+    onPayments: () -> Unit = {},
     onAdmin: () -> Unit = {}
 ) {
     Scaffold(
@@ -128,6 +129,13 @@ fun SettingsScreen(
                 title = "Notificaciones",
                 subtitle = "Consulta avisos y actividad reciente",
                 onClick = onNotifications
+            )
+
+            PreferenceRow(
+                icon = Icons.Default.ReceiptLong,
+                title = "Pagos e historial",
+                subtitle = "Consulta el estado y los importes de tus pagos",
+                onClick = onPayments
             )
 
             PreferenceRow(

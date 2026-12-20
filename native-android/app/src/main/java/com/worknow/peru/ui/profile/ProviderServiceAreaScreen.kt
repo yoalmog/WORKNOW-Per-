@@ -20,8 +20,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProviderServiceAreaScreen(auth: SupabaseAuth, onBack: () -> Unit) {
-    var latitude by remember { mutableStateOf("-13.53") }
-    var longitude by remember { mutableStateOf("-71.97") }
+    var latitude by remember { mutableStateOf("") }
+    var longitude by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -29,12 +29,15 @@ fun ProviderServiceAreaScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(auth) {
-        runCatching { auth.myPublicServiceArea() }.onSuccess { saved ->
+        try {
+            val saved = auth.myPublicServiceArea()
             if (saved != null) {
                 latitude = saved.latitude.toString()
                 longitude = saved.longitude.toString()
                 visible = saved.visible
             }
+        } catch (e: Exception) {
+            error = e.message ?: "No se pudo cargar tu preferencia de zona pública."
         }
     }
 
@@ -64,11 +67,17 @@ fun ProviderServiceAreaScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             }
             OutlinedTextField(
                 value = latitude, onValueChange = { latitude = it }, modifier = Modifier.fillMaxWidth(),
-                label = { Text("Latitud aproximada") }, singleLine = true
+                label = { Text("Latitud aproximada") },
+                supportingText = { Text("Entre -90 y 90. Usa un punto aproximado, no tu dirección exacta.") },
+                singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal)
             )
             OutlinedTextField(
                 value = longitude, onValueChange = { longitude = it }, modifier = Modifier.fillMaxWidth(),
-                label = { Text("Longitud aproximada") }, singleLine = true
+                label = { Text("Longitud aproximada") },
+                supportingText = { Text("Entre -180 y 180. Usa un punto aproximado, no tu dirección exacta.") },
+                singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal)
             )
             Card(shape = RoundedCornerShape(WorknowTokens.RadiusControl), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -86,8 +95,8 @@ fun ProviderServiceAreaScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 onClick = {
                     val lat = latitude.toDoubleOrNull()
                     val lon = longitude.toDoubleOrNull()
-                    if (lat == null || lon == null) {
-                        error = "Ingresa coordenadas numéricas válidas."
+                    if (lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
+                        error = "Ingresa una latitud entre -90 y 90 y una longitud entre -180 y 180."
                     } else {
                         busy = true; error = null; message = null
                         scope.launch {

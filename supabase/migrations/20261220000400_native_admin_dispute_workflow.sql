@@ -17,7 +17,7 @@ begin
     raise exception 'Only administrators can update disputes';
   end if;
 
-  if p_status not in ('under_review', 'resolved', 'closed') then
+  if p_status is null or p_status not in ('under_review', 'resolved', 'closed') then
     raise exception 'Invalid dispute status';
   end if;
 
@@ -43,7 +43,6 @@ begin
   update public.disputes
   set status = p_status,
       resolution = v_resolution,
-      assigned_to = coalesce(assigned_to, v_actor),
       resolved_at = case when p_status = 'under_review' then null else now() end
   where id = p_dispute_id;
 

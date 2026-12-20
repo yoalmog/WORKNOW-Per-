@@ -48,7 +48,7 @@ The webhook validates the Mercado Pago HMAC signature, fetches the payment from 
 
 ## Native implementation plan
 
-1. Preserve the existing job-creation choice and its clear warning that digital payment is not enabled. Add payment status as read-only in the native app initially; load only rows allowed by participant RLS.
+1. Preserve the existing job-creation choice and its clear warning that digital payment is not enabled. **Implemented on the feature branch:** a read-only native payment-history screen queries only the current participant's rows through the existing RLS policy, showing amount, method, status, date and booking reference. It does not create or update payments.
 2. Add a provider "Connect Mercado Pago" flow that calls the authenticated OAuth initiation function and opens only its returned authorization URL. Never handle provider tokens in Android.
 3. Add a customer checkout action only for an eligible completed digital-payment booking. Call the authenticated checkout Edge Function; open the returned checkout URL with Android Custom Tabs/browser.
 4. Handle the configured HTTPS/deep-link return as a navigation hint only. Refresh payment status from Supabase; never trust query parameters or client redirects as proof of payment.
@@ -71,4 +71,4 @@ The webhook validates the Mercado Pago HMAC signature, fetches the payment from 
 
 ## Decision
 
-Stage 8 is **audited, not implemented or release-ready**. Continue with a read-only native payment history and server-driven checkout design only after the account owner confirms Mercado Pago onboarding and sandbox test access. No schema migration or live payment setting was changed by this audit.
+Stage 8 is **partially implemented and not release-ready**: the read-only native payment history is committed on the feature branch, while checkout, provider OAuth connection, subscriptions and sandbox verification remain pending. No schema migration or live payment setting was changed.

@@ -68,6 +68,7 @@ private fun NativeJob.formattedDate(): String {
 fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var jobs by remember { mutableStateOf<List<NativeJob>>(emptyList()) }
     var providerBookings by remember { mutableStateOf<List<com.worknow.peru.auth.NativeBooking>>(emptyList()) }
+    var availableJobs by remember { mutableStateOf<List<NativeJob>>(emptyList()) }
     var activeCandidates by remember { mutableStateOf<Map<String, org.json.JSONObject>>(emptyMap()) }
     var bookingActionBusy by remember { mutableStateOf<String?>(null) }
     var bookingActionError by remember { mutableStateOf<String?>(null) }
@@ -97,6 +98,7 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     runCatching { auth.activeCandidate(job) }.getOrNull()?.let { job.id to it }
                 }.toMap()
                 providerBookings = runCatching { auth.myProviderBookings() }.getOrDefault(emptyList())
+                availableJobs = runCatching { auth.availableJobs() }.getOrDefault(emptyList())
             } catch (e: Exception) {
                 error = e.message ?: "No se pudieron cargar tus trabajos."
             } finally {
@@ -376,6 +378,44 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                                     }
                                 }
                             )
+                        }
+                    }
+                    if (availableJobs.isNotEmpty()) {
+                        item {
+                            Text("OPORTUNIDADES PARA PROFESIONALES", style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
+                            Text("Trabajos visibles según tu perfil verificado y las reglas de coincidencia.",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        items(availableJobs, key = { "available-${it.id}" }) { job ->
+                            ElevatedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(job.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text(job.description, style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(job.city, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Spacer(Modifier.weight(1f))
+                                        Text("S/ ${job.offeredPrice}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
+                                    }
+                                    Button(
+                                        onClick = {
+                                            bookingActionBusy = "claim-${job.id}"
+                                            bookingActionError = null
+                                            scope.launch {
+                                                try { auth.claimJobPriority(job.id); refresh() }
+                                                catch (e: Exception) { bookingActionError = e.message ?: "No se pudo ingresar a la cola." }
+                                                finally { bookingActionBusy = null }
+                                            }
+                                        },
+                                        enabled = bookingActionBusy != "claim-${job.id}",
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (bookingActionBusy == "claim-${job.id}") CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                        else Text("Unirme a la cola")
+                                    }
+                                }
+                            }
                         }
                     }
                 }

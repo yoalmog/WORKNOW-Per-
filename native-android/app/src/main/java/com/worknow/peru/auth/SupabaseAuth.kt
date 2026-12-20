@@ -227,6 +227,70 @@ class SupabaseAuth(context: Context) {
         val completedJobs: Int = 0
     )
 
+    data class ProviderReview(
+        val id: String,
+        val rating: Int,
+        val comment: String,
+        val createdAt: String
+    )
+
+    data class ReviewableBooking(
+        val bookingId: String,
+        val completedAt: String?
+    )
+
+    suspend fun providerReviews(providerId: String): List<ProviderReview> {
+        require(providerId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid provider reference." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val encodedId = java.net.URLEncoder.encode(providerId, "UTF-8")
+        val rows = org.json.JSONArray(get(
+            "/rest/v1/reviews?select=id,rating,comment,created_at&reviewed_user_id=eq.$encodedId&order=created_at.desc&limit=100",
+            session.accessToken
+        ))
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            ProviderReview(row.getString("id"), row.getInt("rating"), row.optString("comment"), row.optString("created_at"))
+        }
+    }
+
+    suspend fun reviewableBookings(providerId: String): List<ReviewableBooking> {
+        require(providerId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid provider reference." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val rows = org.json.JSONArray(get(
+            "/rest/v1/bookings?select=id,completed_at&status=eq.completed&customer_id=eq.${session.userId}&provider_id=eq.$providerId&order=completed_at.desc&limit=50",
+            session.accessToken
+        ))
+        if (rows.length() == 0) return emptyList()
+        val ids = (0 until rows.length()).map { rows.getJSONObject(it).getString("id") }
+        val idFilter = ids.joinToString(",")
+        val existing = org.json.JSONArray(get(
+            "/rest/v1/reviews?select=booking_id&reviewer_id=eq.${session.userId}&booking_id=in.($idFilter)",
+            session.accessToken
+        ))
+        val reviewed = (0 until existing.length()).map { existing.getJSONObject(it).getString("booking_id") }.toSet()
+        return (0 until rows.length()).map { rows.getJSONObject(it) }
+            .filterNot { it.getString("id") in reviewed }
+            .map { ReviewableBooking(it.getString("id"), it.optString("completed_at").takeIf(String::isNotBlank)) }
+    }
+
+    suspend fun submitProviderReview(providerId: String, bookingId: String, rating: Int, comment: String) {
+        require(providerId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid provider reference." }
+        require(bookingId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid booking reference." }
+        require(rating in 1..5) { "Choose a rating from 1 to 5." }
+        require(comment.length <= 1500) { "The review must be 1,500 characters or fewer." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        insert(
+            "/rest/v1/reviews",
+            JSONObject()
+                .put("booking_id", bookingId)
+                .put("reviewer_id", session.userId)
+                .put("reviewed_user_id", providerId)
+                .put("rating", rating)
+                .put("comment", comment.trim().ifBlank { JSONObject.NULL }),
+            session.accessToken
+        )
+    }
+
     suspend fun publicProviderServiceAreas(): List<PublicServiceArea> {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val json = get(

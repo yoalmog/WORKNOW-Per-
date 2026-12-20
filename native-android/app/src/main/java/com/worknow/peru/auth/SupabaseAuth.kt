@@ -40,7 +40,9 @@ data class NativeJob(
     val city: String,
     val status: String,
     val paymentMethod: String,
-    val createdAt: String
+    val createdAt: String,
+    val activeCandidateId: String? = null,
+    val approvalDeadline: String? = null
 )
 
 data class NativeBooking(
@@ -658,7 +660,7 @@ class SupabaseAuth(context: Context) {
     suspend fun myJobs(): List<NativeJob> {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val json = get(
-            "/rest/v1/jobs?select=id,title,description,offered_price,currency,city,status,payment_method,created_at&customer_id=eq.${session.userId}&order=created_at.desc&limit=25",
+            "/rest/v1/jobs?select=id,title,description,offered_price,currency,city,status,payment_method,created_at,active_candidate_id,approval_deadline&customer_id=eq.${session.userId}&order=created_at.desc&limit=25",
             session.accessToken
         )
         val rows = org.json.JSONArray(json)
@@ -673,7 +675,9 @@ class SupabaseAuth(context: Context) {
                 city = row.optString("city"),
                 status = row.optString("status"),
                 paymentMethod = row.optString("payment_method"),
-                createdAt = row.optString("created_at")
+                createdAt = row.optString("created_at"),
+                activeCandidateId = row.optString("active_candidate_id").takeIf { it.isNotBlank() && it != "null" },
+                approvalDeadline = row.optString("approval_deadline").takeIf { it.isNotBlank() && it != "null" }
             )
         }
     }
@@ -682,6 +686,33 @@ class SupabaseAuth(context: Context) {
      * Provider-side confirmed bookings. The booking row is the authority for assignment;
      * job progress is changed only through the existing server RPCs.
      */
+    suspend fun claimJobPriority(jobId: String): JSONObject {
+        require(jobId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid job reference." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        return request("/rest/v1/rpc/claim_job_priority", JSONObject().put("p_job_id", jobId), session.accessToken)
+    }
+
+    suspend fun approveJobCandidate(jobId: String): JSONObject {
+        require(jobId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid job reference." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        return request("/rest/v1/rpc/approve_job_candidate", JSONObject().put("p_job_id", jobId), session.accessToken)
+    }
+
+    suspend fun rejectJobCandidate(jobId: String): JSONObject {
+        require(jobId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid job reference." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        return request("/rest/v1/rpc/reject_job_candidate", JSONObject().put("p_job_id", jobId), session.accessToken)
+    }
+
+    suspend fun activeCandidate(job: NativeJob): JSONObject? {
+        val candidateId = job.activeCandidateId ?: return null
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val encoded = java.net.URLEncoder.encode(candidateId, "UTF-8")
+        val result = get("/rest/v1/job_candidates?select=id,provider_id,status,queue_position,accepted_at,expires_at&id=eq.$encoded&limit=1", session.accessToken)
+        val rows = org.json.JSONArray(result)
+        return if (rows.length() == 0) null else rows.getJSONObject(0)
+    }
+
     suspend fun myProviderBookings(): List<NativeBooking> {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val bookingsJson = get(

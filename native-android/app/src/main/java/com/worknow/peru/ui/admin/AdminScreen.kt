@@ -141,32 +141,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         Text(document.documentType.ifBlank { "Documento profesional" }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         Text("Profesional: ${document.providerId.take(8)} · ${document.createdAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("Estado: ${document.verificationState}", style = MaterialTheme.typography.bodySmall)
-                        if (document.verificationState == "pending") {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(enabled = workingId == null, onClick = {
-                                    scope.launch {
-                                        workingId = document.id
-                                        try {
-                                            auth.reviewProviderDocument(document.id, "approved")
-                                            notice = "Documento aprobado."
-                                            refresh()
-                                        } catch (e: Exception) { error = e.message }
-                                        finally { workingId = null }
-                                    }
-                                }) { Text("Aprobar") }
-                                OutlinedButton(enabled = workingId == null, onClick = {
-                                    scope.launch {
-                                        workingId = document.id
-                                        try {
-                                            auth.reviewProviderDocument(document.id, "rejected")
-                                            notice = "Documento rechazado."
-                                            refresh()
-                                        } catch (e: Exception) { error = e.message }
-                                        finally { workingId = null }
-                                    }
-                                }) { Text("Rechazar") }
-                            }
-                        }
+                        Text("La revisión del archivo requiere un visor privado y auditado; por ahora esta lista es de solo lectura.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

@@ -1085,15 +1085,15 @@ class SupabaseAuth(context: Context) {
     suspend fun adminApplications(): List<AdminApplication> {
         val session = requireAdminSession()
         val rows = org.json.JSONArray(get(
-            "/rest/v1/provider_applications?select=id,provider_id,headline,bio,status,created_at&status=eq.pending&order=created_at.asc&limit=100",
+            "/rest/v1/provider_applications?select=user_id,requested_headline,requested_bio,status,submitted_at&status=in.(submitted,under_review)&order=submitted_at.asc&limit=100",
             session.accessToken
         ))
         return (0 until rows.length()).map { i ->
             val row = rows.getJSONObject(i)
             AdminApplication(
-                row.getString("id"), row.getString("provider_id"),
-                row.optString("headline"), row.optString("bio"),
-                row.optString("status"), row.optString("created_at")
+                row.getString("user_id"), row.getString("user_id"),
+                row.optString("requested_headline"), row.optString("requested_bio"),
+                row.optString("status"), row.optString("submitted_at")
             )
         }
     }

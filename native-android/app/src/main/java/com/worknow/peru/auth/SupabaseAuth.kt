@@ -614,6 +614,8 @@ class SupabaseAuth(context: Context) {
         preferences.edit().clear().apply()
     }
 
+    fun currentUserIdOrNull(): String? = runCatching { storedSession()?.userId }.getOrNull()
+
     private val googleRedirectUri = "com.worknow.peru://login-callback"
 
     /** Starts Supabase's native PKCE OAuth flow; Google credentials stay in the browser. */

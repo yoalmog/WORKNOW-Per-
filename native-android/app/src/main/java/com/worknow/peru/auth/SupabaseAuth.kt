@@ -233,10 +233,16 @@ class SupabaseAuth(context: Context) {
 
         // Match professional categories as well as profile text. provider_skills is
         // readable only for verified providers under the existing RLS policies.
+        fun normalizeSearchText(value: String): String =
+            java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+                .replace("\\p{Mn}+".toRegex(), "")
+                .lowercase(java.util.Locale.ROOT)
+
+        val normalizedTerm = normalizeSearchText(term)
         val matchingCategoryIds = activeCategories()
             .filter { category ->
                 listOf(category.nameEs, category.nameEn, category.nameHe)
-                    .any { it.contains(term, ignoreCase = true) }
+                    .any { normalizeSearchText(it).contains(normalizedTerm) }
             }
             .map { it.id }
             .distinct()

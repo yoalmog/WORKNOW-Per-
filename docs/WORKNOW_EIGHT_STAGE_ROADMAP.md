@@ -66,9 +66,13 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 - Exit criteria: all primary screens reviewed in light/dark mode, consistent components and accessibility basics checked. Stage remains in progress.
 
 ## Stage 7 — Admin and trust operations
-- [ ] Build role-protected moderation workflows for provider verification, reports, disputes and content.
-- Enforce admin access in Supabase RLS/server functions, not only in UI.
-- Exit criteria: non-admin users cannot invoke admin operations through direct API calls.
+- [x] Add a native Compose admin dashboard entry in Settings and dedicated moderation screen.
+- [x] Gate every native admin data read and moderation action with a fresh `user_roles.role = admin` check; rely on Supabase RLS and existing server RPC authorization as the final boundary.
+- [x] Add native pending provider application review through `review_provider_application` and provider verification/suspension through `set_provider_approval_state`.
+- [x] Add read-only native disputes/report queue; do not add direct dispute writes until a dedicated audited resolution RPC is available.
+- [ ] Verify admin and non-admin behavior against the hosted Supabase project with real accounts, including direct REST/RPC denial for non-admin users.
+- [ ] Add audited dispute resolution, secure document review, user suspension and category/commission controls only with explicit server-side authorization contracts.
+- Exit criteria: non-admin users cannot invoke admin operations through direct API calls; every moderation action is audited and verified end-to-end.
 
 ## Stage 8 — Payments and subscriptions
 - [ ] Audit the existing Supabase payment schema/functions before connecting the Android UI.
@@ -87,4 +91,7 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 The native push audit is recorded in `docs/NATIVE_ANDROID_PUSH_SETUP.md`. The existing Edge Function sends only Expo push tokens, while the Native Android app has no Expo Notifications module or Firebase Messaging integration. Do not write FCM tokens into the existing `expo_push_token` column. Native push implementation is blocked on a Firebase project / Android app registration and a secure `google-services.json` setup path; the FCM sender and compatible server token schema must also be added. No real device delivery is claimed.
 
 ## Current delivery note
-Migration `20261220000100_provider_public_service_areas.sql` and native opt-in/map-marker code are committed on the feature branch. The migration has not been applied to the hosted Supabase project. Reads are authenticated-only; public visibility is restricted to verified providers accepting jobs. Coordinates are rounded server-side to two decimal places. Stage 6 shared design tokens are now applied to home, provider search, profiles, jobs, chat, notifications, settings and service-area preferences. The explicit light/dark theme preference is persisted. Public service-area inputs no longer default to Cusco coordinates, and numeric geographic bounds are validated before save. Final accessibility/navigation review and Android CI for the latest UI commit remain pending.
+Migration `20261220000100_provider_public_service_areas.sql` and native opt-in/map-marker code are committed on the feature branch. The migration has not been applied to the hosted Supabase project. Reads are authenticated-only; public visibility is restricted to verified providers accepting jobs. Coordinates are rounded server-side to two decimal places. Stage 6 shared design tokens are now applied to home, provider search, profiles, jobs, chat, notifications, settings and service-area preferences. The explicit light/dark theme preference is persisted. Public service-area inputs no longer default to Cusco coordinates, and numeric geographic bounds are validated before save. Final accessibility/navigation review remains pending. Android CI passed for the Stage 6 head `01cb60dcd8b866b822a183cefdb991d26a31edb9`; Stage 7 native admin work is now committed and requires a fresh build. Stage 7 hosted Supabase/admin-vs-customer verification remains pending.
+
+## Stage 7 delivery note
+The native admin screen is a moderation starter, not a full operations console. It checks the authenticated user's `user_roles` admin row before every admin read/action, uses the existing `review_provider_application` and `set_provider_approval_state` RPCs for writes, and keeps disputes read-only. It does not grant roles, read private profile phone numbers, preview identity documents, or process payments. Hosted-project role/RLS/RPC behavior must be tested with real admin and non-admin accounts before production use.

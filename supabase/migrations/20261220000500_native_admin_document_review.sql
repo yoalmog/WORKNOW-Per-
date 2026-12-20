@@ -15,7 +15,7 @@ begin
   if v_actor is null or not private.has_role(v_actor, 'admin') then
     raise exception 'Only administrators can review provider documents';
   end if;
-  if p_state not in ('approved', 'rejected') then
+  if p_document_id is null or p_state is null or p_state not in ('approved', 'rejected') then
     raise exception 'Invalid document review state';
   end if;
 

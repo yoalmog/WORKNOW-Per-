@@ -138,6 +138,52 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         Text("${dispute.reason} · ${dispute.status}", fontWeight = FontWeight.Bold)
                         Text("Booking: ${dispute.bookingId.take(8)} · ${dispute.createdAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(dispute.description.ifBlank { "Sin descripción" }, style = MaterialTheme.typography.bodySmall)
+                        if (dispute.status != "closed") {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (dispute.status != "under_review") OutlinedButton(
+                                    enabled = workingId == null,
+                                    onClick = {
+                                        scope.launch {
+                                            workingId = dispute.id
+                                            try {
+                                                auth.updateAdminDispute(dispute.id, "under_review")
+                                                notice = "Disputa marcada para revisión."
+                                                refresh()
+                                            } catch (e: Exception) { error = e.message }
+                                            finally { workingId = null }
+                                        }
+                                    }
+                                ) { Text("Revisar") }
+                                Button(
+                                    enabled = workingId == null,
+                                    onClick = {
+                                        scope.launch {
+                                            workingId = dispute.id
+                                            try {
+                                                auth.updateAdminDispute(dispute.id, "resolved")
+                                                notice = "Disputa resuelta."
+                                                refresh()
+                                            } catch (e: Exception) { error = e.message }
+                                            finally { workingId = null }
+                                        }
+                                    }
+                                ) { Text("Resolver") }
+                                OutlinedButton(
+                                    enabled = workingId == null,
+                                    onClick = {
+                                        scope.launch {
+                                            workingId = dispute.id
+                                            try {
+                                                auth.updateAdminDispute(dispute.id, "closed")
+                                                notice = "Disputa cerrada."
+                                                refresh()
+                                            } catch (e: Exception) { error = e.message }
+                                            finally { workingId = null }
+                                        }
+                                    }
+                                ) { Text("Cerrar") }
+                            }
+                        }
                     }
                 }
             }

@@ -1042,4 +1042,113 @@ class SupabaseAuth(context: Context) {
             clearSession()
         }
     }
+
+    data class AdminApplication(
+        val id: String,
+        val providerId: String,
+        val headline: String,
+        val bio: String,
+        val status: String,
+        val createdAt: String
+    )
+
+    data class AdminProvider(
+        val userId: String,
+        val displayName: String,
+        val headline: String,
+        val approvalState: String,
+        val rating: Double,
+        val completedJobs: Int
+    )
+
+    data class AdminDispute(
+        val id: String,
+        val bookingId: String,
+        val reason: String,
+        val description: String,
+        val status: String,
+        val createdAt: String
+    )
+
+    private suspend fun requireAdminSession(): WorknowSession {
+        val session = restoreSession()
+            ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val encodedUser = java.net.URLEncoder.encode(session.userId, "UTF-8")
+        val roles = org.json.JSONArray(get(
+            "/rest/v1/user_roles?select=role&user_id=eq.$encodedUser&role=eq.admin&limit=1",
+            session.accessToken
+        ))
+        check(roles.length() > 0) { "Admin access is required for this area." }
+        return session
+    }
+
+    suspend fun adminApplications(): List<AdminApplication> {
+        val session = requireAdminSession()
+        val rows = org.json.JSONArray(get(
+            "/rest/v1/provider_applications?select=id,provider_id,headline,bio,status,created_at&status=eq.pending&order=created_at.asc&limit=100",
+            session.accessToken
+        ))
+        return (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            AdminApplication(
+                row.getString("id"), row.getString("provider_id"),
+                row.optString("headline"), row.optString("bio"),
+                row.optString("status"), row.optString("created_at")
+            )
+        }
+    }
+
+    suspend fun adminProviders(): List<AdminProvider> {
+        val session = requireAdminSession()
+        val rows = org.json.JSONArray(get(
+            "/rest/v1/provider_profiles?select=user_id,display_name,headline,approval_state,rating,completed_jobs&order=created_at.desc&limit=100",
+            session.accessToken
+        ))
+        return (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            AdminProvider(
+                row.getString("user_id"), row.optString("display_name"),
+                row.optString("headline"), row.optString("approval_state"),
+                row.optDouble("rating", 0.0), row.optInt("completed_jobs", 0)
+            )
+        }
+    }
+
+    suspend fun adminDisputes(): List<AdminDispute> {
+        val session = requireAdminSession()
+        val rows = org.json.JSONArray(get(
+            "/rest/v1/disputes?select=id,booking_id,reason,description,status,created_at&order=created_at.desc&limit=100",
+            session.accessToken
+        ))
+        return (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            AdminDispute(
+                row.getString("id"), row.getString("booking_id"),
+                row.optString("reason"), row.optString("description"),
+                row.optString("status"), row.optString("created_at")
+            )
+        }
+    }
+
+    suspend fun reviewProviderApplication(applicationId: String, approve: Boolean) {
+        require(applicationId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid application reference." }
+        val session = requireAdminSession()
+        request(
+            "/rest/v1/rpc/review_provider_application",
+            JSONObject().put("p_application_id", applicationId).put("p_approve", approve),
+            session.accessToken
+        )
+    }
+
+    suspend fun setProviderApprovalState(providerId: String, state: String) {
+        require(providerId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid provider reference." }
+        require(state in setOf("verified", "suspended", "rejected", "pending")) { "Invalid provider state." }
+        val session = requireAdminSession()
+        request(
+            "/rest/v1/rpc/set_provider_approval_state",
+            JSONObject().put("p_provider_id", providerId).put("p_state", state),
+            session.accessToken
+        )
+    }
+
 }

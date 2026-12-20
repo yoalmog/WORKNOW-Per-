@@ -45,6 +45,7 @@ import com.worknow.peru.ui.category.CategoryScreen
 import com.worknow.peru.ui.jobs.MyJobsScreen
 import com.worknow.peru.ui.profile.ProviderProfileScreen
 import com.worknow.peru.ui.notifications.NotificationsScreen
+import com.worknow.peru.ui.chat.ChatScreen
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
@@ -97,6 +98,7 @@ private object Routes {
     const val MyJobs = "my-jobs"
     const val ProviderProfile = "provider-profile"
     const val Notifications = "notifications"
+    const val Chat = "chat"
 }
 
 @Composable
@@ -179,6 +181,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 onCategories = { nav.navigate(Routes.Categories) },
                 onMyJobs = { nav.navigate(Routes.MyJobs) },
                 onNotifications = { nav.navigate(Routes.Notifications) },
+                onMessages = { nav.navigate(Routes.Chat) },
                 onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }
             )
         }
@@ -196,6 +199,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }
         composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.Notifications) { NotificationsScreen(onBack = { nav.popBackStack() }, onViewJobs = { nav.navigate(Routes.MyJobs) }) }
+        composable(Routes.Chat) { ChatScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.JobCreated) {
             JobCreatedScreen(onDone = {
                 nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }
@@ -447,7 +451,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit, onSettings: () -> Unit, onCategories: () -> Unit, onMyJobs: () -> Unit, onNotifications: () -> Unit, onProviderClick: (SupabaseAuth.ProviderResult) -> Unit) {
+private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit, onSettings: () -> Unit, onCategories: () -> Unit, onMyJobs: () -> Unit, onNotifications: () -> Unit, onMessages: () -> Unit, onProviderClick: (SupabaseAuth.ProviderResult) -> Unit) {
     val scope = rememberCoroutineScope()
     var signingOut by remember { mutableStateOf(false) }
     var loadingJobs by remember { mutableStateOf(true) }
@@ -507,6 +511,12 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                     onClick = onProviderApply,
                     icon = { Icon(Icons.Default.Person, contentDescription = null) },
                     label = { Text("Perfil") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onMessages,
+                    icon = { Icon(Icons.Default.Chat, contentDescription = null) },
+                    label = { Text("Chat") }
                 )
             }
         },

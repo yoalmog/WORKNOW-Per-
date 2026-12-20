@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.worknow.peru.auth.NativeJob
 import com.worknow.peru.auth.SupabaseAuth
+import com.worknow.peru.ui.theme.WorknowTokens
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -216,10 +217,10 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             Modifier.fillMaxSize().padding(padding),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.padding(horizontal = WorknowTokens.ScreenHorizontalPadding), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Row(
@@ -254,7 +255,7 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     placeholder = { Text("Buscar por título o ciudad") },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     singleLine = true,
-                    shape = RoundedCornerShape(18.dp)
+                    shape = RoundedCornerShape(WorknowTokens.RadiusControl)
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -68,6 +68,7 @@ private fun NativeJob.formattedDate(): String {
 fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var jobs by remember { mutableStateOf<List<NativeJob>>(emptyList()) }
     var providerBookings by remember { mutableStateOf<List<com.worknow.peru.auth.NativeBooking>>(emptyList()) }
+    var activeCandidates by remember { mutableStateOf<Map<String, org.json.JSONObject>>(emptyMap()) }
     var bookingActionBusy by remember { mutableStateOf<String?>(null) }
     var bookingActionError by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -92,6 +93,9 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
         scope.launch {
             try {
                 jobs = auth.myJobs()
+                activeCandidates = jobs.mapNotNull { job ->
+                    runCatching { auth.activeCandidate(job) }.getOrNull()?.let { job.id to it }
+                }.toMap()
                 providerBookings = runCatching { auth.myProviderBookings() }.getOrDefault(emptyList())
             } catch (e: Exception) {
                 error = e.message ?: "No se pudieron cargar tus trabajos."
@@ -319,6 +323,26 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         job -> JobCard(
                             job,
                             onEdit = { editingJob = job; editTitle = job.title; editDescription = job.description; editPrice = job.offeredPrice; editCity = job.city; editError = null },
+                            candidate = activeCandidates[job.id],
+                            candidateBusy = bookingActionBusy == "candidate-${job.id}",
+                            onApproveCandidate = {
+                                bookingActionBusy = "candidate-${job.id}"
+                                bookingActionError = null
+                                scope.launch {
+                                    try { auth.approveJobCandidate(job.id); refresh() }
+                                    catch (e: Exception) { bookingActionError = e.message ?: "No se pudo aprobar al profesional." }
+                                    finally { bookingActionBusy = null }
+                                }
+                            },
+                            onRejectCandidate = {
+                                bookingActionBusy = "candidate-${job.id}"
+                                bookingActionError = null
+                                scope.launch {
+                                    try { auth.rejectJobCandidate(job.id); refresh() }
+                                    catch (e: Exception) { bookingActionError = e.message ?: "No se pudo rechazar al profesional." }
+                                    finally { bookingActionBusy = null }
+                                }
+                            },
                             onConfirmCompletion = {
                                 bookingActionBusy = job.id
                                 bookingActionError = null
@@ -379,7 +403,7 @@ private fun SummaryTile(label: String, value: String, modifier: Modifier = Modif
 }
 
 @Composable
-private fun JobCard(job: NativeJob, onEdit: () -> Unit, onConfirmCompletion: () -> Unit, completionBusy: Boolean, onCancel: () -> Unit) {
+private fun JobCard(job: NativeJob, onEdit: () -> Unit, candidate: org.json.JSONObject?, candidateBusy: Boolean, onApproveCandidate: () -> Unit, onRejectCandidate: () -> Unit, onConfirmCompletion: () -> Unit, completionBusy: Boolean, onCancel: () -> Unit) {
     val finished = job.isFinished()
     val statusColor = when (job.status.lowercase()) {
         "completed" -> MaterialTheme.colorScheme.primary
@@ -429,6 +453,33 @@ private fun JobCard(job: NativeJob, onEdit: () -> Unit, onConfirmCompletion: () 
             }
             if (job.status.lowercase() in setOf("published", "searching")) {
                 OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Editar solicitud") }
+            }
+            if (job.status.lowercase() == "candidate_pending" && candidate != null) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("PROFESIONAL EN ESPERA DE TU APROBACIÓN",
+                            style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text("Posición en la cola: ${candidate.optInt("queue_position", 1)}",
+                            color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text("Tienes 120 segundos para aprobar o rechazar al candidato.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = onApproveCandidate, enabled = !candidateBusy, modifier = Modifier.weight(1f)) {
+                                if (candidateBusy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                else Text("Aprobar")
+                            }
+                            OutlinedButton(onClick = onRejectCandidate, enabled = !candidateBusy, modifier = Modifier.weight(1f)) {
+                                Text("Rechazar")
+                            }
+                        }
+                    }
+                }
             }
             if (job.status.lowercase() == "awaiting_customer_approval") {
                 Button(onClick = onConfirmCompletion, enabled = !completionBusy, modifier = Modifier.fillMaxWidth()) {

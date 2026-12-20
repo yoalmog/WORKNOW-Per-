@@ -28,12 +28,15 @@ import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.annotations.MarkerOptions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProviderClick: (SupabaseAuth.ProviderResult) -> Unit, initialQuery: String = "") {
     var query by remember { mutableStateOf(initialQuery) }
     var providers by remember { mutableStateOf<List<SupabaseAuth.ProviderResult>>(emptyList()) }
+    var serviceAreas by remember { mutableStateOf<List<SupabaseAuth.PublicServiceArea>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -60,7 +63,10 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
         error = null
         searched = true
         scope.launch {
-            try { providers = auth.searchProviders(query.trim()) }
+            try {
+                providers = auth.searchProviders(query.trim())
+                serviceAreas = runCatching { auth.publicProviderServiceAreas() }.getOrDefault(emptyList())
+            }
             catch (e: Exception) {
                 providers = emptyList()
                 error = e.message ?: "No se pudo completar la búsqueda."
@@ -157,7 +163,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
             if (showMap) {
                 Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.fillMaxWidth()) {
-                    NativeProviderMap(Modifier.fillMaxWidth().height(235.dp))
+                    NativeProviderMap(Modifier.fillMaxWidth().height(235.dp), serviceAreas)
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -256,15 +262,17 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
 }
 
 @Composable
-internal fun NativeProviderMap(modifier: Modifier = Modifier) {
+internal fun NativeProviderMap(modifier: Modifier = Modifier, serviceAreas: List<SupabaseAuth.PublicServiceArea> = emptyList()) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var mapInstance by remember { mutableStateOf<MapLibreMap?>(null) }
     val mapView = remember {
         MapLibre.getInstance(context)
         MapView(context).apply {
             onCreate(Bundle())
             getMapAsync { map ->
                 map.setStyle("https://tiles.openfreemap.org/styles/liberty") {
+                    mapInstance = map
                     map.cameraPosition = CameraPosition.Builder()
                         .target(LatLng(-13.53195, -71.96746))
                         .zoom(11.5)
@@ -291,6 +299,17 @@ internal fun NativeProviderMap(modifier: Modifier = Modifier) {
             mapView.onPause()
             mapView.onStop()
             mapView.onDestroy()
+        }
+    }
+    LaunchedEffect(mapInstance, serviceAreas) {
+        val map = mapInstance ?: return@LaunchedEffect
+        map.clear()
+        serviceAreas.forEach { area ->
+            map.addMarker(
+                MarkerOptions()
+                    .position(LatLng(area.latitude, area.longitude))
+                    .title("Área aproximada de servicio")
+            )
         }
     }
     AndroidView(factory = { mapView }, modifier = modifier)

@@ -1070,6 +1070,14 @@ class SupabaseAuth(context: Context) {
         val createdAt: String
     )
 
+    data class AdminProviderDocument(
+        val id: String,
+        val providerId: String,
+        val documentType: String,
+        val verificationState: String,
+        val createdAt: String
+    )
+
     private suspend fun requireAdminSession(): WorknowSession {
         val session = restoreSession()
             ?: throw IllegalStateException("Your session has expired. Please sign in again.")
@@ -1112,6 +1120,33 @@ class SupabaseAuth(context: Context) {
                 row.optDouble("rating", 0.0), row.optInt("completed_jobs", 0)
             )
         }
+    }
+
+    suspend fun adminProviderDocuments(): List<AdminProviderDocument> {
+        val session = requireAdminSession()
+        val rows = org.json.JSONArray(get(
+            "/rest/v1/provider_documents?select=id,provider_id,document_type,verification_state,created_at&order=created_at.desc&limit=100",
+            session.accessToken
+        ))
+        return (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            AdminProviderDocument(
+                row.getString("id"), row.getString("provider_id"),
+                row.optString("document_type"), row.optString("verification_state"),
+                row.optString("created_at")
+            )
+        }
+    }
+
+    suspend fun reviewProviderDocument(documentId: String, state: String) {
+        require(documentId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid document reference." }
+        require(state in setOf("approved", "rejected")) { "Invalid document state." }
+        val session = requireAdminSession()
+        request(
+            "/rest/v1/rpc/admin_review_provider_document",
+            JSONObject().put("p_document_id", documentId).put("p_state", state),
+            session.accessToken
+        )
     }
 
     suspend fun adminDisputes(): List<AdminDispute> {

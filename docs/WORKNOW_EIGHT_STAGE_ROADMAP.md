@@ -56,9 +56,11 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 - Exit criteria: authenticated native token lifecycle, server-authorized event delivery, invalid-token cleanup and successful two-account physical-device E2E test. Do not mark complete before these checks.
 
 ## Stage 6 — Premium visual system
-- [ ] Unify typography, spacing, surfaces, navigation, loading/empty/error states and light/dark themes.
-- Polish home, search, profiles, jobs, chat, booking and settings without changing business rules.
-- Exit criteria: all primary screens reviewed in light/dark mode and accessibility basics checked.
+- [x] Establish a centralized premium typography scale for display, headline, title, body and label styles.
+- [x] Apply shared spacing, card-radius and surface tokens to the native home screen; improve hero height and breathing room without changing its actions or data.
+- [ ] Apply the design system consistently to search, profiles, jobs, chat, booking, notifications and settings.
+- [ ] Review navigation, loading/empty/error states, dark mode, touch targets and accessibility across all primary screens.
+- Exit criteria: all primary screens reviewed in light/dark mode, consistent components and accessibility basics checked. Stage remains in progress.
 
 ## Stage 7 — Admin and trust operations
 - [ ] Build role-protected moderation workflows for provider verification, reports, disputes and content.

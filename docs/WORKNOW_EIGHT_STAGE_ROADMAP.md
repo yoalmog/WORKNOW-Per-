@@ -38,9 +38,12 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 - Exit criteria: spoofed, duplicate and unrelated reviews are rejected by the database.
 
 ## Stage 4 — Booking and job coordination
-- [ ] Add native booking requests, acceptance/decline, schedule changes and lifecycle transitions.
-- Keep the existing job lifecycle authoritative on the server.
-- Exit criteria: invalid transitions and conflicting bookings are rejected; customer/provider views stay consistent.
+- [x] Add a native provider view of confirmed bookings using participant-scoped booking reads and the existing job records.
+- [x] Add provider progress actions through the existing `advance_job_status` RPC: confirmed → en route → arrived → in progress → awaiting customer approval.
+- [x] Add customer completion confirmation through `confirm_job_completion` and cancellation with a required reason through `cancel_job`.
+- [ ] Add native candidate priority/approve/reject and schedule-change UI only after the current queue RPC contracts and scheduling rules are fully validated.
+- Keep the existing job lifecycle authoritative on the server; the app does not update job or booking status directly.
+- Exit criteria: invalid transitions and conflicting bookings are rejected; customer/provider views stay consistent; verify each RPC against hosted Supabase with real customer/provider accounts.
 
 ## Stage 5 — Push notifications
 - [ ] Add device-token registration, secure token lifecycle and event-driven delivery.

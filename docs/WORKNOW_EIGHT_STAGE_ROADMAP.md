@@ -48,9 +48,12 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 - Exit criteria: invalid transitions and conflicting bookings are rejected; customer/provider views stay consistent; verify each RPC against hosted Supabase with real customer/provider accounts.
 
 ## Stage 5 — Push notifications
-- [ ] Add device-token registration, secure token lifecycle and event-driven delivery.
-- Existing migrations include notification delivery/idempotency foundations; verify actual device delivery.
-- Exit criteria: permission-denied and token-rotation cases handled; no duplicate event notifications.
+- [x] Audit the existing Supabase notification schema, RLS, idempotency/retry state and booking-message Edge Function.
+- [x] Confirm the existing sender is Expo-token-only and the native Kotlin app has no Expo Notifications or Firebase Messaging integration; document the exact native integration contract and prerequisites in `docs/NATIVE_ANDROID_PUSH_SETUP.md`.
+- [ ] Add native FCM registration, Android 13+ permission handling, token rotation/revocation and notification channels after the Firebase project and app configuration are supplied.
+- [ ] Add a server-side FCM HTTP v1 sender and a token schema that distinguishes FCM tokens from Expo tokens; keep service-account credentials in Supabase Edge Function secrets only.
+- [ ] Verify real-device delivery, permission-denied behavior, token rotation, logout revocation and duplicate-event idempotency.
+- Exit criteria: authenticated native token lifecycle, server-authorized event delivery, invalid-token cleanup and successful two-account physical-device E2E test. Do not mark complete before these checks.
 
 ## Stage 6 — Premium visual system
 - [ ] Unify typography, spacing, surfaces, navigation, loading/empty/error states and light/dark themes.
@@ -74,6 +77,9 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 3. Run Android CI and inspect the actual workflow result.
 4. Open/update a draft PR with changed files, risks, tests and manual test steps.
 5. Stop for user review. No merge to `main` without explicit approval.
+
+## Stage 5 delivery note
+The native push audit is recorded in `docs/NATIVE_ANDROID_PUSH_SETUP.md`. The existing Edge Function sends only Expo push tokens, while the Native Android app has no Expo Notifications module or Firebase Messaging integration. Do not write FCM tokens into the existing `expo_push_token` column. Native push implementation is blocked on a Firebase project / Android app registration and a secure `google-services.json` setup path; the FCM sender and compatible server token schema must also be added. No real device delivery is claimed.
 
 ## Current delivery note
 Migration `20261220000100_provider_public_service_areas.sql` and native opt-in/map-marker code are committed on the feature branch. The migration has not been applied to the hosted Supabase project. Reads are authenticated-only; public visibility is restricted to verified providers accepting jobs. Coordinates are rounded server-side to two decimal places. End-to-end Supabase tests and final Android CI for the latest commit are still pending.

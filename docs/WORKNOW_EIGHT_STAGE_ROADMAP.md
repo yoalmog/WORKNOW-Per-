@@ -68,18 +68,18 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 ## Stage 7 — Admin and trust operations
 - [x] Add a native Compose admin dashboard entry in Settings and dedicated moderation screen.
 - [x] Gate every native admin data read and moderation action with a fresh `user_roles.role = admin` check; rely on Supabase RLS and existing server RPC authorization as the final boundary.
-- [x] Align the native application queue with the deployed schema (`user_id`, `requested_headline`, `requested_bio`, `submitted_at`; `submitted`/`under_review`).
-- [x] Add an additive Supabase migration with admin-only, audited `review_provider_application` and `set_provider_approval_state` RPCs; approval delegates to the existing approval routine, rejection and state changes write audit events.
-- [x] Add read-only native disputes/report queue; do not add direct dispute writes until a dedicated audited resolution RPC is available.
-- [ ] Apply `20261220000300_native_admin_moderation_rpcs.sql` to hosted Supabase.
+- [x] Align the native application queue with the hosted schema (`id`, `provider_id`, `headline`, `bio`, `status`, `created_at`; pending applications use `status=pending`).
+- [x] Reuse the hosted admin-guarded `review_provider_application` and typed `set_provider_approval_state(uuid, provider_approval_state)` RPCs for application review and provider verification. A branch-only wrapper draft exists for the application RPC; it is not deployed.
+- [x] Add native disputes/report queue and status actions mapped to the hosted CHECK values (`investigating`, `resolved`, `rejected`); the dedicated audited RPC remains a branch-only migration draft.
+- [ ] Reconcile and review `20261220000300_native_admin_moderation_rpcs.sql` against the hosted RPC definitions before considering any application; the hosted application-review routine already exists.
 - [ ] Verify admin and non-admin behavior against the hosted Supabase project with real accounts, including direct REST/RPC denial for non-admin users.
-- [ ] Add audited dispute resolution, secure document review, user suspension and category/commission controls only with explicit server-side authorization contracts.
+- [ ] Apply the reconciled dispute RPC only after review; add secure document review, user suspension and category/commission controls only with explicit server-side authorization contracts. Document review remains read-only until a secure private viewer exists.
 - Exit criteria: non-admin users cannot invoke admin operations through direct API calls; every moderation action is audited and verified end-to-end.
 
 ## Stage 8 — Payments and subscriptions
 - [ ] Audit the existing Supabase payment schema/functions before connecting the Android UI.
-- Integrate the existing payment provider/webhook flow; never trust client-side payment status.
-- Add provider plans/fees only after legal, refund, reconciliation and failure paths are defined.
+- [ ] Design a native payment-status/checkout UX using the existing server-only checkout and webhook flow; do not write payment rows or trust client-side payment status. Keep checkout disabled until Mercado Pago onboarding, funding-method coverage, secrets and sandbox E2E are confirmed.
+- [ ] Do not implement subscriptions yet: no subscription schema or billing lifecycle was found. Define plans, fees, legal terms, refund/chargeback, reconciliation and payout operations first.
 - Exit criteria: server-verified payment state, idempotent webhooks, reconciliation and tested failure/refund paths.
 
 ## Delivery protocol
@@ -96,8 +96,10 @@ The native push audit is recorded in `docs/NATIVE_ANDROID_PUSH_SETUP.md`. The ex
 Migration `20261220000100_provider_public_service_areas.sql` and native opt-in/map-marker code are committed on the feature branch. The migration has not been applied to the hosted Supabase project. Reads are authenticated-only; public visibility is restricted to verified providers accepting jobs. Coordinates are rounded server-side to two decimal places. Stage 6 shared design tokens are now applied to home, provider search, profiles, jobs, chat, notifications, settings and service-area preferences. The explicit light/dark theme preference is persisted. Public service-area inputs no longer default to Cusco coordinates, and numeric geographic bounds are validated before save. Final accessibility/navigation review remains pending. Android CI passed for the Stage 6 head `01cb60dcd8b866b822a183cefdb991d26a31edb9`; Stage 7 native admin work is now committed and requires a fresh build. Stage 7 hosted Supabase/admin-vs-customer verification remains pending.
 
 ## Stage 7 delivery note
-The native admin screen is a moderation starter, not a full operations console. The initial interface labels are Spanish; localization and a dedicated document-review workflow remain follow-up work. It checks the authenticated user's `user_roles` admin row before every admin read/action, uses the existing `review_provider_application` and `set_provider_approval_state` RPCs for writes, and keeps disputes read-only. It does not grant roles, read private profile phone numbers, preview identity documents, or process payments. Hosted-project role/RLS/RPC behavior must be tested with real admin and non-admin accounts before production use.
-
+The native admin screen is a moderation starter, not a full operations console. The application queue now uses the hosted schema (`id`, `provider_id`, `headline`, `bio`, `status`, `created_at`) and `status=pending`. The hosted project already has admin-guarded `private.review_provider_application(uuid, boolean)` and typed `public.set_provider_approval_state(uuid, provider_approval_state)` routines. The branch-only application wrapper and dispute workflow SQL remain unapplied drafts; do not assume they are live. The screen does not grant roles, read private profile phone numbers, preview identity documents, or process payments. Admin/non-admin E2E verification is still required.
 
 ### Stage 7 schema/RPC correction
-A code audit found the native queue was initially querying column names and status values from the separate web dashboard rather than the native Supabase migration schema. The native query now uses `user_id`, `requested_headline`, `requested_bio`, `submitted_at`, and `submitted`/`under_review`. Added `20261220000300_native_admin_moderation_rpcs.sql` for admin-only, audited approval/rejection and provider-state RPCs. This migration is committed but has not been applied to hosted Supabase; native moderation actions depending on it remain blocked until application and real-account tests.
+An earlier roadmap note incorrectly described the application queue schema from the separate web client. It has been corrected to match the hosted native schema. The document-review RPC draft was removed because there is no secure private document viewer yet. The remaining four roadmap migrations are branch-only and have not been applied.
+
+## Stage 8 audit note
+The live project has Mercado Pago OAuth, checkout and webhook Edge Functions deployed, and payment rows protected by RLS. However, the native Kotlin app does not yet expose a payment/checkout screen, subscriptions are not modeled, and digital payments remain gated on marketplace onboarding and sandbox E2E. See `docs/NATIVE_ANDROID_PAYMENT_AUDIT.md`.

@@ -23,6 +23,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var applications by remember { mutableStateOf<List<SupabaseAuth.AdminApplication>>(emptyList()) }
     var providers by remember { mutableStateOf<List<SupabaseAuth.AdminProvider>>(emptyList()) }
     var disputes by remember { mutableStateOf<List<SupabaseAuth.AdminDispute>>(emptyList()) }
+    var documents by remember { mutableStateOf<List<SupabaseAuth.AdminProviderDocument>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var workingId by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -37,6 +38,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 applications = auth.adminApplications()
                 providers = auth.adminProviders()
                 disputes = auth.adminDisputes()
+                documents = auth.adminProviderDocuments()
             } catch (e: Exception) {
                 error = e.message ?: "No se pudo cargar el panel de administración."
             } finally { loading = false }
@@ -127,6 +129,43 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                                     finally { workingId = null }
                                 }
                             }) { Text("Suspender") }
+                        }
+                    }
+                }
+            }
+            item { Text("Documentos de profesionales · ${documents.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            if (!loading && documents.isEmpty()) item { Text("No hay documentos enviados.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            items(documents, key = { "document-${it.id}" }) { document ->
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(document.documentType.ifBlank { "Documento profesional" }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text("Profesional: ${document.providerId.take(8)} · ${document.createdAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Estado: ${document.verificationState}", style = MaterialTheme.typography.bodySmall)
+                        if (document.verificationState == "pending") {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(enabled = workingId == null, onClick = {
+                                    scope.launch {
+                                        workingId = document.id
+                                        try {
+                                            auth.reviewProviderDocument(document.id, "approved")
+                                            notice = "Documento aprobado."
+                                            refresh()
+                                        } catch (e: Exception) { error = e.message }
+                                        finally { workingId = null }
+                                    }
+                                }) { Text("Aprobar") }
+                                OutlinedButton(enabled = workingId == null, onClick = {
+                                    scope.launch {
+                                        workingId = document.id
+                                        try {
+                                            auth.reviewProviderDocument(document.id, "rejected")
+                                            notice = "Documento rechazado."
+                                            refresh()
+                                        } catch (e: Exception) { error = e.message }
+                                        finally { workingId = null }
+                                    }
+                                }) { Text("Rechazar") }
+                            }
                         }
                     }
                 }

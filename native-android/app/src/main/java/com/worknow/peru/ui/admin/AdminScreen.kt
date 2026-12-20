@@ -152,15 +152,15 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         Text("${dispute.reason} · ${dispute.status}", fontWeight = FontWeight.Bold)
                         Text("Booking: ${dispute.bookingId.take(8)} · ${dispute.createdAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(dispute.description.ifBlank { "Sin descripción" }, style = MaterialTheme.typography.bodySmall)
-                        if (dispute.status != "closed") {
+                        if (dispute.status != "resolved" && dispute.status != "rejected") {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (dispute.status != "under_review") OutlinedButton(
+                                if (dispute.status != "investigating") OutlinedButton(
                                     enabled = workingId == null,
                                     onClick = {
                                         scope.launch {
                                             workingId = dispute.id
                                             try {
-                                                auth.updateAdminDispute(dispute.id, "under_review")
+                                                auth.updateAdminDispute(dispute.id, "investigating")
                                                 notice = "Disputa marcada para revisión."
                                                 refresh()
                                             } catch (e: Exception) { error = e.message }
@@ -188,14 +188,14 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                                         scope.launch {
                                             workingId = dispute.id
                                             try {
-                                                auth.updateAdminDispute(dispute.id, "closed")
-                                                notice = "Disputa cerrada."
+                                                auth.updateAdminDispute(dispute.id, "rejected")
+                                                notice = "Disputa rechazada."
                                                 refresh()
                                             } catch (e: Exception) { error = e.message }
                                             finally { workingId = null }
                                         }
                                     }
-                                ) { Text("Cerrar") }
+                                ) { Text("Rechazar") }
                             }
                         }
                     }

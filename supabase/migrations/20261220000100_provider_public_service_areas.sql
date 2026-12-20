@@ -40,7 +40,7 @@ alter table public.provider_public_service_areas enable row level security;
 
 drop policy if exists provider_public_service_areas_public_read on public.provider_public_service_areas;
 create policy provider_public_service_areas_public_read
-on public.provider_public_service_areas for select to anon, authenticated
+on public.provider_public_service_areas for select to authenticated
 using (
   is_visible = true
   and exists (
@@ -78,5 +78,4 @@ create policy provider_public_service_areas_owner_delete
 on public.provider_public_service_areas for delete to authenticated
 using (provider_id = (select auth.uid()));
 
-grant select on public.provider_public_service_areas to anon, authenticated;
-grant insert, update, delete on public.provider_public_service_areas to authenticated;
+grant select, insert, update, delete on public.provider_public_service_areas to authenticated;

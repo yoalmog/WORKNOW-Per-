@@ -43,6 +43,18 @@ data class NativeJob(
     val createdAt: String
 )
 
+data class NativeBooking(
+    val id: String,
+    val jobId: String,
+    val title: String,
+    val description: String,
+    val city: String,
+    val agreedPrice: String,
+    val bookingStatus: String,
+    val jobStatus: String,
+    val createdAt: String
+)
+
 data class NativeConversation(
     val bookingId: String,
     val status: String,
@@ -664,6 +676,77 @@ class SupabaseAuth(context: Context) {
                 createdAt = row.optString("created_at")
             )
         }
+    }
+
+    /**
+     * Provider-side confirmed bookings. The booking row is the authority for assignment;
+     * job progress is changed only through the existing server RPCs.
+     */
+    suspend fun myProviderBookings(): List<NativeBooking> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val bookingsJson = get(
+            "/rest/v1/bookings?select=id,job_id,agreed_price,status,created_at&provider_id=eq.${session.userId}&order=created_at.desc&limit=50",
+            session.accessToken
+        )
+        val bookings = org.json.JSONArray(bookingsJson)
+        if (bookings.length() == 0) return emptyList()
+        val rows = (0 until bookings.length()).map { bookings.getJSONObject(it) }
+        val jobIds = rows.map { it.getString("job_id") }.distinct()
+        val encodedIds = jobIds.joinToString(",")
+        val jobsJson = get(
+            "/rest/v1/jobs?select=id,title,description,city,status&id=in.($encodedIds)&limit=50",
+            session.accessToken
+        )
+        val jobs = org.json.JSONArray(jobsJson)
+        val jobsById = (0 until jobs.length()).associate { index ->
+            val job = jobs.getJSONObject(index)
+            job.getString("id") to job
+        }
+        return rows.mapNotNull { booking ->
+            val jobId = booking.getString("job_id")
+            val job = jobsById[jobId] ?: return@mapNotNull null
+            NativeBooking(
+                id = booking.getString("id"),
+                jobId = jobId,
+                title = job.optString("title"),
+                description = job.optString("description"),
+                city = job.optString("city"),
+                agreedPrice = booking.optString("agreed_price"),
+                bookingStatus = booking.optString("status"),
+                jobStatus = job.optString("status"),
+                createdAt = booking.optString("created_at")
+            )
+        }
+    }
+
+    suspend fun advanceProviderJob(jobId: String, nextStatus: String) {
+        require(jobId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid job reference." }
+        require(nextStatus in setOf("en_route", "arrived", "in_progress", "awaiting_customer_approval")) {
+            "Invalid job status."
+        }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        request(
+            "/rest/v1/rpc/advance_job_status",
+            JSONObject().put("p_job_id", jobId).put("p_next_status", nextStatus),
+            session.accessToken
+        )
+    }
+
+    suspend fun confirmJobCompletion(jobId: String) {
+        require(jobId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid job reference." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        request("/rest/v1/rpc/confirm_job_completion", JSONObject().put("p_job_id", jobId), session.accessToken)
+    }
+
+    suspend fun cancelJob(jobId: String, reason: String) {
+        require(jobId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid job reference." }
+        require(reason.trim().length in 3..1000) { "Enter a cancellation reason (3–1,000 characters)." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        request(
+            "/rest/v1/rpc/cancel_job",
+            JSONObject().put("p_job_id", jobId).put("p_reason", reason.trim()),
+            session.accessToken
+        )
     }
 
     suspend fun createJob(

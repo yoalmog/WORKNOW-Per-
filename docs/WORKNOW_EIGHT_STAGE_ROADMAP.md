@@ -31,8 +31,9 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 - Exit criteria: only conversation participants can read/write; delivery/read states verified.
 
 ## Stage 3 — Verified ratings and reviews
-- [ ] Add native review submission and provider review history using completed bookings.
-- Existing database policy requires a completed booking, participant identity, and one review per booking/reviewer.
+- [x] Add native provider review history and customer submission from completed customer/provider bookings.
+- [x] Review submission sends booking/reviewer/reviewed-user identity to the existing reviews table; Supabase RLS verifies the completed booking and participant relationship, and the unique constraint prevents duplicates.
+- [ ] Verify successful and rejected submissions against the hosted Supabase project with real customer/provider accounts.
 - Exit criteria: spoofed, duplicate and unrelated reviews are rejected by the database.
 
 ## Stage 4 — Booking and job coordination

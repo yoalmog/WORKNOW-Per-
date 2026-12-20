@@ -43,48 +43,9 @@ begin
 end;
 $$;
 
-create or replace function public.set_provider_approval_state(
-  p_provider_id uuid,
-  p_state text
-)
-returns jsonb
-language plpgsql
-security definer
-set search_path = pg_catalog, public, private
-as $$
-declare
-  v_actor uuid := auth.uid();
-  v_previous public.provider_approval_state;
-begin
-  if v_actor is null or not private.has_role(v_actor, 'admin') then
-    raise exception 'Only administrators can change provider approval state';
-  end if;
-  if p_provider_id is null or p_state is null
-     or p_state not in ('pending', 'verified', 'rejected', 'suspended') then
-    raise exception 'Invalid provider approval state';
-  end if;
-
-  select approval_state into v_previous
-  from public.provider_profiles
-  where user_id = p_provider_id
-  for update;
-  if not found then
-    raise exception 'Provider profile not found';
-  end if;
-
-  update public.provider_profiles
-  set approval_state = p_state::public.provider_approval_state,
-      accepting_jobs = case when p_state = 'verified' then accepting_jobs else false end,
-      updated_at = now()
-  where user_id = p_provider_id;
-
-  insert into public.audit_events(actor_id, entity_type, entity_id, action, metadata)
-  values (v_actor, 'provider_profile', p_provider_id, 'provider_approval_state_changed',
-          jsonb_build_object('from', v_previous, 'to', p_state));
-  return jsonb_build_object('result', 'updated', 'provider_id', p_provider_id, 'state', p_state);
-end;
-$$;
-
+-- The hosted baseline already exposes public.set_provider_approval_state(uuid, provider_approval_state)
+-- as a guarded wrapper over private.set_provider_approval_state. Do not add a text overload:
+-- PostgREST would have two candidates for the same JSON string argument.
 revoke all on function public.review_provider_application(uuid, boolean) from public, anon;
 revoke all on function public.set_provider_approval_state(uuid, text) from public, anon;
 grant execute on function public.review_provider_application(uuid, boolean) to authenticated;

@@ -163,7 +163,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
             if (showMap) {
                 Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.fillMaxWidth()) {
-                    NativeProviderMap(Modifier.fillMaxWidth().height(235.dp), serviceAreas)
+                    NativeProviderMap(Modifier.fillMaxWidth().height(235.dp), serviceAreas.filter { area -> providers.any { it.userId == area.providerId } }, providers, onProviderClick)
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -262,7 +262,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
 }
 
 @Composable
-internal fun NativeProviderMap(modifier: Modifier = Modifier, serviceAreas: List<SupabaseAuth.PublicServiceArea> = emptyList()) {
+internal fun NativeProviderMap(modifier: Modifier = Modifier, serviceAreas: List<SupabaseAuth.PublicServiceArea> = emptyList(), providers: List<SupabaseAuth.ProviderResult> = emptyList(), onProviderClick: (SupabaseAuth.ProviderResult) -> Unit = {}) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var mapInstance by remember { mutableStateOf<MapLibreMap?>(null) }
@@ -305,11 +305,17 @@ internal fun NativeProviderMap(modifier: Modifier = Modifier, serviceAreas: List
         val map = mapInstance ?: return@LaunchedEffect
         map.clear()
         serviceAreas.forEach { area ->
+            val provider = providers.firstOrNull { it.userId == area.providerId }
             map.addMarker(
                 MarkerOptions()
                     .position(LatLng(area.latitude, area.longitude))
-                    .title("Área aproximada de servicio")
+                    .title(provider?.displayName ?: "Área aproximada de servicio")
+                    .snippet(area.providerId)
             )
+        }
+        map.setOnMarkerClickListener { marker ->
+            providers.firstOrNull { it.userId == marker.snippet }?.let(onProviderClick)
+            true
         }
     }
     AndroidView(factory = { mapView }, modifier = modifier)

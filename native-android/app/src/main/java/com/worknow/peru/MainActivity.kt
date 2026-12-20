@@ -199,7 +199,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }, onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }, initialQuery = selectedCategoryQuery) }
         composable(Routes.ProviderProfile) { selectedProvider?.let { ProviderProfileScreen(provider = it, auth = auth, onBack = { nav.popBackStack() }) } }
         composable(Routes.ProviderServiceArea) { ProviderServiceAreaScreen(auth = auth, onBack = { nav.popBackStack() }) }
-        composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }, onNotifications = { nav.navigate(Routes.Notifications) }, onProfile = { nav.navigate(Routes.ProviderApplication) }) }
+        composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }, onNotifications = { nav.navigate(Routes.Notifications) }, onProfile = { nav.navigate(Routes.ProviderApplication) }, onServiceArea = { nav.navigate(Routes.ProviderServiceArea) }) }
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }
         composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.Notifications) { NotificationsScreen(onBack = { nav.popBackStack() }, onViewJobs = { nav.navigate(Routes.MyJobs) }) }

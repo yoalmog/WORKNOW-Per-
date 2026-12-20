@@ -27,6 +27,16 @@ fun ProviderServiceAreaScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
+    LaunchedEffect(auth) {
+        runCatching { auth.myPublicServiceArea() }.onSuccess { saved ->
+            if (saved != null) {
+                latitude = saved.latitude.toString()
+                longitude = saved.longitude.toString()
+                visible = saved.visible
+            }
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {

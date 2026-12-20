@@ -68,8 +68,8 @@ fun HomeScreen(
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp).padding(top = 12.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+                .padding(horizontal = WorknowTokens.ScreenHorizontalPadding).padding(top = 16.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(WorknowTokens.SectionSpacing)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -92,10 +92,10 @@ fun HomeScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 colors = CardDefaults.cardColors(containerColor = Color.Transparent)
             ) {
-                Box(Modifier.fillMaxWidth().height(222.dp)) {
+                Box(Modifier.fillMaxWidth().height(244.dp)) {
                     AsyncImage(
                         model = "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1200&h=700&fit=crop",
                         contentDescription = "Profesional trabajando en una obra",
@@ -118,10 +118,10 @@ fun HomeScreen(
             OutlinedCard(
                 onClick = onExplore,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusControl),
                 colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary)
                     Text("Buscar por categoría o servicio...", Modifier.weight(1f).padding(start = 10.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Icon(Icons.Default.Tune, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -175,7 +175,7 @@ fun HomeScreen(
                 }
                 else -> Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     providers.take(6).forEach { provider ->
-                        ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+                        ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                             colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                             Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(62.dp)) {

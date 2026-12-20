@@ -1,4 +1,5 @@
--- Audited native admin dispute workflow. No client-side table updates.
+-- Admin-only dispute workflow aligned to the hosted disputes.status CHECK constraint:
+-- open, investigating, resolved, rejected. No unsupported "under_review"/"closed" values.
 create or replace function public.admin_update_dispute(
   p_dispute_id uuid,
   p_status text
@@ -17,7 +18,8 @@ begin
     raise exception 'Only administrators can update disputes';
   end if;
 
-  if p_status is null or p_status not in ('under_review', 'resolved', 'closed') then
+  if p_dispute_id is null or p_status is null
+     or p_status not in ('investigating', 'resolved', 'rejected') then
     raise exception 'Invalid dispute status';
   end if;
 
@@ -30,20 +32,20 @@ begin
     raise exception 'Dispute not found';
   end if;
 
-  if v_dispute.status = 'closed' then
-    raise exception 'Closed disputes cannot be changed';
+  if v_dispute.status in ('resolved', 'rejected') then
+    raise exception 'Finalized disputes cannot be changed';
   end if;
 
   v_resolution := case p_status
-    when 'under_review' then 'Under review by WORKNOW support'
+    when 'investigating' then 'Under review by WORKNOW support'
     when 'resolved' then 'Resolved by WORKNOW support'
-    else 'Closed by WORKNOW support'
+    else 'Rejected by WORKNOW support'
   end;
 
   update public.disputes
   set status = p_status,
       resolution = v_resolution,
-      resolved_at = case when p_status = 'under_review' then null else now() end
+      resolved_at = case when p_status = 'investigating' then null else now() end
   where id = p_dispute_id;
 
   insert into public.audit_events (actor_id, entity_type, entity_id, action, metadata)

@@ -212,7 +212,8 @@ class SupabaseAuth(context: Context) {
     data class PublicServiceArea(
         val providerId: String,
         val latitude: Double,
-        val longitude: Double
+        val longitude: Double,
+        val visible: Boolean = true
     )
 
     data class ProviderResult(
@@ -238,9 +239,27 @@ class SupabaseAuth(context: Context) {
             PublicServiceArea(
                 providerId = row.getString("provider_id"),
                 latitude = row.getDouble("approximate_latitude"),
-                longitude = row.getDouble("approximate_longitude")
+                longitude = row.getDouble("approximate_longitude"),
+                visible = row.optBoolean("is_visible", true)
             )
         }
+    }
+
+    suspend fun myPublicServiceArea(): PublicServiceArea? {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val json = get(
+            "/rest/v1/provider_public_service_areas?select=provider_id,approximate_latitude,approximate_longitude,is_visible&provider_id=eq.${session.userId}&limit=1",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        if (rows.length() == 0) return null
+        val row = rows.getJSONObject(0)
+        return PublicServiceArea(
+            providerId = row.getString("provider_id"),
+            latitude = row.getDouble("approximate_latitude"),
+            longitude = row.getDouble("approximate_longitude"),
+            visible = row.optBoolean("is_visible", true)
+        )
     }
 
     suspend fun saveMyPublicServiceArea(latitude: Double, longitude: Double, visible: Boolean) {

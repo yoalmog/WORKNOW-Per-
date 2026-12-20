@@ -68,8 +68,10 @@ Implementation branch: `feature/worknow-eight-stage-roadmap`
 ## Stage 7 — Admin and trust operations
 - [x] Add a native Compose admin dashboard entry in Settings and dedicated moderation screen.
 - [x] Gate every native admin data read and moderation action with a fresh `user_roles.role = admin` check; rely on Supabase RLS and existing server RPC authorization as the final boundary.
-- [x] Add native pending provider application review through `review_provider_application` and provider verification/suspension through `set_provider_approval_state`.
+- [x] Align the native application queue with the deployed schema (`user_id`, `requested_headline`, `requested_bio`, `submitted_at`; `submitted`/`under_review`).
+- [x] Add an additive Supabase migration with admin-only, audited `review_provider_application` and `set_provider_approval_state` RPCs; approval delegates to the existing approval routine, rejection and state changes write audit events.
 - [x] Add read-only native disputes/report queue; do not add direct dispute writes until a dedicated audited resolution RPC is available.
+- [ ] Apply `20261220000300_native_admin_moderation_rpcs.sql` to hosted Supabase.
 - [ ] Verify admin and non-admin behavior against the hosted Supabase project with real accounts, including direct REST/RPC denial for non-admin users.
 - [ ] Add audited dispute resolution, secure document review, user suspension and category/commission controls only with explicit server-side authorization contracts.
 - Exit criteria: non-admin users cannot invoke admin operations through direct API calls; every moderation action is audited and verified end-to-end.
@@ -95,3 +97,7 @@ Migration `20261220000100_provider_public_service_areas.sql` and native opt-in/m
 
 ## Stage 7 delivery note
 The native admin screen is a moderation starter, not a full operations console. The initial interface labels are Spanish; localization and a dedicated document-review workflow remain follow-up work. It checks the authenticated user's `user_roles` admin row before every admin read/action, uses the existing `review_provider_application` and `set_provider_approval_state` RPCs for writes, and keeps disputes read-only. It does not grant roles, read private profile phone numbers, preview identity documents, or process payments. Hosted-project role/RLS/RPC behavior must be tested with real admin and non-admin accounts before production use.
+
+
+### Stage 7 schema/RPC correction
+A code audit found the native queue was initially querying column names and status values from the separate web dashboard rather than the native Supabase migration schema. The native query now uses `user_id`, `requested_headline`, `requested_bio`, `submitted_at`, and `submitted`/`under_review`. Added `20261220000300_native_admin_moderation_rpcs.sql` for admin-only, audited approval/rejection and provider-state RPCs. This migration is committed but has not been applied to hosted Supabase; native moderation actions depending on it remain blocked until application and real-account tests.

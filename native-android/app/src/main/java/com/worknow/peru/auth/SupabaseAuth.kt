@@ -149,7 +149,7 @@ class SupabaseAuth(context: Context) {
     }
 
 
-    private suspend fun insert(path: String, body: JSONObject, bearer: String) = withContext(Dispatchers.IO) {
+    private suspend fun insert(path: String, body: JSONObject, bearer: String, prefer: String = "return=minimal") = withContext(Dispatchers.IO) {
         ensureConfigured()
         val connection = (URL("$baseUrl$path").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
@@ -157,7 +157,7 @@ class SupabaseAuth(context: Context) {
             readTimeout = 20000
             doOutput = true
             setRequestProperty("Content-Type", "application/json")
-            setRequestProperty("Prefer", "return=minimal")
+            setRequestProperty("Prefer", prefer)
             setRequestProperty("apikey", apiKey)
             setRequestProperty("Authorization", "Bearer $bearer")
         }
@@ -209,6 +209,12 @@ class SupabaseAuth(context: Context) {
     }
 
 
+    data class PublicServiceArea(
+        val providerId: String,
+        val latitude: Double,
+        val longitude: Double
+    )
+
     data class ProviderResult(
         val userId: String,
         val displayName: String,
@@ -219,6 +225,41 @@ class SupabaseAuth(context: Context) {
         val avatarUrl: String? = null,
         val completedJobs: Int = 0
     )
+
+    suspend fun publicProviderServiceAreas(): List<PublicServiceArea> {
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val json = get(
+            "/rest/v1/provider_public_service_areas?select=provider_id,approximate_latitude,approximate_longitude&is_visible=eq.true&limit=500",
+            session.accessToken
+        )
+        val rows = org.json.JSONArray(json)
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            PublicServiceArea(
+                providerId = row.getString("provider_id"),
+                latitude = row.getDouble("approximate_latitude"),
+                longitude = row.getDouble("approximate_longitude")
+            )
+        }
+    }
+
+    suspend fun saveMyPublicServiceArea(latitude: Double, longitude: Double, visible: Boolean) {
+        require(latitude.isFinite() && latitude in -90.0..90.0) { "Ingresa una latitud válida." }
+        require(longitude.isFinite() && longitude in -180.0..180.0) { "Ingresa una longitud válida." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val roundedLat = kotlin.math.round(latitude * 100.0) / 100.0
+        val roundedLon = kotlin.math.round(longitude * 100.0) / 100.0
+        insert(
+            "/rest/v1/provider_public_service_areas?on_conflict=provider_id",
+            JSONObject()
+                .put("provider_id", session.userId)
+                .put("approximate_latitude", roundedLat)
+                .put("approximate_longitude", roundedLon)
+                .put("is_visible", visible),
+            session.accessToken,
+            "resolution=merge-duplicates,return=minimal"
+        )
+    }
 
     suspend fun featuredProviders(): List<ProviderResult> {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")

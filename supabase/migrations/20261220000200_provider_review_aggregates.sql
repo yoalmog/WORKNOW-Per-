@@ -22,6 +22,8 @@ as $$
   where pp.user_id = p_provider_id;
 $$;
 
+revoke all on function private.refresh_provider_review_stats(uuid) from public, anon, authenticated;
+
 create or replace function private.sync_provider_review_stats()
 returns trigger
 language plpgsql
@@ -47,6 +49,8 @@ drop trigger if exists reviews_sync_provider_stats on public.reviews;
 create trigger reviews_sync_provider_stats
 after insert or update or delete on public.reviews
 for each row execute function private.sync_provider_review_stats();
+
+revoke all on function private.sync_provider_review_stats() from public, anon, authenticated;
 
 -- Backfill cached aggregates for existing providers.
 update public.provider_profiles pp

@@ -1,6 +1,5 @@
--- Native Android admin moderation RPCs.
--- Every write is authorized and audited in the database; the client never writes admin-controlled columns directly.
-
+-- Native Android admin moderation RPCs aligned to the hosted WORKNOW schema.
+-- provider_applications uses id/provider_id/headline/bio/status=pending.
 create or replace function public.review_provider_application(
   p_application_id uuid,
   p_approve boolean
@@ -13,36 +12,34 @@ as $$
 declare
   v_actor uuid := auth.uid();
   v_application public.provider_applications%rowtype;
+  v_result jsonb;
 begin
   if v_actor is null or not private.has_role(v_actor, 'admin') then
     raise exception 'Only administrators can review provider applications';
   end if;
+  if p_application_id is null or p_approve is null then
+    raise exception 'Application and decision are required';
+  end if;
 
   select * into v_application
   from public.provider_applications
-  where user_id = p_application_id
+  where id = p_application_id
   for update;
-
-  if not found or v_application.status not in ('submitted', 'under_review') then
+  if not found or v_application.status <> 'pending' then
     raise exception 'Provider application is not awaiting review';
   end if;
 
-  if p_approve then
-    return public.approve_provider_application(p_application_id);
-  end if;
+  -- Delegate the actual role/profile/skill provisioning to the existing
+  -- trusted database workflow, which is already used by hosted Supabase.
+  v_result := private.review_provider_application(p_application_id, p_approve);
 
-  update public.provider_applications
-  set status = 'rejected',
-      reviewer_id = v_actor,
-      reviewer_note = 'Rejected by WORKNOW administrator',
-      reviewed_at = now()
-  where user_id = p_application_id;
-
-  insert into public.audit_events (actor_id, entity_type, entity_id, action, metadata)
-  values (v_actor, 'provider_application', p_application_id, 'provider_application_rejected',
-          jsonb_build_object('previous_status', v_application.status));
-
-  return jsonb_build_object('result', 'rejected', 'provider_id', p_application_id);
+  insert into public.audit_events(actor_id, entity_type, entity_id, action, metadata)
+  values (
+    v_actor, 'provider_application', p_application_id,
+    case when p_approve then 'provider_application_approved' else 'provider_application_rejected' end,
+    jsonb_build_object('provider_id', v_application.provider_id, 'previous_status', v_application.status)
+  );
+  return v_result;
 end;
 $$;
 
@@ -62,8 +59,8 @@ begin
   if v_actor is null or not private.has_role(v_actor, 'admin') then
     raise exception 'Only administrators can change provider approval state';
   end if;
-
-  if p_state not in ('pending', 'verified', 'rejected', 'suspended') then
+  if p_provider_id is null or p_state is null
+     or p_state not in ('pending', 'verified', 'rejected', 'suspended') then
     raise exception 'Invalid provider approval state';
   end if;
 
@@ -71,7 +68,6 @@ begin
   from public.provider_profiles
   where user_id = p_provider_id
   for update;
-
   if not found then
     raise exception 'Provider profile not found';
   end if;
@@ -82,10 +78,9 @@ begin
       updated_at = now()
   where user_id = p_provider_id;
 
-  insert into public.audit_events (actor_id, entity_type, entity_id, action, metadata)
+  insert into public.audit_events(actor_id, entity_type, entity_id, action, metadata)
   values (v_actor, 'provider_profile', p_provider_id, 'provider_approval_state_changed',
           jsonb_build_object('from', v_previous, 'to', p_state));
-
   return jsonb_build_object('result', 'updated', 'provider_id', p_provider_id, 'state', p_state);
 end;
 $$;

@@ -82,6 +82,9 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var editCity by remember { mutableStateOf("") }
     var savingEdit by remember { mutableStateOf(false) }
     var editError by remember { mutableStateOf<String?>(null) }
+    var cancellingJob by remember { mutableStateOf<NativeJob?>(null) }
+    var cancellationReason by remember { mutableStateOf("") }
+    var cancellationBusy by remember { mutableStateOf(false) }
 
     fun refresh() {
         loading = true
@@ -115,6 +118,46 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             job.city.contains(term, ignoreCase = true))
     }
 
+    if (cancellingJob != null) {
+        AlertDialog(
+            onDismissRequest = { if (!cancellationBusy) cancellingJob = null },
+            title = { Text("Cancelar solicitud") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Indica el motivo de la cancelación.")
+                    OutlinedTextField(
+                        value = cancellationReason,
+                        onValueChange = { if (it.length <= 1000) cancellationReason = it },
+                        label = { Text("Motivo (3–1.000 caracteres)") },
+                        minLines = 3,
+                        maxLines = 5
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !cancellationBusy && cancellationReason.trim().length in 3..1000,
+                    onClick = {
+                        val selected = cancellingJob ?: return@TextButton
+                        cancellationBusy = true
+                        scope.launch {
+                            try {
+                                auth.cancelJob(selected.id, cancellationReason)
+                                cancellingJob = null
+                                cancellationReason = ""
+                                refresh()
+                            } catch (e: Exception) {
+                                error = e.message ?: "No se pudo cancelar la solicitud."
+                            } finally { cancellationBusy = false }
+                        }
+                    }
+                ) { if (cancellationBusy) CircularProgressIndicator(Modifier.size(18.dp)) else Text("Confirmar cancelación") }
+            },
+            dismissButton = {
+                TextButton(enabled = !cancellationBusy, onClick = { cancellingJob = null }) { Text("Volver") }
+            }
+        )
+    }
     if (editingJob != null) {
         AlertDialog(
             onDismissRequest = { if (!savingEdit) editingJob = null },
@@ -285,7 +328,8 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                                     finally { bookingActionBusy = null }
                                 }
                             },
-                            completionBusy = bookingActionBusy == job.id
+                            completionBusy = bookingActionBusy == job.id,
+                            onCancel = { cancellingJob = job; cancellationReason = "" }
                         )
                     }
                     if (providerBookings.isNotEmpty()) {
@@ -335,7 +379,7 @@ private fun SummaryTile(label: String, value: String, modifier: Modifier = Modif
 }
 
 @Composable
-private fun JobCard(job: NativeJob, onEdit: () -> Unit, onConfirmCompletion: () -> Unit, completionBusy: Boolean) {
+private fun JobCard(job: NativeJob, onEdit: () -> Unit, onConfirmCompletion: () -> Unit, completionBusy: Boolean, onCancel: () -> Unit) {
     val finished = job.isFinished()
     val statusColor = when (job.status.lowercase()) {
         "completed" -> MaterialTheme.colorScheme.primary
@@ -390,6 +434,11 @@ private fun JobCard(job: NativeJob, onEdit: () -> Unit, onConfirmCompletion: () 
                 Button(onClick = onConfirmCompletion, enabled = !completionBusy, modifier = Modifier.fillMaxWidth()) {
                     if (completionBusy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     else Text("CONFIRMAR TRABAJO COMPLETADO")
+                }
+            }
+            if (job.status.lowercase() !in finishedStatuses) {
+                TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                    Text("Cancelar solicitud", color = MaterialTheme.colorScheme.error)
                 }
             }
 

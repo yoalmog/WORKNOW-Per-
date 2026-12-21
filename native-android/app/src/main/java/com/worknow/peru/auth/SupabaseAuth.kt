@@ -264,13 +264,22 @@ class SupabaseAuth(context: Context) {
         require(providerId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid provider reference." }
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val encodedId = java.net.URLEncoder.encode(providerId, "UTF-8")
-        val rows = org.json.JSONArray(get(
-            "/rest/v1/reviews?select=id,rating,comment,created_at,photo_path&reviewed_user_id=eq.$encodedId&order=created_at.desc&limit=100",
-            session.accessToken
-        ))
+        val photoRows = runCatching {
+            get(
+                "/rest/v1/reviews?select=id,rating,comment,created_at,photo_path&reviewed_user_id=eq.$encodedId&order=created_at.desc&limit=100",
+                session.accessToken
+            )
+        }
+        val supportsPhotos = photoRows.isSuccess
+        val rows = org.json.JSONArray(photoRows.getOrElse {
+            get(
+                "/rest/v1/reviews?select=id,rating,comment,created_at&reviewed_user_id=eq.$encodedId&order=created_at.desc&limit=100",
+                session.accessToken
+            )
+        })
         return (0 until rows.length()).map { index ->
             val row = rows.getJSONObject(index)
-            val photoPath = row.optString("photo_path").takeIf { it.isNotBlank() && it != "null" }
+            val photoPath = if (supportsPhotos) row.optString("photo_path").takeIf { it.isNotBlank() && it != "null" } else null
             val photoUrl = photoPath?.let { "$baseUrl/storage/v1/object/public/review-photos/$it" }
             ProviderReview(row.getString("id"), row.getInt("rating"), row.optString("comment"), row.optString("created_at"), photoUrl)
         }
@@ -343,17 +352,14 @@ class SupabaseAuth(context: Context) {
                 "Invalid review photo reference."
             }
         }
-        insert(
-            "/rest/v1/reviews",
-            JSONObject()
-                .put("booking_id", bookingId)
-                .put("reviewer_id", session.userId)
-                .put("reviewed_user_id", providerId)
-                .put("rating", rating)
-                .put("comment", comment.trim().ifBlank { JSONObject.NULL })
-                .put("photo_path", photoPath ?: JSONObject.NULL),
-            session.accessToken
-        )
+        val payload = JSONObject()
+            .put("booking_id", bookingId)
+            .put("reviewer_id", session.userId)
+            .put("reviewed_user_id", providerId)
+            .put("rating", rating)
+            .put("comment", comment.trim().ifBlank { JSONObject.NULL })
+        if (photoPath != null) payload.put("photo_path", photoPath)
+        insert("/rest/v1/reviews", payload, session.accessToken)
     }
 
     suspend fun publicProviderServiceAreas(): List<PublicServiceArea> {

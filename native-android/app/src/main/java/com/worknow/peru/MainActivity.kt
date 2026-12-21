@@ -50,6 +50,7 @@ import com.worknow.peru.ui.settings.SettingsScreen
 import com.worknow.peru.ui.category.CategoryScreen
 import com.worknow.peru.ui.jobs.MyJobsScreen
 import com.worknow.peru.ui.profile.ProviderProfileScreen
+import com.worknow.peru.ui.profile.ReviewServiceScreen
 import com.worknow.peru.ui.profile.ProviderServiceAreaScreen
 import com.worknow.peru.ui.notifications.NotificationsScreen
 import com.worknow.peru.ui.chat.ChatScreen
@@ -112,6 +113,7 @@ private object Routes {
     const val Categories = "categories"
     const val MyJobs = "my-jobs"
     const val ProviderProfile = "provider-profile"
+    const val ReviewService = "review-service"
     const val ProviderServiceArea = "provider-service-area"
     const val Notifications = "notifications"
     const val Chat = "chat"
@@ -213,7 +215,20 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         }
         composable(Routes.ProviderApplication) { ProviderApplicationScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }, onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }, initialQuery = selectedCategoryQuery) }
-        composable(Routes.ProviderProfile) { selectedProvider?.let { ProviderProfileScreen(provider = it, auth = auth, onBack = { nav.popBackStack() }) } }
+        composable(Routes.ProviderProfile) {
+            selectedProvider?.let { provider ->
+                ProviderProfileScreen(
+                    provider = provider, auth = auth,
+                    onBack = { nav.popBackStack() },
+                    onReviewClick = { nav.navigate(Routes.ReviewService) }
+                )
+            }
+        }
+        composable(Routes.ReviewService) {
+            selectedProvider?.let { provider ->
+                ReviewServiceScreen(provider = provider, auth = auth, onBack = { nav.popBackStack() })
+            }
+        }
         composable(Routes.ProviderServiceArea) { ProviderServiceAreaScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.Settings) {
             var showAdmin by remember { mutableStateOf(false) }

@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseAuth, onBack: () -> Unit) {
+fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseAuth, onBack: () -> Unit, onReviewClick: () -> Unit = {}) {
     var portfolio by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.PortfolioItem>>(emptyList()) }
     var reviews by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.ProviderReview>>(emptyList()) }
     var reviewable by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.ReviewableBooking>>(emptyList()) }
@@ -179,6 +179,11 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                     Text("Solo se pueden publicar reseñas desde una reserva completada. Cada reserva admite una reseña por cliente.",
                         color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = onReviewClick, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Star, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("CALIFICAR ESTE SERVICIO")
+                    }
                     if (reviews.isEmpty()) {
                         Text("Todavía no hay reseñas publicadas.", color = scheme.onSurfaceVariant)
                     } else {

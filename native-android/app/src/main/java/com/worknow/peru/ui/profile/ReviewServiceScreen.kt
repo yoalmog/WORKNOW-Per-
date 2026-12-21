@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,9 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.worknow.peru.auth.SupabaseAuth
+import com.worknow.peru.ui.theme.WorknowTokens
 import kotlinx.coroutines.launch
-
-private val ReviewTeal = Color(0xFF006161)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,6 +46,7 @@ fun ReviewServiceScreen(
     var success by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val scheme = MaterialTheme.colorScheme
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { photo = it }
 
     LaunchedEffect(provider.userId) {
@@ -72,13 +73,18 @@ fun ReviewServiceScreen(
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = ReviewTeal)) {
-                Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("TU OPINIÓN CUENTA", color = Color(0xFFBDE5DF), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                    Text("¿Cómo fue tu experiencia?", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
-                    Text("Ayuda a otros clientes a elegir profesionales de confianza.", color = Color(0xFFE0F4F1), style = MaterialTheme.typography.bodyMedium)
+            Card(shape = RoundedCornerShape(WorknowTokens.RadiusCard), colors = CardDefaults.cardColors(containerColor = scheme.primary)) {
+                Column(
+                    Modifier.fillMaxWidth().background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(listOf(scheme.primary, scheme.primaryContainer))
+                    ).padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("TU OPINIÓN CUENTA", color = scheme.onPrimary.copy(alpha = .78f), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("¿Cómo fue tu experiencia?", color = scheme.onPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+                    Text("Ayuda a otros clientes a elegir profesionales de confianza.", color = scheme.onPrimary.copy(alpha = .9f), style = MaterialTheme.typography.bodyMedium)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Surface(shape = CircleShape, color = Color.White.copy(alpha = .16f), modifier = Modifier.size(48.dp)) {
+                        Surface(shape = CircleShape, color = scheme.onPrimary.copy(alpha = .14f), modifier = Modifier.size(48.dp)) {
                             if (provider.avatarUrl != null) AsyncImage(provider.avatarUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             else Box(contentAlignment = Alignment.Center) { Text(provider.displayName.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold) }
                         }
@@ -93,7 +99,7 @@ fun ReviewServiceScreen(
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("Trabajo completado", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                     Text("Solo puedes calificar reservas que hayan sido completadas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (loading) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ReviewTeal) }
+                    if (loading) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = scheme.primary) }
                     else if (bookings.isEmpty()) {
                         Text("No tienes trabajos pendientes de calificación con este profesional.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
@@ -120,14 +126,14 @@ fun ReviewServiceScreen(
                         (1..5).forEach { value ->
                             IconButton(onClick = { rating = value }, modifier = Modifier.size(52.dp)) {
                                 Icon(Icons.Default.Star, contentDescription = "$value estrellas",
-                                    tint = if (value <= rating) Color(0xFFE7A928) else Color(0xFFD7E0DE),
+                                    tint = if (value <= rating) WorknowTokens.RatingGold else scheme.outlineVariant,
                                     modifier = Modifier.size(34.dp))
                             }
                         }
                     }
                     Text(
                         when(rating) { 1 -> "Mala experiencia"; 2 -> "Podría mejorar"; 3 -> "Experiencia correcta"; 4 -> "Muy buen servicio"; else -> "¡Excelente servicio!" },
-                        Modifier.fillMaxWidth(), color = ReviewTeal, fontWeight = FontWeight.Bold,
+                        Modifier.fillMaxWidth(), color = scheme.primary, fontWeight = FontWeight.Bold,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                     OutlinedTextField(
@@ -145,7 +151,7 @@ fun ReviewServiceScreen(
                     }
                     Text("JPG, PNG o WEBP · Máximo 5 MB", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                    if(success) Text("¡Gracias! Tu reseña verificada fue publicada.", color = ReviewTeal, fontWeight = FontWeight.Bold)
+                    if(success) Text("¡Gracias! Tu reseña verificada fue publicada.", color = scheme.primary, fontWeight = FontWeight.Bold)
                     Button(
                         onClick = {
                             val bookingId = selectedBooking ?: return@Button
@@ -164,7 +170,7 @@ fun ReviewServiceScreen(
                         enabled = !loading && bookings.isNotEmpty() && selectedBooking != null && !submitting,
                         modifier = Modifier.fillMaxWidth().height(54.dp),
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = ReviewTeal)
+                        colors = ButtonDefaults.buttonColors(containerColor = scheme.primary)
                     ) {
                         if(submitting) CircularProgressIndicator(Modifier.size(19.dp), color=Color.White, strokeWidth=2.dp)
                         else Text("PUBLICAR RESEÑA", fontWeight = FontWeight.Bold)

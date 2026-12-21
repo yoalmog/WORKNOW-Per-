@@ -21,7 +21,6 @@ import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.ui.theme.WorknowTokens
 import kotlinx.coroutines.launch
 
-private val AdminTeal = Color(0xFF006161)
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,7 +83,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(44.dp)) {
-                        Box(contentAlignment = Alignment.Center) { Text("YA", color = AdminTeal, fontWeight = FontWeight.Black) }
+                        Box(contentAlignment = Alignment.Center) { Text("YA", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Black) }
                     }
                     Column(Modifier.weight(1f)) {
                         Text("Administrador", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -105,7 +104,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             }
             item {
                 ScrollableTabRow(selectedTabIndex = tabs.indexOf(selected).coerceAtLeast(0), edgePadding = 0.dp,
-                    containerColor = Color.Transparent, contentColor = AdminTeal) {
+                    containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.primary) {
                     tabs.forEach { tab -> Tab(selected == tab, onClick = { selected = tab }, text = { Text(tab, fontWeight = if (selected == tab) FontWeight.Bold else FontWeight.Medium) }) }
                 }
             }
@@ -147,7 +146,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Seguridad y pagos", fontWeight = FontWeight.Bold, color = AdminTeal)
+                            Text("Seguridad y pagos", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             Text("Las acciones administrativas se validan en el servidor. Los pagos de la plataforma continúan siendo exclusivamente en efectivo.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
                     }
@@ -206,9 +205,9 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     onInvestigate={ scope.launch { workingId=d.id; try{auth.updateAdminDispute(d.id,"investigating");notice="Disputa en investigación.";refresh()}catch(e:Exception){error=e.message}finally{workingId=null} } },
                     onResolve={ scope.launch { workingId=d.id; try{auth.updateAdminDispute(d.id,"resolved");notice="Disputa resuelta.";refresh()}catch(e:Exception){error=e.message}finally{workingId=null} } }) }
             }
-            if (loading) item { Box(Modifier.fillMaxWidth().padding(18.dp), contentAlignment=Alignment.Center) { CircularProgressIndicator(color=AdminTeal) } }
+            if (loading) item { Box(Modifier.fillMaxWidth().padding(18.dp), contentAlignment=Alignment.Center) { CircularProgressIndicator(color=MaterialTheme.colorScheme.primary) } }
             error?.let { item { Text(it, color=MaterialTheme.colorScheme.error) } }
-            notice?.let { item { Text(it, color=AdminTeal, fontWeight=FontWeight.SemiBold) } }
+            notice?.let { item { Text(it, color=MaterialTheme.colorScheme.primary, fontWeight=FontWeight.SemiBold) } }
         }
     }
 }
@@ -217,7 +216,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
 private fun AdminMetric(title:String, value:String, subtitle:String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier:Modifier) {
     Card(modifier=modifier, shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            Icon(icon, null, tint=AdminTeal, modifier=Modifier.size(22.dp))
+            Icon(icon, null, tint=MaterialTheme.colorScheme.primary, modifier=Modifier.size(22.dp))
             Text(value, style=MaterialTheme.typography.headlineMedium, fontWeight=FontWeight.ExtraBold, color=MaterialTheme.colorScheme.onSurface)
             Text(title, style=MaterialTheme.typography.labelLarge, fontWeight=FontWeight.Bold, color=MaterialTheme.colorScheme.onSurface)
             Text(subtitle, style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -248,7 +247,7 @@ private fun AdminRequestCard(app:SupabaseAuth.AdminApplication, workingId:String
             Text("ID ${app.providerId.take(8)} · ${app.createdAt.take(10)}", style=MaterialTheme.typography.labelSmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
             Text(app.bio, style=MaterialTheme.typography.bodyMedium, maxLines=4)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Button(enabled=workingId==null, onClick=onApprove, colors=ButtonDefaults.buttonColors(containerColor=AdminTeal)) { Text(if(workingId==app.id) "Procesando…" else "Aprobar") }
+                Button(enabled=workingId==null, onClick=onApprove, colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.primary)) { Text(if(workingId==app.id) "Procesando…" else "Aprobar") }
                 OutlinedButton(enabled=workingId==null, onClick=onReject) { Text("Rechazar") }
             }
         }
@@ -266,7 +265,7 @@ private fun AdminDisputeCard(d:SupabaseAuth.AdminDispute, workingId:String?, onI
             Text(d.description.ifBlank { "Sin descripción" }, style=MaterialTheme.typography.bodyMedium)
             if(d.status!="resolved" && d.status!="rejected") Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 if(d.status!="investigating") OutlinedButton(enabled=workingId==null,onClick=onInvestigate) { Text("Gestionar") }
-                Button(enabled=workingId==null,onClick=onResolve,colors=ButtonDefaults.buttonColors(containerColor=AdminTeal)) { Text("Resolver") }
+                Button(enabled=workingId==null,onClick=onResolve,colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.primary)) { Text("Resolver") }
             }
         }
     }

@@ -251,7 +251,8 @@ class SupabaseAuth(context: Context) {
         val id: String,
         val rating: Int,
         val comment: String,
-        val createdAt: String
+        val createdAt: String,
+        val photoUrl: String? = null
     )
 
     data class ReviewableBooking(
@@ -264,12 +265,14 @@ class SupabaseAuth(context: Context) {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val encodedId = java.net.URLEncoder.encode(providerId, "UTF-8")
         val rows = org.json.JSONArray(get(
-            "/rest/v1/reviews?select=id,rating,comment,created_at&reviewed_user_id=eq.$encodedId&order=created_at.desc&limit=100",
+            "/rest/v1/reviews?select=id,rating,comment,created_at,photo_path&reviewed_user_id=eq.$encodedId&order=created_at.desc&limit=100",
             session.accessToken
         ))
         return (0 until rows.length()).map { index ->
             val row = rows.getJSONObject(index)
-            ProviderReview(row.getString("id"), row.getInt("rating"), row.optString("comment"), row.optString("created_at"))
+            val photoPath = row.optString("photo_path").takeIf { it.isNotBlank() && it != "null" }
+            val photoUrl = photoPath?.let { "$baseUrl/storage/v1/object/public/review-photos/$it" }
+            ProviderReview(row.getString("id"), row.getInt("rating"), row.optString("comment"), row.optString("created_at"), photoUrl)
         }
     }
 
@@ -293,12 +296,53 @@ class SupabaseAuth(context: Context) {
             .map { ReviewableBooking(it.getString("id"), it.optString("completed_at").takeIf(String::isNotBlank)) }
     }
 
-    suspend fun submitProviderReview(providerId: String, bookingId: String, rating: Int, comment: String) {
+    suspend fun uploadReviewPhoto(bookingId: String, uri: android.net.Uri): String = withContext(Dispatchers.IO) {
+        require(bookingId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid booking reference." }
+        val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        val resolver = context.applicationContext.contentResolver
+        val mime = resolver.getType(uri)?.lowercase()
+        require(mime in setOf("image/jpeg", "image/png", "image/webp")) { "Choose a JPG, PNG or WEBP image." }
+        val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
+            ?: throw IllegalStateException("Could not read the selected image.")
+        require(bytes.isNotEmpty() && bytes.size <= 5 * 1024 * 1024) { "The review photo must be 5 MB or smaller." }
+        val extension = when (mime) { "image/png" -> "png"; "image/webp" -> "webp"; else -> "jpg" }
+        val path = "${session.userId}/$bookingId/${java.util.UUID.randomUUID()}.$extension"
+        val connection = (URL("$baseUrl/storage/v1/object/review-photos/$path").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15000
+            readTimeout = 30000
+            doOutput = true
+            setRequestProperty("Content-Type", mime!!)
+            setRequestProperty("x-upsert", "false")
+            setRequestProperty("apikey", apiKey)
+            setRequestProperty("Authorization", "Bearer ${session.accessToken}")
+        }
+        try {
+            connection.outputStream.use { it.write(bytes) }
+            val status = connection.responseCode
+            if (status !in 200..299) {
+                val response = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val json = runCatching { JSONObject(response) }.getOrNull()
+                val message = json?.optString("message").orEmpty().ifBlank { "Photo upload failed (HTTP $status)." }
+                throw IllegalStateException(message)
+            }
+            path
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    suspend fun submitProviderReview(providerId: String, bookingId: String, rating: Int, comment: String, photoPath: String? = null) {
         require(providerId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid provider reference." }
         require(bookingId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid booking reference." }
         require(rating in 1..5) { "Choose a rating from 1 to 5." }
         require(comment.length <= 1500) { "The review must be 1,500 characters or fewer." }
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
+        if (photoPath != null) {
+            require(photoPath.startsWith("${session.userId}/$bookingId/") && !photoPath.contains("..")) {
+                "Invalid review photo reference."
+            }
+        }
         insert(
             "/rest/v1/reviews",
             JSONObject()
@@ -306,7 +350,8 @@ class SupabaseAuth(context: Context) {
                 .put("reviewer_id", session.userId)
                 .put("reviewed_user_id", providerId)
                 .put("rating", rating)
-                .put("comment", comment.trim().ifBlank { JSONObject.NULL }),
+                .put("comment", comment.trim().ifBlank { JSONObject.NULL })
+                .put("photo_path", photoPath?.let { org.json.JSONObject.quote(it) }?.let { org.json.JSONArray("[$it]").getString(0) } ?: JSONObject.NULL),
             session.accessToken
         )
     }

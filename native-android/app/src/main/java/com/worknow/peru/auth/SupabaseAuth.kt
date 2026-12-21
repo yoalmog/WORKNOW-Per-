@@ -1084,6 +1084,13 @@ class SupabaseAuth(context: Context) {
         val createdAt: String
     )
 
+    suspend fun isCurrentUserAdmin(): Boolean = try {
+        requireAdminSession()
+        true
+    } catch (_: Exception) {
+        false
+    }
+
     private suspend fun requireAdminSession(): WorknowSession {
         val session = restoreSession()
             ?: throw IllegalStateException("Your session has expired. Please sign in again.")

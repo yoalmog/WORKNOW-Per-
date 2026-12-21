@@ -435,7 +435,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
                         style = MaterialTheme.typography.bodyLarge, color = Color(0xFFD4E1E5))
                 }
             }
-            Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.extraLarge,
+            Surface(color = Color.White, shape = RoundedCornerShape(22.dp),
                 modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Text(if (isSignUp) "Crear cuenta" else "Iniciar sesión",
@@ -914,22 +914,40 @@ private fun CreateJobScreen(
         }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            PremiumScreenHero(
-                eyebrow = "NUEVO PROYECTO",
-                title = "Cuéntanos qué\nnecesitas resolver.",
-                subtitle = "Completa los detalles y recibe propuestas de profesionales verificados."
-            )
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(26.dp),
+                color = Color(0xFF006161)
+            ) {
+                Column(Modifier.padding(horizontal = 22.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Surface(color = Color.White.copy(alpha = .14f), shape = RoundedCornerShape(30.dp)) {
+                        Text("WORKNOW  /  NUEVO TRABAJO", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    }
+                    Text("Publica tu trabajo", style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Black, color = Color.White)
+                    Text("Cuéntanos qué necesitas y conecta con profesionales verificados cerca de ti.",
+                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD7EFEB))
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        repeat(3) { index ->
+                            Surface(Modifier.weight(1f).height(4.dp), color = if(index==0) Color.White else Color.White.copy(alpha=.28f), shape=RoundedCornerShape(10.dp)) {}
+                        }
+                    }
+                    Text("PASO 1 DE 3 · DETALLES DEL SERVICIO", style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFBDE5DF), fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp)) {
                     Icon(Icons.Default.Assignment, null, tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(10.dp).size(21.dp))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Detalles del trabajo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                    Text("PASO 1 · DESCRIBE TU SOLICITUD", style = MaterialTheme.typography.labelSmall,
+                    Text("Describe el trabajo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text("INFORMACIÓN DEL PROYECTO", style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = .5.sp)
                 }
             }
@@ -965,14 +983,14 @@ private fun CreateJobScreen(
                     }
                 }
             }
-            OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("Título (4–120 caracteres)") }, singleLine = true, enabled = !submitting)
-            OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(), label = { Text("Descripción (mínimo 10 caracteres)") }, minLines = 3, enabled = !submitting)
+            OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("Título del trabajo") }, placeholder = { Text("Ej. Reparación de instalación eléctrica") }, singleLine = true, enabled = !submitting, shape = RoundedCornerShape(14.dp))
+            OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(), label = { Text("Describe lo que necesitas") }, placeholder = { Text("Agrega detalles, medidas y materiales...") }, minLines = 4, enabled = !submitting, shape = RoundedCornerShape(14.dp))
             OutlinedTextField(city, { city = it }, Modifier.fillMaxWidth(), label = { Text("Ciudad") }, singleLine = true, enabled = !submitting)
             OutlinedTextField(district, { district = it }, Modifier.fillMaxWidth(), label = { Text("Distrito (opcional)") }, singleLine = true, enabled = !submitting)
             OutlinedTextField(address, { address = it }, Modifier.fillMaxWidth(), label = { Text("Dirección exacta") }, singleLine = true, enabled = !submitting)
             OutlinedTextField(reference, { reference = it }, Modifier.fillMaxWidth(), label = { Text("Referencia (opcional)") }, singleLine = true, enabled = !submitting)
-            OutlinedTextField(price, { value -> price = value.filter { it.isDigit() || it == '.' } }, Modifier.fillMaxWidth(), label = { Text("Tu oferta (S/ PEN)") }, singleLine = true, enabled = !submitting)
-            Text("Forma de pago", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            OutlinedTextField(price, { value -> price = value.filter { it.isDigit() || it == '.' } }, Modifier.fillMaxWidth(), label = { Text("Presupuesto estimado (S/ PEN)") }, placeholder = { Text("0.00") }, singleLine = true, enabled = !submitting, shape = RoundedCornerShape(14.dp))
+            Text("Forma de pago", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
@@ -1058,7 +1076,7 @@ private fun CreateJobScreen(
                 shape = RoundedCornerShape(18.dp)
             ) {
                 if (submitting) CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
-                else Text("PUBLICAR SOLICITUD")
+                else Text("PUBLICAR TRABAJO")
             }
         }
     }

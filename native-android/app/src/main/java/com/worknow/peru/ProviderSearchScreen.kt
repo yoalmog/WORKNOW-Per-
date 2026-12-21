@@ -156,16 +156,6 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                     NativeProviderMap(Modifier.fillMaxWidth().height(520.dp), serviceAreas.filter { area -> providers.any { it.userId == area.providerId } }, providers, onProviderClick)
                 }
             }
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Zona de búsqueda", style = MaterialTheme.typography.titleLarge,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-                    Text("Vista general de Cusco · ubicación exacta de profesionales no disponible todavía",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Spacer(Modifier.weight(1f))
-            }
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 SegmentedButton(selected = showMap, onClick = { showMap = true },
                     shape = SegmentedButtonDefaults.itemShape(0, 2), icon = { Icon(Icons.Default.Map, null) }) { Text("Mapa") }

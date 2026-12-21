@@ -33,6 +33,11 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     var languageMenuExpanded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val savedCode = context.getSharedPreferences("worknow_preferences", android.content.Context.MODE_PRIVATE)
+            .getString("app_language", "es")
+        WorknowI18n.language.value = WorknowLanguage.fromCode(savedCode)
+    }
     val selectedLanguage = WorknowI18n.language.value
 
     Scaffold(

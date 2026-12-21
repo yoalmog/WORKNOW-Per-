@@ -104,7 +104,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         AdminMetricCard("Profesionales", providers.size.toString(), "Registrados", Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        AdminMetricCard("Disputas", disputes.count { it.status != "resolved" && it.status != "closed" }.toString(), "Por atender", Modifier.weight(1f))
+                        AdminMetricCard("Disputas", disputes.count { it.status != "resolved" && it.status != "rejected" }.toString(), "Por atender", Modifier.weight(1f))
                         AdminMetricCard("Documentos", documents.size.toString(), "Recibidos", Modifier.weight(1f))
                     }
                     Text("Actualizado al consultar el servidor. Los contadores reflejan los registros disponibles para administración.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -117,7 +117,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         Text(
                             when {
                                 applications.isNotEmpty() -> "Hay ${applications.size} solicitudes profesionales esperando revisión."
-                                disputes.any { it.status != "resolved" && it.status != "closed" } -> "Hay disputas abiertas que requieren seguimiento."
+                                disputes.any { it.status != "resolved" && it.status != "rejected" } -> "Hay disputas abiertas que requieren seguimiento."
                                 documents.any { it.verificationState == "pending" } -> "Hay documentos pendientes de verificación."
                                 else -> "No hay tareas pendientes en las colas actuales. Usa Actualizar para consultar los últimos datos."
                             },
@@ -197,24 +197,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         Text(document.documentType.ifBlank { "Documento profesional" }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         Text("Profesional: ${document.providerId.take(8)} · ${document.createdAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("Estado: ${document.verificationState}", style = MaterialTheme.typography.bodySmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (document.verificationState != "approved") Button(enabled = workingId == null, onClick = {
-                                scope.launch {
-                                    workingId = document.id
-                                    try { auth.reviewProviderDocument(document.id, "approved"); notice = "Documento aprobado."; refresh() }
-                                    catch (e: Exception) { error = e.message ?: "No se pudo aprobar el documento." }
-                                    finally { workingId = null }
-                                }
-                            }) { Text(if (workingId == document.id) "Procesando…" else "Aprobar") }
-                            if (document.verificationState != "rejected") OutlinedButton(enabled = workingId == null, onClick = {
-                                scope.launch {
-                                    workingId = document.id
-                                    try { auth.reviewProviderDocument(document.id, "rejected"); notice = "Documento rechazado."; refresh() }
-                                    catch (e: Exception) { error = e.message ?: "No se pudo rechazar el documento." }
-                                    finally { workingId = null }
-                                }
-                            }) { Text("Rechazar") }
-                        }
+                        Text("La revisión del archivo requiere un visor privado y un flujo auditado. Los documentos se muestran aquí en modo de solo lectura.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -226,15 +209,15 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         Text("${dispute.reason} · ${dispute.status}", fontWeight = FontWeight.Bold)
                         Text("Booking: ${dispute.bookingId.take(8)} · ${dispute.createdAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(dispute.description.ifBlank { "Sin descripción" }, style = MaterialTheme.typography.bodySmall)
-                        if (dispute.status != "resolved" && dispute.status != "closed") {
+                        if (dispute.status != "resolved" && dispute.status != "rejected") {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (dispute.status != "under_review") OutlinedButton(
+                                if (dispute.status != "investigating") OutlinedButton(
                                     enabled = workingId == null,
                                     onClick = {
                                         scope.launch {
                                             workingId = dispute.id
                                             try {
-                                                auth.updateAdminDispute(dispute.id, "under_review")
+                                                auth.updateAdminDispute(dispute.id, "investigating")
                                                 notice = "Disputa marcada para revisión."
                                                 refresh()
                                             } catch (e: Exception) { error = e.message }
@@ -262,7 +245,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                                         scope.launch {
                                             workingId = dispute.id
                                             try {
-                                                auth.updateAdminDispute(dispute.id, "closed")
+                                                auth.updateAdminDispute(dispute.id, "rejected")
                                                 notice = "Disputa rechazada."
                                                 refresh()
                                             } catch (e: Exception) { error = e.message }

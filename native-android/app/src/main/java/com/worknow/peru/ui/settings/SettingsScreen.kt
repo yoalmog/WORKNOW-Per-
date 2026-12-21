@@ -69,7 +69,7 @@ fun SettingsScreen(
                 Column(
                     Modifier.fillMaxWidth().background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer)
+                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary.copy(alpha = .88f))
                         )
                     ).padding(horizontal = 22.dp, vertical = 25.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)

@@ -58,12 +58,12 @@ fun ReviewServiceScreen(
     }
 
     Scaffold(
-        containerColor = Color(0xFFF6FAF9),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text("Calificar servicio", fontWeight = FontWeight.ExtraBold) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Volver") } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFF6FAF9))
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
     ) { padding ->
@@ -89,13 +89,13 @@ fun ReviewServiceScreen(
                     }
                 }
             }
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("Trabajo completado", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                    Text("Solo puedes calificar reservas que hayan sido completadas.", style = MaterialTheme.typography.bodySmall, color = Color(0xFF71817F))
+                    Text("Solo puedes calificar reservas que hayan sido completadas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (loading) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ReviewTeal) }
                     else if (bookings.isEmpty()) {
-                        Text("No tienes trabajos pendientes de calificación con este profesional.", color = Color(0xFF71817F))
+                        Text("No tienes trabajos pendientes de calificación con este profesional.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         ExposedDropdownMenuBox(expanded = menuExpanded, onExpandedChange = { menuExpanded = !menuExpanded }) {
                             OutlinedTextField(
@@ -114,7 +114,7 @@ fun ReviewServiceScreen(
                             }
                         }
                     }
-                    HorizontalDivider(color = Color(0xFFE5ECEA))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Text("Tu calificación", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         (1..5).forEach { value ->
@@ -143,7 +143,7 @@ fun ReviewServiceScreen(
                         AsyncImage(it, "Vista previa de la foto", Modifier.fillMaxWidth().height(180.dp), contentScale = ContentScale.Crop)
                         TextButton(onClick = { photo = null }) { Text("Quitar foto") }
                     }
-                    Text("JPG, PNG o WEBP · Máximo 5 MB", style = MaterialTheme.typography.labelSmall, color = Color(0xFF71817F))
+                    Text("JPG, PNG o WEBP · Máximo 5 MB", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     if(success) Text("¡Gracias! Tu reseña verificada fue publicada.", color = ReviewTeal, fontWeight = FontWeight.Bold)
                     Button(
@@ -171,7 +171,7 @@ fun ReviewServiceScreen(
                     }
                 }
             }
-            Text("Las reseñas se publican únicamente después de una reserva completada.", color = Color(0xFF71817F), style = MaterialTheme.typography.labelSmall)
+            Text("Las reseñas se publican únicamente después de una reserva completada.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
         }
     }
 }

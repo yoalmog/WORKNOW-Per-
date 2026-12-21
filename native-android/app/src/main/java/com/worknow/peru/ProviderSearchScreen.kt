@@ -101,7 +101,24 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                     }
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Volver") } },
-                actions = { IconButton(onClick = { sortMenuExpanded = true }) { Icon(Icons.Default.Tune, contentDescription = "Filtrar resultados") } }
+                actions = {
+                    Box {
+                        IconButton(onClick = { sortMenuExpanded = true }) {
+                            Icon(Icons.Default.Tune, contentDescription = "Ordenar resultados")
+                        }
+                        DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+                            DropdownMenuItem(text = { Text("Mejor valorados") }, onClick = {
+                                sortOption = "rating"; sortMenuExpanded = false
+                            })
+                            DropdownMenuItem(text = { Text("Más trabajos") }, onClick = {
+                                sortOption = "jobs"; sortMenuExpanded = false
+                            })
+                            DropdownMenuItem(text = { Text("Más reseñas") }, onClick = {
+                                sortOption = "reviews"; sortMenuExpanded = false
+                            })
+                        }
+                    }
+                }
             )
         }
     ) { padding ->
@@ -168,17 +185,6 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                         Text(sortLabel, style = MaterialTheme.typography.labelMedium)
                         Icon(Icons.Default.ViewList, contentDescription = "Ordenar resultados",
                             modifier = Modifier.padding(start = 5.dp).size(16.dp))
-                    }
-                    DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
-                        DropdownMenuItem(text = { Text("Mejor valorados") }, onClick = {
-                            sortOption = "rating"; sortMenuExpanded = false
-                        })
-                        DropdownMenuItem(text = { Text("Más trabajos") }, onClick = {
-                            sortOption = "jobs"; sortMenuExpanded = false
-                        })
-                        DropdownMenuItem(text = { Text("Más reseñas") }, onClick = {
-                            sortOption = "reviews"; sortMenuExpanded = false
-                        })
                     }
                 }
             }

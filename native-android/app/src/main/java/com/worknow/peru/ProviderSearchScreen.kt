@@ -101,24 +101,6 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                     }
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Volver") } },
-                actions = {
-                    Box {
-                        IconButton(onClick = { sortMenuExpanded = true }) {
-                            Icon(Icons.Default.Tune, contentDescription = "Ordenar resultados")
-                        }
-                        DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
-                            DropdownMenuItem(text = { Text("Mejor valorados") }, onClick = {
-                                sortOption = "rating"; sortMenuExpanded = false
-                            })
-                            DropdownMenuItem(text = { Text("Más trabajos") }, onClick = {
-                                sortOption = "jobs"; sortMenuExpanded = false
-                            })
-                            DropdownMenuItem(text = { Text("Más reseñas") }, onClick = {
-                                sortOption = "reviews"; sortMenuExpanded = false
-                            })
-                        }
-                    }
-                }
             )
         }
     ) { padding ->
@@ -183,8 +165,19 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 Box {
                     OutlinedButton(onClick = { sortMenuExpanded = true }, shape = MaterialTheme.shapes.large) {
                         Text(sortLabel, style = MaterialTheme.typography.labelMedium)
-                        Icon(Icons.Default.ViewList, contentDescription = "Ordenar resultados",
+                        Icon(Icons.Default.Tune, contentDescription = "Ordenar resultados",
                             modifier = Modifier.padding(start = 5.dp).size(16.dp))
+                    }
+                    DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Mejor valorados") }, onClick = {
+                            sortOption = "rating"; sortMenuExpanded = false
+                        })
+                        DropdownMenuItem(text = { Text("Más trabajos") }, onClick = {
+                            sortOption = "jobs"; sortMenuExpanded = false
+                        })
+                        DropdownMenuItem(text = { Text("Más reseñas") }, onClick = {
+                            sortOption = "reviews"; sortMenuExpanded = false
+                        })
                     }
                 }
             }
@@ -215,7 +208,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 Text("Empieza escribiendo el servicio que necesitas para ver profesionales disponibles.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
-            sortedProviders.forEach { provider ->
+            if (!showMap) sortedProviders.forEach { provider ->
                 ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
                     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(WorknowTokens.CardPadding), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -29,7 +29,8 @@ fun SettingsScreen(
     onServiceArea: () -> Unit = {},
     onPayments: () -> Unit = {},
     onAdmin: () -> Unit = {},
-    showAdmin: Boolean = false
+    showAdmin: Boolean = false,
+    onSignOut: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var languageMenuExpanded by remember { mutableStateOf(false) }
@@ -159,6 +160,17 @@ fun SettingsScreen(
                     Text(WorknowI18n.text("preference_saved"), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
+
+            OutlinedButton(
+                onClick = onSignOut,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusControl),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            ) {
+                Icon(Icons.Default.Logout, contentDescription = null)
+                Spacer(Modifier.width(9.dp))
+                Text("Cerrar sesión", fontWeight = FontWeight.Bold)
             }
 
             Text("WORKNOW Perú", modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 12.dp),

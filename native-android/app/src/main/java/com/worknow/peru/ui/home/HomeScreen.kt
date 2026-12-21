@@ -90,29 +90,29 @@ fun HomeScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = WorknowTokens.Primary)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Box(Modifier.fillMaxWidth().height(252.dp)) {
                     AsyncImage(
-                        model = "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1200&h=700&fit=crop",
+                        model = "https://lh3.googleusercontent.com/aida/ALJJyrBoY4XQE0hY7yMBwIEJlHs9d5E8Meh4pHa6I7nSK3RZnS8xjdnDWCVP3a2gTdT5eoaDOO6-7skA6uPNXI3wOZjANIEAz6Zmrgycxn26LuaOS1MqfXcyB1Wqsi-cbzG4uIB-2FgU3_0nNQkjN4wvGb9NnIMt2dDlzDNMXXuKEqHyfl4qiLRK-LABgD_YwEa08-IumhSa6t9K_1Q1P_OhxnqHrLQrbpDOoz3Xp13Q0dhlqTcpS4z29D4kxi7p",
                         contentDescription = "Profesional trabajando en una obra",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
-                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xF0005151), Color(0xB0006161), Color(0x18006161)))))
+                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = .96f), MaterialTheme.colorScheme.primary.copy(alpha = .72f), Color.Transparent))))
                     Column(
                         Modifier.fillMaxWidth(.88f).align(Alignment.CenterStart).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Surface(color = Color.White.copy(alpha = .16f), shape = RoundedCornerShape(50)) {
+                        Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .16f), shape = RoundedCornerShape(50)) {
                             Text("SERVICIOS LOCALES · CONFIANZA REAL", Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                                style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
                         }
                         Text("Encuentra el\nprofesional ideal", style = MaterialTheme.typography.headlineLarge,
-                            color = Color.White, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
-                        Text("Soluciones para tu hogar y negocio.", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFE3F4F2))
+                            color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
+                        Text("Soluciones para tu hogar y negocio.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .88f))
                         Button(onClick = onExplore, shape = RoundedCornerShape(50),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = WorknowTokens.Primary)) {
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimary, contentColor = MaterialTheme.colorScheme.primary)) {
                             Text("Buscar profesionales", fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(5.dp)); Icon(Icons.Default.ArrowForward, null, modifier = Modifier.size(17.dp))
                         }
@@ -179,26 +179,57 @@ fun HomeScreen(
                         }
                     }
                 }
-                else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    providers.take(6).forEach { provider ->
-                        ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                            Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(60.dp)) {
-                                    if (provider.avatarUrl != null) AsyncImage(provider.avatarUrl, contentDescription = "Foto de ${provider.displayName}",
-                                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                                    else Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(16.dp))
+                else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    items(providers.take(6)) { provider ->
+                        ElevatedCard(
+                            onClick = { onProviderClick(provider) },
+                            modifier = Modifier.width(248.dp),
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        ) {
+                            Column {
+                                Box(Modifier.fillMaxWidth().height(142.dp)) {
+                                    if (!provider.avatarUrl.isNullOrBlank()) {
+                                        AsyncImage(
+                                            model = provider.avatarUrl,
+                                            contentDescription = "Foto de ${provider.displayName}",
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        Box(
+                                            Modifier.fillMaxSize().background(
+                                                Brush.linearGradient(
+                                                    listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.secondaryContainer)
+                                                )
+                                            ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(54.dp))
+                                        }
+                                    }
+                                    Surface(
+                                        Modifier.align(Alignment.TopEnd).padding(10.dp),
+                                        color = MaterialTheme.colorScheme.surface.copy(alpha = .94f),
+                                        shape = RoundedCornerShape(50)
+                                    ) {
+                                        Row(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Default.Verified, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("Verificado", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
                                 }
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(provider.displayName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text(provider.displayName, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                                     Text(provider.headline, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text("★ ${provider.rating}", color = WorknowTokens.RatingGold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                                        Text("  (${provider.reviewCount} reseñas)", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                        Text("  ·  ${provider.reviewCount} reseñas", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                        Spacer(Modifier.weight(1f))
+                                        Icon(Icons.Default.ArrowForward, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
                                     }
                                 }
-                                Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }

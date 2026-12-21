@@ -1,300 +1,282 @@
 package com.worknow.peru.ui.profile
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.ui.theme.WorknowTokens
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseAuth, onBack: () -> Unit) {
+fun ProviderProfileScreen(
+    provider: SupabaseAuth.ProviderResult,
+    auth: SupabaseAuth,
+    onBack: () -> Unit,
+    onReviewClick: () -> Unit = {}
+) {
     var portfolio by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.PortfolioItem>>(emptyList()) }
     var reviews by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.ProviderReview>>(emptyList()) }
-    var reviewable by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.ReviewableBooking>>(emptyList()) }
-    var selectedRating by remember(provider.userId) { mutableStateOf(5) }
-    var selectedBookingId by remember(provider.userId) { mutableStateOf<String?>(null) }
-    var selectedPhoto by remember(provider.userId) { mutableStateOf<Uri?>(null) }
-    var reviewComment by remember(provider.userId) { mutableStateOf("") }
-    var reviewBusy by remember(provider.userId) { mutableStateOf(false) }
-    var reviewMessage by remember(provider.userId) { mutableStateOf<String?>(null) }
-    var reviewError by remember(provider.userId) { mutableStateOf<String?>(null) }
-    suspend fun refreshReviews() {
-        reviews = runCatching { auth.providerReviews(provider.userId) }.getOrDefault(emptyList())
-        reviewable = runCatching { auth.reviewableBookings(provider.userId) }.getOrDefault(emptyList())
-        val availableIds = reviewable.map { it.bookingId }.toSet()
-        if (selectedBookingId?.let { it !in availableIds } != false) selectedBookingId = reviewable.firstOrNull()?.bookingId
-    }
+
     LaunchedEffect(provider.userId) {
         portfolio = runCatching { auth.providerPortfolio(provider.userId) }.getOrDefault(emptyList())
-        refreshReviews()
+        reviews = runCatching { auth.providerReviews(provider.userId) }.getOrDefault(emptyList())
     }
-    val reviewScope = androidx.compose.runtime.rememberCoroutineScope()
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> selectedPhoto = uri }
+
     val scheme = MaterialTheme.colorScheme
-    val displayedReviewCount = maxOf(provider.reviewCount, reviews.size)
-    val displayedRating = if (reviews.isNotEmpty()) String.format(java.util.Locale.US, "%.2f", reviews.map { it.rating }.average()) else provider.rating
+    val reviewCount = maxOf(provider.reviewCount, reviews.size)
+    val rating = if (reviews.isNotEmpty()) {
+        String.format(java.util.Locale.US, "%.1f", reviews.map { it.rating }.average())
+    } else provider.rating
+    val coverImage = portfolio.firstOrNull { !it.imageUrl.isNullOrBlank() }?.imageUrl
+
     Scaffold(
         containerColor = scheme.background,
         topBar = {
             TopAppBar(
                 title = { Text("Perfil profesional", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Volver") } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background)
             )
+        },
+        bottomBar = {
+            Surface(color = scheme.surface, tonalElevation = 3.dp) {
+                Button(
+                    onClick = onReviewClick,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp).height(54.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Icon(Icons.Default.Star, contentDescription = null)
+                    Spacer(Modifier.width(9.dp))
+                    Text("Calificar servicio", fontWeight = FontWeight.Bold)
+                }
+            }
         }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(15.dp)
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
-            Card(
-                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                colors = CardDefaults.cardColors(containerColor = scheme.surface),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(22.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(shape = CircleShape, color = scheme.primaryContainer, modifier = Modifier.size(116.dp)) {
-                        if (provider.avatarUrl != null) {
-                            AsyncImage(
-                                model = provider.avatarUrl,
-                                contentDescription = "Foto de ${provider.displayName}",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        } else {
-                            Icon(Icons.Default.Verified, null, tint = scheme.primary, modifier = Modifier.padding(30.dp))
-                        }
-                    }
-                    Text(provider.displayName, color = scheme.onSurface,
-                        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Icon(Icons.Default.Verified, null, tint = scheme.primary, modifier = Modifier.size(17.dp))
-                        Text("Profesional verificado", color = scheme.primary, fontWeight = FontWeight.Bold)
-                    }
-                    Text(provider.headline, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
-                    Text("★ $displayedRating  ·  $displayedReviewCount reseñas",
-                        color = Color(0xFFE7A928), fontWeight = FontWeight.Bold)
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                ProfileStat("TRABAJOS", provider.completedJobs.toString(), Modifier.weight(1f))
-                ProfileStat("RESEÑAS", displayedReviewCount.toString(), Modifier.weight(1f))
-                ProfileStat("CALIFICACIÓN", displayedRating, Modifier.weight(1f))
-            }
-            Card(
-                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                colors = CardDefaults.cardColors(containerColor = scheme.surface),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("Sobre el profesional", color = scheme.onSurface,
-                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                    Text(
-                        provider.bio.ifBlank { "Este profesional todavía no ha agregado una descripción." },
-                        color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge
+            // Full-width visual identity header: portfolio image, verified status and profile portrait.
+            Box(Modifier.fillMaxWidth().height(290.dp)) {
+                if (coverImage != null) {
+                    AsyncImage(
+                        model = coverImage,
+                        contentDescription = "Trabajo realizado por ${provider.displayName}",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
                     )
+                } else {
+                    Box(Modifier.fillMaxSize().background(
+                        Brush.linearGradient(listOf(scheme.primary, scheme.secondary, scheme.primaryContainer))
+                    ))
                 }
-            }
-            if (portfolio.isNotEmpty()) {
-                Text("Trabajos realizados", color = scheme.onSurface,
-                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                portfolio.forEach { item ->
-                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = scheme.surface),
-                        modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            item.imageUrl?.let { url ->
-                                AsyncImage(model = url, contentDescription = item.title,
-                                    modifier = Modifier.fillMaxWidth().height(190.dp), contentScale = ContentScale.Crop)
-                            }
-                            Text(item.title, color = scheme.onSurface,
-                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            if (item.description.isNotBlank()) Text(item.description, color = scheme.onSurfaceVariant)
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = .06f),
+                            .48f to Color.Black.copy(alpha = .30f),
+                            1f to Color.Black.copy(alpha = .78f)
+                        )
+                    )
+                )
+                Column(
+                    Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Surface(
+                        color = Color.White.copy(alpha = .18f),
+                        shape = RoundedCornerShape(50),
+                        contentColor = Color.White
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(Icons.Default.Verified, null, modifier = Modifier.size(15.dp))
+                            Text("PROFESIONAL VERIFICADO", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                     }
-                }
-            }
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = scheme.surfaceVariant.copy(alpha = 0.55f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Surface(shape = CircleShape, color = scheme.primaryContainer, modifier = Modifier.size(44.dp)) {
-                        Icon(Icons.Default.Verified, null, tint = scheme.primary, modifier = Modifier.padding(11.dp))
+                    Text(
+                        provider.displayName,
+                        color = Color.White,
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Black
+                    )
+                    Text(provider.headline, color = Color.White.copy(alpha = .92f), style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Default.Star, null, tint = Color(0xFFFFC247), modifier = Modifier.size(18.dp))
+                        Text(rating, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("·", color = Color.White.copy(alpha = .75f))
+                        Text("$reviewCount reseñas", color = Color.White.copy(alpha = .9f), style = MaterialTheme.typography.bodySmall)
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                        Text("Reputación en WORKNOW", color = scheme.onSurface,
-                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(
-                            if (displayedReviewCount > 0)
-                                "Calificación $displayedRating basada en $displayedReviewCount reseñas de clientes."
-                            else "Todavía no hay reseñas de clientes para este profesional.",
-                            color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall
-                        )
+                }
+                Surface(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(18.dp).size(82.dp),
+                    shape = CircleShape,
+                    color = scheme.surface,
+                    border = androidx.compose.foundation.BorderStroke(3.dp, Color.White)
+                ) {
+                    if (!provider.avatarUrl.isNullOrBlank()) {
+                        AsyncImage(provider.avatarUrl, "Foto de ${provider.displayName}", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    } else {
+                        Icon(Icons.Default.Verified, null, tint = scheme.primary, modifier = Modifier.padding(22.dp))
                     }
                 }
             }
 
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = scheme.surface),
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(22.dp)
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Reseñas verificadas", color = scheme.onSurface,
-                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                    Text("Solo se pueden publicar reseñas desde una reserva completada. Cada reserva admite una reseña por cliente.",
-                        color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                    if (reviews.isEmpty()) {
-                        Text("Todavía no hay reseñas publicadas.", color = scheme.onSurfaceVariant)
-                    } else {
-                        reviews.forEach { review ->
-                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    repeat(review.rating) { Icon(Icons.Default.Star, null, tint = Color(0xFFE7A928), modifier = Modifier.size(16.dp)) }
-                                    Text(review.createdAt.take(10), color = scheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.labelSmall)
-                                }
-                                if (review.comment.isNotBlank()) Text(review.comment, color = scheme.onSurface)
-                                review.photoUrl?.let { url ->
-                                    AsyncImage(model = url, contentDescription = "Foto adjunta a la reseña",
-                                        modifier = Modifier.fillMaxWidth().height(180.dp), contentScale = ContentScale.Crop)
-                                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    ProfileStat("TRABAJOS", provider.completedJobs.toString(), Modifier.weight(1f))
+                    ProfileStat("RESEÑAS", reviewCount.toString(), Modifier.weight(1f))
+                    ProfileStat("PUNTUACIÓN", rating, Modifier.weight(1f))
+                }
+
+                ProfileSection(title = "Sobre el profesional", subtitle = "EXPERIENCIA Y ESPECIALIDAD") {
+                    Text(
+                        provider.bio.ifBlank { "Este profesional todavía no ha agregado una descripción." },
+                        color = scheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+
+                if (portfolio.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Proyectos realizados", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                Text("Una muestra de su trabajo", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                             }
-                            HorizontalDivider(color = scheme.outlineVariant)
+                            Text(portfolio.size.toString(), color = scheme.primary, fontWeight = FontWeight.Bold)
                         }
-                    }
-                    if (reviewable.isNotEmpty()) {
-                        Text("Califica tu trabajo", color = scheme.onSurface,
-                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        var bookingMenuExpanded by remember(provider.userId) { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(
-                            expanded = bookingMenuExpanded,
-                            onExpandedChange = { bookingMenuExpanded = !bookingMenuExpanded }
-                        ) {
-                            OutlinedTextField(
-                                value = reviewable.firstOrNull { it.bookingId == selectedBookingId }?.completedAt?.take(10)
-                                    ?.let { "Trabajo completado · $it" } ?: "Selecciona un trabajo completado",
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text("Trabajo para calificar") },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = bookingMenuExpanded) },
-                                modifier = Modifier.menuAnchor().fillMaxWidth()
-                            )
-                            ExposedDropdownMenu(
-                                expanded = bookingMenuExpanded,
-                                onDismissRequest = { bookingMenuExpanded = false }
+                        portfolio.forEach { item ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = scheme.surface)
                             ) {
-                                reviewable.forEach { booking ->
-                                    DropdownMenuItem(
-                                        text = { Text("Trabajo completado · ${booking.completedAt?.take(10) ?: booking.bookingId.take(8)}") },
-                                        onClick = {
-                                            selectedBookingId = booking.bookingId
-                                            bookingMenuExpanded = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            (1..5).forEach { value ->
-                                IconButton(onClick = { selectedRating = value }) {
-                                    Icon(Icons.Default.Star, contentDescription = "$value estrellas",
-                                        tint = if (value <= selectedRating) Color(0xFFE7A928) else scheme.outline)
-                                }
-                            }
-                        }
-                        OutlinedTextField(
-                            value = reviewComment,
-                            onValueChange = { if (it.length <= 1500) reviewComment = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Tu comentario (opcional)") },
-                            minLines = 3,
-                            maxLines = 5
-                        )
-                        OutlinedButton(
-                            onClick = {
-                                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(if (selectedPhoto == null) "ADJUNTAR FOTO (OPCIONAL)" else "CAMBIAR FOTO")
-                        }
-                        selectedPhoto?.let { uri ->
-                            AsyncImage(model = uri, contentDescription = "Vista previa de la foto de reseña",
-                                modifier = Modifier.fillMaxWidth().height(180.dp), contentScale = ContentScale.Crop)
-                            TextButton(onClick = { selectedPhoto = null }) { Text("Quitar foto") }
-                        }
-                        Text("JPG, PNG o WEBP · Máximo 5 MB", color = scheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall)
-                        reviewError?.let { Text(it, color = scheme.error, style = MaterialTheme.typography.bodySmall) }
-                        reviewMessage?.let { Text(it, color = scheme.primary, style = MaterialTheme.typography.bodySmall) }
-                        Button(
-                            onClick = {
-                                reviewBusy = true
-                                reviewError = null
-                                reviewMessage = null
-                                val bookingId = selectedBookingId ?: reviewable.first().bookingId
-                                reviewScope.launch {
-                                    try {
-                                        val uploadedPhotoPath = selectedPhoto?.let { auth.uploadReviewPhoto(bookingId, it) }
-                                        auth.submitProviderReview(provider.userId, bookingId, selectedRating, reviewComment, uploadedPhotoPath)
-                                        reviewMessage = "¡Gracias! Tu reseña verificada fue publicada."
-                                        reviewComment = ""
-                                        selectedPhoto = null
-                                        selectedRating = 5
-                                        refreshReviews()
-                                    } catch (e: Exception) {
-                                        reviewError = e.message ?: "No se pudo publicar la reseña."
-                                    } finally {
-                                        reviewBusy = false
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    item.imageUrl?.let { url ->
+                                        AsyncImage(
+                                            model = url,
+                                            contentDescription = item.title,
+                                            modifier = Modifier.fillMaxWidth().height(190.dp),
+                                            contentScale = ContentScale.Crop
+                                        )
                                     }
+                                    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                        if (item.description.isNotBlank()) {
+                                            Text(item.description, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                                        }
+                                    }
+                                    Spacer(Modifier.height(2.dp))
                                 }
-                            },
-                            enabled = !reviewBusy,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            if (reviewBusy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                            else Text("PUBLICAR RESEÑA")
+                            }
                         }
                     }
                 }
+
+                ProfileSection(title = "Reseñas de clientes", subtitle = "OPINIONES VERIFICADAS") {
+                    if (reviews.isEmpty()) {
+                        Text("Todavía no hay reseñas publicadas para este profesional.", color = scheme.onSurfaceVariant)
+                    } else {
+                        reviews.forEachIndexed { index, review ->
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        repeat(5) { star ->
+                                            Icon(
+                                                Icons.Default.Star,
+                                                null,
+                                                tint = if (star < review.rating) WorknowTokens.RatingGold else scheme.outlineVariant,
+                                                modifier = Modifier.size(17.dp)
+                                            )
+                                        }
+                                    }
+                                    Spacer(Modifier.weight(1f))
+                                    Text(review.createdAt.take(10), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                }
+                                if (review.comment.isNotBlank()) {
+                                    Text(review.comment, color = scheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+                                }
+                                review.photoUrl?.let { url ->
+                                    AsyncImage(
+                                        model = url,
+                                        contentDescription = "Foto adjunta a la reseña",
+                                        modifier = Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(14.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                            }
+                            if (index != reviews.lastIndex) HorizontalDivider(color = scheme.outlineVariant)
+                        }
+                    }
+                }
+
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                        .background(scheme.primaryContainer.copy(alpha = .35f)).padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(Icons.Default.CheckCircle, null, tint = scheme.primary, modifier = Modifier.size(22.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Confianza WORKNOW", fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                        Text("Las reseñas se vinculan a servicios completados.", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
             }
-            Text("WORKNOW · PERÚ", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Composable
+private fun ProfileSection(
+    title: String,
+    subtitle: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = scheme.primary, fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = scheme.surface)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
         }
     }
 }
@@ -308,7 +290,7 @@ private fun ProfileStat(label: String, value: String, modifier: Modifier) {
         colors = CardDefaults.cardColors(containerColor = scheme.surface)
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 7.dp),
+            Modifier.fillMaxWidth().padding(vertical = 15.dp, horizontal = 5.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {

@@ -1,6 +1,7 @@
 package com.worknow.peru.ui.settings
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,23 +59,46 @@ fun SettingsScreen(
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
                 .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Surface(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                color = MaterialTheme.colorScheme.secondary
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Column(Modifier.padding(horizontal = 22.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Surface(color = MaterialTheme.colorScheme.onSecondary.copy(alpha = .12f), shape = RoundedCornerShape(50)) {
-                        Text("WORKNOW  /  PERÚ", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            color = MaterialTheme.colorScheme.onSecondary, style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                Column(
+                    Modifier.fillMaxWidth().background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary.copy(alpha = .88f))
+                        )
+                    ).padding(horizontal = 22.dp, vertical = 25.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(50)) {
+                            Text("WORKNOW  /  PERÚ", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(16.dp)) {
+                            Icon(Icons.Default.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(11.dp).size(23.dp))
+                        }
                     }
                     Text(WorknowI18n.text("settings_intro_title"), style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSecondary, fontWeight = FontWeight.Black)
+                        color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Black, lineHeight = 31.sp)
                     Text(WorknowI18n.text("settings_intro_body"), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = .82f))
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .84f))
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        listOf("Privacidad", "Idioma", "Apariencia").forEach { item ->
+                            Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .12f), shape = RoundedCornerShape(50)) {
+                                Text(item, Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
                 }
             }
 
@@ -204,7 +228,7 @@ private fun PreferenceRow(
     subtitle: String,
     onClick: () -> Unit
 ) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(WorknowTokens.RadiusCard),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Row(Modifier.fillMaxWidth().padding(17.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)) {

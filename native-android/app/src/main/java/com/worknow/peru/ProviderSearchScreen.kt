@@ -2,6 +2,7 @@ package com.worknow.peru
 
 import android.os.Bundle
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -9,9 +10,12 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.ViewList
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ArrowBack
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -92,12 +96,11 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 title = {
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("Encuentra expertos", fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-                        Text("PROFESIONALES VERIFICADOS", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = .7.sp)
+                        Text("Buscar Profesionales", style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     }
                 },
-                navigationIcon = { TextButton(onClick = onBack) { Text("←") } }
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Volver") } },
             )
         }
     ) { padding ->
@@ -106,70 +109,54 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Surface(color = MaterialTheme.colorScheme.secondary, shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(WorknowTokens.CardPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("El profesional correcto,\na un paso de distancia.",
-                        style = MaterialTheme.typography.headlineSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
-                        color = androidx.compose.ui.graphics.Color.White)
-                    Text("Busca por oficio, especialidad o nombre.",
-                        color = androidx.compose.ui.graphics.Color(0xFFD4E1E5), style = MaterialTheme.typography.bodyMedium)
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text("¿Qué servicio necesitas?") },
-                        placeholder = { Text("Electricista, plomero, limpieza…") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                            imeAction = androidx.compose.ui.text.input.ImeAction.Search
-                        ),
-                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { runSearch() }),
-                        shape = MaterialTheme.shapes.large,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                        )
-                    )
-                    Button(onClick = { runSearch() }, enabled = !loading && query.trim().length >= 2,
-                        modifier = Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.large) {
-                        if (loading) CircularProgressIndicator(Modifier.size(19.dp), strokeWidth = 2.dp)
-                        else {
-                            Icon(Icons.Default.Search, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("BUSCAR PROFESIONALES", fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("Buscar por categoría...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = { IconButton(onClick = { runSearch() }, enabled = query.trim().length >= 2 && !loading) { Icon(Icons.Default.Search, "Buscar") } },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { runSearch() }),
+                shape = RoundedCornerShape(50),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                )
+            )
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = RoundedCornerShape(50)
+            ) {
+                Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf("Mapa", "Lista").forEachIndexed { index, label ->
+                        val selected = if (index == 0) showMap else !showMap
+                        Surface(
+                            modifier = Modifier.weight(1f).clickable { showMap = index == 0 },
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(50),
+                            shadowElevation = if (selected) 2.dp else 0.dp
+                        ) {
+                            Text(label, Modifier.padding(vertical = 11.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Zona de búsqueda", style = MaterialTheme.typography.titleLarge,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-                    Text("Vista general de Cusco · ubicación exacta de profesionales no disponible todavía",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Spacer(Modifier.weight(1f))
-            }
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(selected = showMap, onClick = { showMap = true },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2), icon = { Icon(Icons.Default.Map, null) }) { Text("Mapa") }
-                SegmentedButton(selected = !showMap, onClick = { showMap = false },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2), icon = { Icon(Icons.Default.ViewList, null) }) { Text("Lista") }
-            }
             if (showMap) {
-                Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface,
+                Surface(shape = RoundedCornerShape(0.dp), color = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth()) {
-                    NativeProviderMap(Modifier.fillMaxWidth().height(235.dp), serviceAreas.filter { area -> providers.any { it.userId == area.providerId } }, providers, onProviderClick)
+                    NativeProviderMap(Modifier.fillMaxWidth().height(520.dp), serviceAreas.filter { area -> providers.any { it.userId == area.providerId } }, providers, onProviderClick)
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Resultados", style = MaterialTheme.typography.titleLarge,
+                    Text("Profesionales disponibles", style = MaterialTheme.typography.titleLarge,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                     if (searched && !loading) Text("${providers.size} profesionales encontrados",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -178,7 +165,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 Box {
                     OutlinedButton(onClick = { sortMenuExpanded = true }, shape = MaterialTheme.shapes.large) {
                         Text(sortLabel, style = MaterialTheme.typography.labelMedium)
-                        Icon(Icons.Default.ViewList, contentDescription = "Ordenar resultados",
+                        Icon(Icons.Default.Tune, contentDescription = "Ordenar resultados",
                             modifier = Modifier.padding(start = 5.dp).size(16.dp))
                     }
                     DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
@@ -221,7 +208,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 Text("Empieza escribiendo el servicio que necesitas para ver profesionales disponibles.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
-            sortedProviders.forEach { provider ->
+            if (!showMap) sortedProviders.forEach { provider ->
                 ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
                     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(WorknowTokens.CardPadding), verticalArrangement = Arrangement.spacedBy(8.dp)) {

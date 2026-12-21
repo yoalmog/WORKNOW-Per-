@@ -18,7 +18,12 @@ object WorknowTokens {
     val Secondary = Color(0xFF446463)
     val DarkTeal = Color(0xFF073F49)
     val BackgroundLight = Color(0xFFF6FAF9)
-    val SurfaceLight = Color(0xFFFFFFFF)
+    val SurfaceLight = Color(0xFFF6FAF9)
+    val SurfaceLowest = Color(0xFFFFFFFF)
+    val SurfaceContainerLow = Color(0xFFF1F4F3)
+    val SurfaceContainer = Color(0xFFEBEFEE)
+    val SurfaceContainerHigh = Color(0xFFE5E9E8)
+    val SurfaceContainerHighest = Color(0xFFDFE3E2)
     val TextPrimary = Color(0xFF181C1C)
     val TextSecondary = Color(0xFF3E4948)
     val Outline = Color(0xFFBDC9C8)
@@ -28,6 +33,10 @@ object WorknowTokens {
     val Error = Color(0xFFBA1A1A)
     val DarkBackground = Color(0xFF101414)
     val DarkSurface = Color(0xFF181C1C)
+    val DarkSurfaceLowest = Color(0xFF0B0F0F)
+    val DarkSurfaceContainer = Color(0xFF1C2020)
+    val DarkSurfaceContainerHigh = Color(0xFF262B2B)
+    val DarkSurfaceContainerHighest = Color(0xFF313635)
     val DarkSurfaceElevated = Color(0xFF262B2B)
     val DarkText = Color(0xFFDFE3E2)
     val DarkTextSecondary = Color(0xFFBDC9C8)
@@ -55,7 +64,12 @@ private val WorknowLight = lightColorScheme(
     onBackground = WorknowTokens.TextPrimary,
     surface = WorknowTokens.SurfaceLight,
     onSurface = WorknowTokens.TextPrimary,
-    surfaceVariant = Color(0xFFF1F4F3),
+    surfaceContainerLowest = WorknowTokens.SurfaceLowest,
+    surfaceContainerLow = WorknowTokens.SurfaceContainerLow,
+    surfaceContainer = WorknowTokens.SurfaceContainer,
+    surfaceContainerHigh = WorknowTokens.SurfaceContainerHigh,
+    surfaceContainerHighest = WorknowTokens.SurfaceContainerHighest,
+    surfaceVariant = Color(0xFFD9E5E4),
     onSurfaceVariant = WorknowTokens.TextSecondary,
     outline = Color(0xFF6E7979),
     outlineVariant = WorknowTokens.Outline,
@@ -79,7 +93,12 @@ private val WorknowDark = darkColorScheme(
     onBackground = WorknowTokens.DarkText,
     surface = WorknowTokens.DarkSurface,
     onSurface = WorknowTokens.DarkText,
-    surfaceVariant = Color(0xFF262B2B),
+    surfaceContainerLowest = WorknowTokens.DarkSurfaceLowest,
+    surfaceContainerLow = WorknowTokens.DarkSurface,
+    surfaceContainer = Color(0xFF1C2020),
+    surfaceContainerHigh = WorknowTokens.DarkSurfaceContainerHigh,
+    surfaceContainerHighest = Color(0xFF313635),
+    surfaceVariant = Color(0xFF3E4948),
     onSurfaceVariant = WorknowTokens.DarkTextSecondary,
     outline = Color(0xFF879392),
     outlineVariant = Color(0xFF3E4948),
@@ -93,13 +112,14 @@ private val WorknowTypography = androidx.compose.material3.Typography().run {
         displayLarge = displayLarge.copy(fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-0.5).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
         headlineLarge = headlineLarge.copy(fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
         headlineMedium = headlineMedium.copy(fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.2).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        titleLarge = titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        titleMedium = titleMedium.copy(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        titleLarge = titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = 0.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        titleMedium = titleMedium.copy(fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
         bodyLarge = bodyLarge.copy(fontSize = 15.sp, lineHeight = 22.sp),
         bodyMedium = bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
-        bodySmall = bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+        bodySmall = bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.1.sp),
         labelLarge = labelLarge.copy(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        labelMedium = labelMedium.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        labelMedium = labelMedium.copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        labelSmall = labelSmall.copy(fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
     )
 }
 

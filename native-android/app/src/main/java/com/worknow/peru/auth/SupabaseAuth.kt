@@ -86,6 +86,7 @@ data class NativePayment(
  * encrypted preferences. It never writes user_roles or grants permissions.
  */
 class SupabaseAuth(context: Context) {
+    private val appContext = context.applicationContext
     // Initialize Android Keystore-backed storage only when authentication is used.
     // A storage initialization problem must not crash the app before Welcome is displayed.
     private val preferences by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
@@ -308,7 +309,7 @@ class SupabaseAuth(context: Context) {
     suspend fun uploadReviewPhoto(bookingId: String, uri: android.net.Uri): String = withContext(Dispatchers.IO) {
         require(bookingId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid booking reference." }
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
-        val resolver = context.applicationContext.contentResolver
+        val resolver = appContext.contentResolver
         val mime = resolver.getType(uri)?.lowercase()
         require(mime in setOf("image/jpeg", "image/png", "image/webp")) { "Choose a JPG, PNG or WEBP image." }
         val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }

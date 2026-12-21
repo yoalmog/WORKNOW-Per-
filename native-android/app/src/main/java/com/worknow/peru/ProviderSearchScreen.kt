@@ -10,6 +10,8 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.ViewList
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ArrowBack
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.shape.CircleShape
@@ -94,12 +96,12 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 title = {
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("Buscar profesionales", fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-                        Text("ENCUENTRA TALENTO CERCA DE TI", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = .7.sp)
+                        Text("Buscar Profesionales", style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     }
                 },
-                navigationIcon = { TextButton(onClick = onBack) { Text("←") } }
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Volver") } },
+                actions = { IconButton(onClick = { sortMenuExpanded = true }) { Icon(Icons.Default.Tune, contentDescription = "Filtrar resultados") } }
             )
         }
     ) { padding ->
@@ -113,26 +115,45 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("¿Qué servicio necesitas?") },
+                placeholder = { Text("Buscar por categoría...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = { IconButton(onClick = { runSearch() }, enabled = query.trim().length >= 2 && !loading) { Icon(Icons.Default.Search, "Buscar") } },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { runSearch() }),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(50),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                 )
             )
-            Text("Explora por oficio", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Electricista", "Plomero", "Carpintero").forEach { category ->
-                    FilterChip(
-                        selected = query.equals(category, ignoreCase = true),
-                        onClick = { query = category; runSearch() },
-                        label = { Text(category) },
-                        leadingIcon = { Icon(Icons.Default.Build, null, modifier = Modifier.size(16.dp)) }
-                    )
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = RoundedCornerShape(50)
+            ) {
+                Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf("Mapa", "Lista").forEachIndexed { index, label ->
+                        val selected = if (index == 0) showMap else !showMap
+                        Surface(
+                            onClick = { showMap = index == 0 },
+                            modifier = Modifier.weight(1f),
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(50),
+                            shadowElevation = if (selected) 2.dp else 0.dp
+                        ) {
+                            Text(label, Modifier.padding(vertical = 11.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            if (showMap) {
+                Surface(shape = RoundedCornerShape(0.dp), color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth()) {
+                    NativeProviderMap(Modifier.fillMaxWidth().height(520.dp), serviceAreas.filter { area -> providers.any { it.userId == area.providerId } }, providers, onProviderClick)
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -159,7 +180,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Resultados", style = MaterialTheme.typography.titleLarge,
+                    Text("Profesionales disponibles", style = MaterialTheme.typography.titleLarge,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                     if (searched && !loading) Text("${providers.size} profesionales encontrados",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

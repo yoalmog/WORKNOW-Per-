@@ -839,7 +839,7 @@ private fun CreateJobScreen(
     var address by remember { mutableStateOf("") }
     var reference by remember { mutableStateOf("") }
     var price by remember { mutableStateOf("") }
-    var paymentMethod by remember { mutableStateOf("cash") }
+    val paymentMethod = "cash"
     var loadingCategories by remember { mutableStateOf(true) }
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -927,16 +927,26 @@ private fun CreateJobScreen(
             OutlinedTextField(reference, { reference = it }, Modifier.fillMaxWidth(), label = { Text("Referencia (opcional)") }, singleLine = true, enabled = !submitting)
             OutlinedTextField(price, { value -> price = value.filter { it.isDigit() || it == '.' } }, Modifier.fillMaxWidth(), label = { Text("Tu oferta (S/ PEN)") }, singleLine = true, enabled = !submitting)
             Text("Forma de pago", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = paymentMethod == "cash", onClick = { paymentMethod = "cash" }, enabled = !submitting)
-                Text("Efectivo")
-                Spacer(Modifier.width(20.dp))
-                RadioButton(selected = paymentMethod == "digital", onClick = { paymentMethod = "digital" }, enabled = !submitting)
-                Text("Digital")
-            }
-            if (paymentMethod == "digital") {
-                Text("El método digital quedará registrado, pero los pagos en línea aún no están habilitados.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    RadioButton(selected = true, onClick = null, enabled = false)
+                    Column {
+                        Text("Efectivo", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Por ahora, todos los trabajos se pagan en efectivo.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }

@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.worknow.peru.auth.SupabaseAuth
+import com.worknow.peru.ui.theme.WorknowTokens
 import kotlinx.coroutines.launch
 
 private val AdminTeal = Color(0xFF006161)
@@ -65,13 +66,13 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             TopAppBar(
                 title = {
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("WORKNOW Perú", color = Color.White, fontWeight = FontWeight.ExtraBold)
-                        Text("PANEL DE ADMINISTRACIÓN", color = Color(0xFFBCE4E0), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.1.sp)
+                        Text("WORKNOW Perú", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.ExtraBold)
+                        Text("PANEL DE ADMINISTRACIÓN", color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .82f), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.1.sp)
                     }
                 },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Volver", tint = Color.White) } },
-                actions = { IconButton(onClick = { refresh() }, enabled = !loading) { Icon(Icons.Default.Refresh, "Actualizar", tint = Color.White) } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = AdminTeal)
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Volver", tint = MaterialTheme.colorScheme.onPrimary) } },
+                actions = { IconButton(onClick = { refresh() }, enabled = !loading) { Icon(Icons.Default.Refresh, "Actualizar", tint = MaterialTheme.colorScheme.onPrimary) } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             )
         }
     ) { padding ->
@@ -82,12 +83,12 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Surface(shape = CircleShape, color = Color(0xFFD9EFEC), modifier = Modifier.size(44.dp)) {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(44.dp)) {
                         Box(contentAlignment = Alignment.Center) { Text("YA", color = AdminTeal, fontWeight = FontWeight.Black) }
                     }
                     Column(Modifier.weight(1f)) {
-                        Text("Administrador", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color(0xFF182525))
-                        Text("yoalmog@gmail.com", style = MaterialTheme.typography.bodySmall, color = Color(0xFF617371))
+                        Text("Administrador", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("yoalmog@gmail.com", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Surface(color = Color(0xFFDCFCE7), shape = RoundedCornerShape(30.dp)) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -99,8 +100,8 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 }
             }
             item {
-                Text("Resumen Operativo", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = Color(0xFF182525))
-                Text("Supervisa la actividad y gestiona la calidad de WORKNOW.", color = Color(0xFF617371), style = MaterialTheme.typography.bodyMedium)
+                Text("Resumen Operativo", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                Text("Supervisa la actividad y gestiona la calidad de WORKNOW.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
             item {
                 ScrollableTabRow(selectedTabIndex = tabs.indexOf(selected).coerceAtLeast(0), edgePadding = 0.dp,
@@ -147,7 +148,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFE5F1EF)), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Seguridad y pagos", fontWeight = FontWeight.Bold, color = AdminTeal)
-                            Text("Las acciones administrativas se validan en el servidor. Los pagos de la plataforma continúan siendo exclusivamente en efectivo.", color = Color(0xFF45615F), style = MaterialTheme.typography.bodySmall)
+                            Text("Las acciones administrativas se validan en el servidor. Los pagos de la plataforma continúan siendo exclusivamente en efectivo.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -171,10 +172,10 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(p.displayName.ifBlank { "Profesional ${p.userId.take(8)}" }, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                            Text(p.headline, color = Color(0xFF617371))
+                            Text(p.headline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("★ ${"%.1f".format(p.rating)}", color = Color(0xFFB77908), fontWeight = FontWeight.Bold)
-                                Spacer(Modifier.width(10.dp)); Text("${p.completedJobs} trabajos · ${p.approvalState}", color = Color(0xFF617371), style = MaterialTheme.typography.bodySmall)
+                                Spacer(Modifier.width(10.dp)); Text("${p.completedJobs} trabajos · ${p.approvalState}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (p.approvalState != "verified") Button(enabled=workingId==null, onClick={ scope.launch { workingId=p.userId; try{auth.setProviderApprovalState(p.userId,"verified");notice="Profesional verificado.";refresh()}catch(e:Exception){error=e.message}finally{workingId=null} } }) { Text("Verificar") }
@@ -191,9 +192,9 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     Card(shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLowest)) {
                         Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
                             Text(d.documentType.ifBlank { "Documento profesional" }, fontWeight=FontWeight.Bold)
-                            Text("Profesional: ${d.providerId.take(8)} · ${d.createdAt.take(10)}", style=MaterialTheme.typography.bodySmall, color=Color(0xFF617371))
+                            Text("Profesional: ${d.providerId.take(8)} · ${d.createdAt.take(10)}", style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
                             AdminStatus(d.verificationState)
-                            Text("El archivo se mantiene en almacenamiento privado; esta vista muestra metadatos y estado de verificación.", style=MaterialTheme.typography.bodySmall, color=Color(0xFF617371))
+                            Text("El archivo se mantiene en almacenamiento privado; esta vista muestra metadatos y estado de verificación.", style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -217,9 +218,9 @@ private fun AdminMetric(title:String, value:String, subtitle:String, icon: andro
     Card(modifier=modifier, shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Icon(icon, null, tint=AdminTeal, modifier=Modifier.size(22.dp))
-            Text(value, style=MaterialTheme.typography.headlineMedium, fontWeight=FontWeight.ExtraBold, color=Color(0xFF172626))
-            Text(title, style=MaterialTheme.typography.labelLarge, fontWeight=FontWeight.Bold, color=Color(0xFF304644))
-            Text(subtitle, style=MaterialTheme.typography.bodySmall, color=Color(0xFF71817F))
+            Text(value, style=MaterialTheme.typography.headlineMedium, fontWeight=FontWeight.ExtraBold, color=MaterialTheme.colorScheme.onSurface)
+            Text(title, style=MaterialTheme.typography.labelLarge, fontWeight=FontWeight.Bold, color=MaterialTheme.colorScheme.onSurface)
+            Text(subtitle, style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -227,7 +228,7 @@ private fun AdminMetric(title:String, value:String, subtitle:String, icon: andro
 private fun AdminSectionTitle(title:String, subtitle:String) {
     Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
         Text(title, style=MaterialTheme.typography.titleLarge, fontWeight=FontWeight.ExtraBold, color=Color(0xFF182525))
-        Text(subtitle, style=MaterialTheme.typography.bodySmall, color=Color(0xFF71817F))
+        Text(subtitle, style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 @Composable
@@ -244,7 +245,7 @@ private fun AdminRequestCard(app:SupabaseAuth.AdminApplication, workingId:String
                 Text(app.headline.ifBlank { "Solicitud profesional" }, Modifier.weight(1f), style=MaterialTheme.typography.titleMedium, fontWeight=FontWeight.Bold)
                 AdminStatus(app.status)
             }
-            Text("ID ${app.providerId.take(8)} · ${app.createdAt.take(10)}", style=MaterialTheme.typography.labelSmall, color=Color(0xFF71817F))
+            Text("ID ${app.providerId.take(8)} · ${app.createdAt.take(10)}", style=MaterialTheme.typography.labelSmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
             Text(app.bio, style=MaterialTheme.typography.bodyMedium, maxLines=4)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Button(enabled=workingId==null, onClick=onApprove, colors=ButtonDefaults.buttonColors(containerColor=AdminTeal)) { Text(if(workingId==app.id) "Procesando…" else "Aprobar") }
@@ -261,7 +262,7 @@ private fun AdminDisputeCard(d:SupabaseAuth.AdminDispute, workingId:String?, onI
                 Text(d.reason, Modifier.weight(1f), fontWeight=FontWeight.Bold)
                 AdminStatus(d.status)
             }
-            Text("Caso #${d.id.take(8)} · ${d.createdAt.take(10)}", style=MaterialTheme.typography.labelSmall, color=Color(0xFF71817F))
+            Text("Caso #${d.id.take(8)} · ${d.createdAt.take(10)}", style=MaterialTheme.typography.labelSmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
             Text(d.description.ifBlank { "Sin descripción" }, style=MaterialTheme.typography.bodyMedium)
             if(d.status!="resolved" && d.status!="rejected") Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 if(d.status!="investigating") OutlinedButton(enabled=workingId==null,onClick=onInvestigate) { Text("Gestionar") }
@@ -274,7 +275,7 @@ private fun AdminDisputeCard(d:SupabaseAuth.AdminDispute, workingId:String?, onI
 private fun AdminEmpty(title:String, body:String) {
     Card(shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.padding(18.dp), verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            Text(title, fontWeight=FontWeight.Bold); Text(body, color=Color(0xFF71817F), style=MaterialTheme.typography.bodySmall)
+            Text(title, fontWeight=FontWeight.Bold); Text(body, color=MaterialTheme.colorScheme.onSurfaceVariant, style=MaterialTheme.typography.bodySmall)
         }
     }
 }

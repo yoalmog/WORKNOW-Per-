@@ -90,7 +90,7 @@ fun HomeScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = WorknowTokens.Primary)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Box(Modifier.fillMaxWidth().height(252.dp)) {
                     AsyncImage(
@@ -99,7 +99,7 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
-                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xF0005151), Color(0xB0006161), Color(0x18006161)))))
+                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = .96f), MaterialTheme.colorScheme.primary.copy(alpha = .72f), Color.Transparent))))
                     Column(
                         Modifier.fillMaxWidth(.88f).align(Alignment.CenterStart).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -110,9 +110,9 @@ fun HomeScreen(
                         }
                         Text("Encuentra el\nprofesional ideal", style = MaterialTheme.typography.headlineLarge,
                             color = Color.White, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
-                        Text("Soluciones para tu hogar y negocio.", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFE3F4F2))
+                        Text("Soluciones para tu hogar y negocio.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .88f))
                         Button(onClick = onExplore, shape = RoundedCornerShape(50),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = WorknowTokens.Primary)) {
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.primary)) {
                             Text("Buscar profesionales", fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(5.dp)); Icon(Icons.Default.ArrowForward, null, modifier = Modifier.size(17.dp))
                         }

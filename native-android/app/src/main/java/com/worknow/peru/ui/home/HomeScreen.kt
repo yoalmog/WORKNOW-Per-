@@ -179,26 +179,57 @@ fun HomeScreen(
                         }
                     }
                 }
-                else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    providers.take(6).forEach { provider ->
-                        ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                            Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(60.dp)) {
-                                    if (provider.avatarUrl != null) AsyncImage(provider.avatarUrl, contentDescription = "Foto de ${provider.displayName}",
-                                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                                    else Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(16.dp))
+                else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    items(providers.take(6)) { provider ->
+                        ElevatedCard(
+                            onClick = { onProviderClick(provider) },
+                            modifier = Modifier.width(248.dp),
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        ) {
+                            Column {
+                                Box(Modifier.fillMaxWidth().height(142.dp)) {
+                                    if (!provider.avatarUrl.isNullOrBlank()) {
+                                        AsyncImage(
+                                            model = provider.avatarUrl,
+                                            contentDescription = "Foto de ${provider.displayName}",
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        Box(
+                                            Modifier.fillMaxSize().background(
+                                                Brush.linearGradient(
+                                                    listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.secondaryContainer)
+                                                )
+                                            ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(54.dp))
+                                        }
+                                    }
+                                    Surface(
+                                        Modifier.align(Alignment.TopEnd).padding(10.dp),
+                                        color = MaterialTheme.colorScheme.surface.copy(alpha = .94f),
+                                        shape = RoundedCornerShape(50)
+                                    ) {
+                                        Row(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Default.Verified, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("Verificado", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
                                 }
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(provider.displayName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text(provider.displayName, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                                     Text(provider.headline, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text("★ ${provider.rating}", color = WorknowTokens.RatingGold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                                        Text("  (${provider.reviewCount} reseñas)", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                        Text("  ·  ${provider.reviewCount} reseñas", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                        Spacer(Modifier.weight(1f))
+                                        Icon(Icons.Default.ArrowForward, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
                                     }
                                 }
-                                Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }

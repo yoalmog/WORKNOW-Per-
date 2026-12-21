@@ -21,7 +21,7 @@ import com.worknow.peru.auth.SupabaseAuth
 import kotlinx.coroutines.launch
 
 private val AdminTeal = Color(0xFF006161)
-private val AdminCanvas = Color(0xFFF6FAF9)
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,7 +60,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     LaunchedEffect(Unit) { refresh() }
 
     Scaffold(
-        containerColor = AdminCanvas,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
@@ -155,7 +155,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             if (selected != "Resumen") item {
                 OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(), singleLine = true,
                     leadingIcon = { Icon(Icons.Default.Search, null) }, placeholder = { Text("Buscar por nombre, ID o estado") },
-                    shape = RoundedCornerShape(16.dp), colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White))
+                    shape = RoundedCornerShape(16.dp), colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest, focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest))
             }
             if (selected == "Solicitudes") {
                 item { AdminSectionTitle("Solicitudes de ingreso", "${apps.size} resultados") }
@@ -168,7 +168,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 item { AdminSectionTitle("Profesionales", "${pros.size} perfiles") }
                 if (pros.isEmpty() && !loading) item { AdminEmpty("Sin resultados", "No hay profesionales para mostrar.") }
                 items(pros, key = { it.userId }) { p ->
-                    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(p.displayName.ifBlank { "Profesional ${p.userId.take(8)}" }, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             Text(p.headline, color = Color(0xFF617371))
@@ -188,7 +188,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 item { AdminSectionTitle("Documentos", "${docs.size} archivos recibidos") }
                 if (docs.isEmpty() && !loading) item { AdminEmpty("Sin documentos", "No hay documentos para revisar.") }
                 items(docs, key = { "doc-${it.id}" }) { d ->
-                    Card(shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=Color.White)) {
+                    Card(shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLowest)) {
                         Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
                             Text(d.documentType.ifBlank { "Documento profesional" }, fontWeight=FontWeight.Bold)
                             Text("Profesional: ${d.providerId.take(8)} · ${d.createdAt.take(10)}", style=MaterialTheme.typography.bodySmall, color=Color(0xFF617371))
@@ -214,7 +214,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
 
 @Composable
 private fun AdminMetric(title:String, value:String, subtitle:String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier:Modifier) {
-    Card(modifier=modifier, shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=Color.White)) {
+    Card(modifier=modifier, shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Icon(icon, null, tint=AdminTeal, modifier=Modifier.size(22.dp))
             Text(value, style=MaterialTheme.typography.headlineMedium, fontWeight=FontWeight.ExtraBold, color=Color(0xFF172626))
@@ -238,7 +238,7 @@ private fun AdminStatus(value:String) {
 }
 @Composable
 private fun AdminRequestCard(app:SupabaseAuth.AdminApplication, workingId:String?, onApprove:()->Unit, onReject:()->Unit) {
-    Card(shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=Color.White)) {
+    Card(shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text(app.headline.ifBlank { "Solicitud profesional" }, Modifier.weight(1f), style=MaterialTheme.typography.titleMedium, fontWeight=FontWeight.Bold)
@@ -255,7 +255,7 @@ private fun AdminRequestCard(app:SupabaseAuth.AdminApplication, workingId:String
 }
 @Composable
 private fun AdminDisputeCard(d:SupabaseAuth.AdminDispute, workingId:String?, onInvestigate:()->Unit, onResolve:()->Unit) {
-    Card(shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=Color.White)) {
+    Card(shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text(d.reason, Modifier.weight(1f), fontWeight=FontWeight.Bold)
@@ -272,7 +272,7 @@ private fun AdminDisputeCard(d:SupabaseAuth.AdminDispute, workingId:String?, onI
 }
 @Composable
 private fun AdminEmpty(title:String, body:String) {
-    Card(shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=Color.White)) {
+    Card(shape=RoundedCornerShape(18.dp), colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.padding(18.dp), verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Text(title, fontWeight=FontWeight.Bold); Text(body, color=Color(0xFF71817F), style=MaterialTheme.typography.bodySmall)
         }

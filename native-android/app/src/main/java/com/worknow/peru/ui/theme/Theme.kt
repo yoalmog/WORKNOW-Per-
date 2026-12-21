@@ -11,99 +11,104 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * WORKNOW Perú — Premium Modern design tokens.
- * Keep semantic colors centralized so every native screen shares the same visual language.
- */
+/** WORKNOW Perú — Stitch design system, translated into native Material 3 tokens. */
 object WorknowTokens {
-    val Primary = Color(0xFF079C9C)
-    val Secondary = Color(0xFF16B5AE)
+    val Primary = Color(0xFF006161)
+    val PrimaryBright = Color(0xFF0D7C7B)
+    val Secondary = Color(0xFF446463)
     val DarkTeal = Color(0xFF073F49)
-    val BackgroundLight = Color(0xFFF4F7FB)
+    val BackgroundLight = Color(0xFFF6FAF9)
     val SurfaceLight = Color(0xFFFFFFFF)
-    val TextPrimary = Color(0xFF172B3A)
-    val TextSecondary = Color(0xFF64748B)
-    val Success = Color(0xFF20B982)
-    val Error = Color(0xFFD93636)
-    val DarkBackground = Color(0xFF101C24)
-    val DarkSurface = Color(0xFF172832)
-    val DarkSurfaceElevated = Color(0xFF203640)
-    val DarkText = Color(0xFFF3F8FA)
-    val DarkTextSecondary = Color(0xFFB2C3CB)
-    val RadiusCard = 24.dp
-    val RadiusControl = 18.dp
-    val RadiusPill = 100.dp
-    val ScreenHorizontalPadding = 20.dp
-    val CardPadding = 18.dp
-    val SectionSpacing = 20.dp
-    val ControlHeight = 56.dp
+    val TextPrimary = Color(0xFF181C1C)
+    val TextSecondary = Color(0xFF3E4948)
+    val Outline = Color(0xFFBDC9C8)
+    val Success = Color(0xFF15803D)
+    val SuccessContainer = Color(0xFFDCFCE7)
+    val RatingGold = Color(0xFFF59E0B)
+    val Error = Color(0xFFBA1A1A)
+    val DarkBackground = Color(0xFF101414)
+    val DarkSurface = Color(0xFF181C1C)
+    val DarkSurfaceElevated = Color(0xFF262B2B)
+    val DarkText = Color(0xFFDFE3E2)
+    val DarkTextSecondary = Color(0xFFBDC9C8)
+    val RadiusCard = 16.dp
+    val RadiusControl = 12.dp
+    val RadiusPill = 999.dp
+    val ScreenHorizontalPadding = 16.dp
+    val CardPadding = 16.dp
+    val SectionSpacing = 24.dp
+    val ControlHeight = 52.dp
 }
 
 private val WorknowLight = lightColorScheme(
     primary = WorknowTokens.Primary,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD7F4F1),
-    onPrimaryContainer = WorknowTokens.DarkTeal,
-    secondary = WorknowTokens.DarkTeal,
+    primaryContainer = WorknowTokens.PrimaryBright,
+    onPrimaryContainer = Color(0xFFC2FFFD),
+    secondary = WorknowTokens.Secondary,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE5F1F3),
-    onSecondaryContainer = WorknowTokens.TextPrimary,
-    tertiary = Color(0xFFF2B84B),
+    secondaryContainer = Color(0xFFC4E6E5),
+    onSecondaryContainer = Color(0xFF496867),
+    tertiary = WorknowTokens.RatingGold,
     onTertiary = Color(0xFF33240A),
     background = WorknowTokens.BackgroundLight,
     onBackground = WorknowTokens.TextPrimary,
     surface = WorknowTokens.SurfaceLight,
     onSurface = WorknowTokens.TextPrimary,
-    surfaceVariant = Color(0xFFEAF0F5),
+    surfaceVariant = Color(0xFFF1F4F3),
     onSurfaceVariant = WorknowTokens.TextSecondary,
-    outline = Color(0xFFD8E2EA),
+    outline = Color(0xFF6E7979),
+    outlineVariant = WorknowTokens.Outline,
     error = WorknowTokens.Error,
-    errorContainer = Color(0xFFFFE4E3),
-    onErrorContainer = Color(0xFF7D2424)
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF93000A)
 )
 
 private val WorknowDark = darkColorScheme(
-    primary = Color(0xFF35C9C1),
-    onPrimary = Color(0xFF003B3F),
-    primaryContainer = Color(0xFF07545A),
-    onPrimaryContainer = Color(0xFFD0F8F4),
-    secondary = Color(0xFFB8D0D5),
-    onSecondary = Color(0xFF19323A),
-    secondaryContainer = WorknowTokens.DarkSurfaceElevated,
-    onSecondaryContainer = WorknowTokens.DarkText,
-    tertiary = Color(0xFFFFC66D),
-    onTertiary = Color(0xFF3A2808),
+    primary = Color(0xFF7BD5D4),
+    onPrimary = Color(0xFF003736),
+    primaryContainer = Color(0xFF0D7C7B),
+    onPrimaryContainer = Color(0xFFC2FFFD),
+    secondary = Color(0xFFABCDCC),
+    onSecondary = Color(0xFF153535),
+    secondaryContainer = Color(0xFF2F4E4E),
+    onSecondaryContainer = Color(0xFF9DBFBE),
+    tertiary = Color(0xFFFFB547),
+    onTertiary = Color(0xFF552002),
     background = WorknowTokens.DarkBackground,
     onBackground = WorknowTokens.DarkText,
     surface = WorknowTokens.DarkSurface,
     onSurface = WorknowTokens.DarkText,
-    surfaceVariant = WorknowTokens.DarkSurfaceElevated,
+    surfaceVariant = Color(0xFF262B2B),
     onSurfaceVariant = WorknowTokens.DarkTextSecondary,
-    outline = Color(0xFF38515B),
-    error = Color(0xFFFF8A80),
-    errorContainer = Color(0xFF5C2525),
+    outline = Color(0xFF879392),
+    outlineVariant = Color(0xFF3E4948),
+    error = Color(0xFFFFB4AB),
+    errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6)
 )
 
 private val WorknowTypography = androidx.compose.material3.Typography().run {
     copy(
-        displayLarge = displayLarge.copy(fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = (-1.1).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
-        headlineLarge = headlineLarge.copy(fontSize = 31.sp, lineHeight = 37.sp, letterSpacing = (-0.7).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        headlineMedium = headlineMedium.copy(fontSize = 27.sp, lineHeight = 33.sp, letterSpacing = (-0.45).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        titleLarge = titleLarge.copy(fontSize = 21.sp, lineHeight = 27.sp, letterSpacing = (-0.25).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        titleMedium = titleMedium.copy(fontSize = 17.sp, lineHeight = 23.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        bodyLarge = bodyLarge.copy(fontSize = 16.sp, lineHeight = 24.sp),
-        bodyMedium = bodyMedium.copy(fontSize = 14.sp, lineHeight = 21.sp),
-        labelLarge = labelLarge.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        displayLarge = displayLarge.copy(fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-0.5).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        headlineLarge = headlineLarge.copy(fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        headlineMedium = headlineMedium.copy(fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.2).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        titleLarge = titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        titleMedium = titleMedium.copy(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        bodyLarge = bodyLarge.copy(fontSize = 15.sp, lineHeight = 22.sp),
+        bodyMedium = bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
+        bodySmall = bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+        labelLarge = labelLarge.copy(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        labelMedium = labelMedium.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
     )
 }
 
 private val WorknowShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(30.dp)
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
 
 @Composable

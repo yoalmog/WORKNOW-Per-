@@ -124,6 +124,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     val nav = rememberNavController()
     val context = LocalContext.current
     val auth = remember(context) { SupabaseAuth(context.applicationContext) }
+    val appScope = rememberCoroutineScope()
     val activity = context as? MainActivity
     var oauthError by remember { mutableStateOf<String?>(null) }
     var selectedProvider by remember { mutableStateOf<SupabaseAuth.ProviderResult?>(null) }
@@ -226,7 +227,20 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 onServiceArea = { nav.navigate(Routes.ProviderServiceArea) },
                 onPayments = { nav.navigate(Routes.Payments) },
                 onAdmin = { nav.navigate(Routes.Admin) },
-                showAdmin = showAdmin
+                showAdmin = showAdmin,
+                onSignOut = {
+                    appScope.launch {
+                        try {
+                            auth.signOut()
+                            nav.navigate(Routes.Welcome) {
+                                popUpTo(Routes.Home) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        } catch (e: Exception) {
+                            android.util.Log.e("WORKNOW", "Sign out failed from Settings.", e)
+                        }
+                    }
+                }
             )
         }
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }

@@ -137,6 +137,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 }
             }
             item { Text("Verificación de profesionales · ${providers.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            if (!loading && providers.isEmpty()) item { Text("Aún no hay perfiles profesionales registrados.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             items(providers, key = { it.userId }) { provider ->
                 Card {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,6 +177,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 }
             }
             item { Text("Disputas y reportes · ${disputes.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            if (!loading && disputes.isEmpty()) item { Text("No hay disputas ni reportes registrados.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             items(disputes, key = { it.id }) { dispute ->
                 Card {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {

@@ -203,7 +203,21 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }, onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }, initialQuery = selectedCategoryQuery) }
         composable(Routes.ProviderProfile) { selectedProvider?.let { ProviderProfileScreen(provider = it, auth = auth, onBack = { nav.popBackStack() }) } }
         composable(Routes.ProviderServiceArea) { ProviderServiceAreaScreen(auth = auth, onBack = { nav.popBackStack() }) }
-        composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }, onNotifications = { nav.navigate(Routes.Notifications) }, onProfile = { nav.navigate(Routes.ProviderApplication) }, onServiceArea = { nav.navigate(Routes.ProviderServiceArea) }, onPayments = { nav.navigate(Routes.Payments) }, onAdmin = { nav.navigate(Routes.Admin) }) }
+        composable(Routes.Settings) {
+            var showAdmin by remember { mutableStateOf(false) }
+            LaunchedEffect(auth) { showAdmin = auth.isCurrentUserAdmin() }
+            SettingsScreen(
+                isDarkTheme = isDarkTheme,
+                onThemeChange = onThemeChange,
+                onBack = { nav.popBackStack() },
+                onNotifications = { nav.navigate(Routes.Notifications) },
+                onProfile = { nav.navigate(Routes.ProviderApplication) },
+                onServiceArea = { nav.navigate(Routes.ProviderServiceArea) },
+                onPayments = { nav.navigate(Routes.Payments) },
+                onAdmin = { nav.navigate(Routes.Admin) },
+                showAdmin = showAdmin
+            )
+        }
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }
         composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.Payments) { PaymentHistoryScreen(auth = auth, onBack = { nav.popBackStack() }) }

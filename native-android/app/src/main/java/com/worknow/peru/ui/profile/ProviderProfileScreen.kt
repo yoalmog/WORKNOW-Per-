@@ -47,7 +47,8 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
     suspend fun refreshReviews() {
         reviews = runCatching { auth.providerReviews(provider.userId) }.getOrDefault(emptyList())
         reviewable = runCatching { auth.reviewableBookings(provider.userId) }.getOrDefault(emptyList())
-        if (selectedBookingId !in reviewable.map { it.bookingId }) selectedBookingId = reviewable.firstOrNull()?.bookingId
+        val availableIds = reviewable.map { it.bookingId }.toSet()
+        if (selectedBookingId?.let { it !in availableIds } != false) selectedBookingId = reviewable.firstOrNull()?.bookingId
     }
     LaunchedEffect(provider.userId) {
         portfolio = runCatching { auth.providerPortfolio(provider.userId) }.getOrDefault(emptyList())
@@ -56,6 +57,8 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
     val reviewScope = androidx.compose.runtime.rememberCoroutineScope()
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> selectedPhoto = uri }
     val scheme = MaterialTheme.colorScheme
+    val displayedReviewCount = maxOf(provider.reviewCount, reviews.size)
+    val displayedRating = if (reviews.isNotEmpty()) String.format(java.util.Locale.US, "%.2f", reviews.map { it.rating }.average()) else provider.rating
     Scaffold(
         containerColor = scheme.background,
         topBar = {
@@ -99,14 +102,14 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                         Text("Profesional verificado", color = scheme.primary, fontWeight = FontWeight.Bold)
                     }
                     Text(provider.headline, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
-                    Text("★ ${provider.rating}  ·  ${provider.reviewCount} reseñas",
+                    Text("★ $displayedRating  ·  $displayedReviewCount reseñas",
                         color = Color(0xFFE7A928), fontWeight = FontWeight.Bold)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 ProfileStat("TRABAJOS", provider.completedJobs.toString(), Modifier.weight(1f))
-                ProfileStat("RESEÑAS", provider.reviewCount.toString(), Modifier.weight(1f))
-                ProfileStat("CALIFICACIÓN", provider.rating, Modifier.weight(1f))
+                ProfileStat("RESEÑAS", displayedReviewCount.toString(), Modifier.weight(1f))
+                ProfileStat("CALIFICACIÓN", displayedRating, Modifier.weight(1f))
             }
             Card(
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),
@@ -157,8 +160,8 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                         Text("Reputación en WORKNOW", color = scheme.onSurface,
                             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(
-                            if (provider.reviewCount > 0)
-                                "Calificación ${provider.rating} basada en ${provider.reviewCount} reseñas de clientes."
+                            if (displayedReviewCount > 0)
+                                "Calificación $displayedRating basada en $displayedReviewCount reseñas de clientes."
                             else "Todavía no hay reseñas de clientes para este profesional.",
                             color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall
                         )

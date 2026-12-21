@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontFamily
 
 /** WORKNOW Perú — Stitch design system, translated into native Material 3 tokens. */
 object WorknowTokens {
@@ -107,19 +108,20 @@ private val WorknowDark = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6)
 )
 
+// Stitch links to hosted font families but the supplied package contains no font binaries; use an offline native fallback.
 private val WorknowTypography = androidx.compose.material3.Typography().run {
     copy(
-        displayLarge = displayLarge.copy(fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-0.5).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        headlineLarge = headlineLarge.copy(fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        headlineMedium = headlineMedium.copy(fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.2).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        titleLarge = titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = 0.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        titleMedium = titleMedium.copy(fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        bodyLarge = bodyLarge.copy(fontSize = 15.sp, lineHeight = 22.sp),
-        bodyMedium = bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
-        bodySmall = bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.1.sp),
-        labelLarge = labelLarge.copy(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        labelMedium = labelMedium.copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        labelSmall = labelSmall.copy(fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+        displayLarge = displayLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-0.5).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        headlineLarge = headlineLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        headlineMedium = headlineMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.2).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        titleLarge = titleLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = 0.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        titleMedium = titleMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        bodyLarge = bodyLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 15.sp, lineHeight = 22.sp),
+        bodyMedium = bodyMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 20.sp),
+        bodySmall = bodySmall.copy(fontFamily = FontFamily.SansSerif, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.1.sp),
+        labelLarge = labelLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        labelMedium = labelMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        labelSmall = labelSmall.copy(fontFamily = FontFamily.SansSerif, fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
     )
 }
 

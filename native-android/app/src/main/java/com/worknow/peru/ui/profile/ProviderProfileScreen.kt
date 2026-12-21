@@ -1,5 +1,9 @@
 package com.worknow.peru.ui.profile
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -8,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,13 +28,37 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.worknow.peru.auth.SupabaseAuth
+import com.worknow.peru.ui.theme.WorknowTokens
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseAuth, onBack: () -> Unit) {
     var portfolio by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.PortfolioItem>>(emptyList()) }
-    LaunchedEffect(provider.userId) { portfolio = runCatching { auth.providerPortfolio(provider.userId) }.getOrDefault(emptyList()) }
+    var reviews by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.ProviderReview>>(emptyList()) }
+    var reviewable by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.ReviewableBooking>>(emptyList()) }
+    var selectedRating by remember(provider.userId) { mutableStateOf(5) }
+    var selectedBookingId by remember(provider.userId) { mutableStateOf<String?>(null) }
+    var selectedPhoto by remember(provider.userId) { mutableStateOf<Uri?>(null) }
+    var reviewComment by remember(provider.userId) { mutableStateOf("") }
+    var reviewBusy by remember(provider.userId) { mutableStateOf(false) }
+    var reviewMessage by remember(provider.userId) { mutableStateOf<String?>(null) }
+    var reviewError by remember(provider.userId) { mutableStateOf<String?>(null) }
+    suspend fun refreshReviews() {
+        reviews = runCatching { auth.providerReviews(provider.userId) }.getOrDefault(emptyList())
+        reviewable = runCatching { auth.reviewableBookings(provider.userId) }.getOrDefault(emptyList())
+        val availableIds = reviewable.map { it.bookingId }.toSet()
+        if (selectedBookingId?.let { it !in availableIds } != false) selectedBookingId = reviewable.firstOrNull()?.bookingId
+    }
+    LaunchedEffect(provider.userId) {
+        portfolio = runCatching { auth.providerPortfolio(provider.userId) }.getOrDefault(emptyList())
+        refreshReviews()
+    }
+    val reviewScope = androidx.compose.runtime.rememberCoroutineScope()
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> selectedPhoto = uri }
     val scheme = MaterialTheme.colorScheme
+    val displayedReviewCount = maxOf(provider.reviewCount, reviews.size)
+    val displayedRating = if (reviews.isNotEmpty()) String.format(java.util.Locale.US, "%.2f", reviews.map { it.rating }.average()) else provider.rating
     Scaffold(
         containerColor = scheme.background,
         topBar = {
@@ -41,11 +70,11 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
         }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
             Card(
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 colors = CardDefaults.cardColors(containerColor = scheme.surface),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -73,17 +102,17 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                         Text("Profesional verificado", color = scheme.primary, fontWeight = FontWeight.Bold)
                     }
                     Text(provider.headline, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
-                    Text("★ ${provider.rating}  ·  ${provider.reviewCount} reseñas",
+                    Text("★ $displayedRating  ·  $displayedReviewCount reseñas",
                         color = Color(0xFFE7A928), fontWeight = FontWeight.Bold)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 ProfileStat("TRABAJOS", provider.completedJobs.toString(), Modifier.weight(1f))
-                ProfileStat("RESEÑAS", provider.reviewCount.toString(), Modifier.weight(1f))
-                ProfileStat("CALIFICACIÓN", provider.rating, Modifier.weight(1f))
+                ProfileStat("RESEÑAS", displayedReviewCount.toString(), Modifier.weight(1f))
+                ProfileStat("CALIFICACIÓN", displayedRating, Modifier.weight(1f))
             }
             Card(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 colors = CardDefaults.cardColors(containerColor = scheme.surface),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -131,11 +160,137 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                         Text("Reputación en WORKNOW", color = scheme.onSurface,
                             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(
-                            if (provider.reviewCount > 0)
-                                "Calificación ${provider.rating} basada en ${provider.reviewCount} reseñas de clientes."
+                            if (displayedReviewCount > 0)
+                                "Calificación $displayedRating basada en $displayedReviewCount reseñas de clientes."
                             else "Todavía no hay reseñas de clientes para este profesional.",
                             color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall
                         )
+                    }
+                }
+            }
+
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = scheme.surface),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Reseñas verificadas", color = scheme.onSurface,
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text("Solo se pueden publicar reseñas desde una reserva completada. Cada reserva admite una reseña por cliente.",
+                        color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    if (reviews.isEmpty()) {
+                        Text("Todavía no hay reseñas publicadas.", color = scheme.onSurfaceVariant)
+                    } else {
+                        reviews.forEach { review ->
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    repeat(review.rating) { Icon(Icons.Default.Star, null, tint = Color(0xFFE7A928), modifier = Modifier.size(16.dp)) }
+                                    Text(review.createdAt.take(10), color = scheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall)
+                                }
+                                if (review.comment.isNotBlank()) Text(review.comment, color = scheme.onSurface)
+                                review.photoUrl?.let { url ->
+                                    AsyncImage(model = url, contentDescription = "Foto adjunta a la reseña",
+                                        modifier = Modifier.fillMaxWidth().height(180.dp), contentScale = ContentScale.Crop)
+                                }
+                            }
+                            HorizontalDivider(color = scheme.outlineVariant)
+                        }
+                    }
+                    if (reviewable.isNotEmpty()) {
+                        Text("Califica tu trabajo", color = scheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        var bookingMenuExpanded by remember(provider.userId) { mutableStateOf(false) }
+                        ExposedDropdownMenuBox(
+                            expanded = bookingMenuExpanded,
+                            onExpandedChange = { bookingMenuExpanded = !bookingMenuExpanded }
+                        ) {
+                            OutlinedTextField(
+                                value = reviewable.firstOrNull { it.bookingId == selectedBookingId }?.completedAt?.take(10)
+                                    ?.let { "Trabajo completado · $it" } ?: "Selecciona un trabajo completado",
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Trabajo para calificar") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = bookingMenuExpanded) },
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(
+                                expanded = bookingMenuExpanded,
+                                onDismissRequest = { bookingMenuExpanded = false }
+                            ) {
+                                reviewable.forEach { booking ->
+                                    DropdownMenuItem(
+                                        text = { Text("Trabajo completado · ${booking.completedAt?.take(10) ?: booking.bookingId.take(8)}") },
+                                        onClick = {
+                                            selectedBookingId = booking.bookingId
+                                            bookingMenuExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            (1..5).forEach { value ->
+                                IconButton(onClick = { selectedRating = value }) {
+                                    Icon(Icons.Default.Star, contentDescription = "$value estrellas",
+                                        tint = if (value <= selectedRating) Color(0xFFE7A928) else scheme.outline)
+                                }
+                            }
+                        }
+                        OutlinedTextField(
+                            value = reviewComment,
+                            onValueChange = { if (it.length <= 1500) reviewComment = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Tu comentario (opcional)") },
+                            minLines = 3,
+                            maxLines = 5
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (selectedPhoto == null) "ADJUNTAR FOTO (OPCIONAL)" else "CAMBIAR FOTO")
+                        }
+                        selectedPhoto?.let { uri ->
+                            AsyncImage(model = uri, contentDescription = "Vista previa de la foto de reseña",
+                                modifier = Modifier.fillMaxWidth().height(180.dp), contentScale = ContentScale.Crop)
+                            TextButton(onClick = { selectedPhoto = null }) { Text("Quitar foto") }
+                        }
+                        Text("JPG, PNG o WEBP · Máximo 5 MB", color = scheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall)
+                        reviewError?.let { Text(it, color = scheme.error, style = MaterialTheme.typography.bodySmall) }
+                        reviewMessage?.let { Text(it, color = scheme.primary, style = MaterialTheme.typography.bodySmall) }
+                        Button(
+                            onClick = {
+                                reviewBusy = true
+                                reviewError = null
+                                reviewMessage = null
+                                val bookingId = selectedBookingId ?: reviewable.first().bookingId
+                                reviewScope.launch {
+                                    try {
+                                        val uploadedPhotoPath = selectedPhoto?.let { auth.uploadReviewPhoto(bookingId, it) }
+                                        auth.submitProviderReview(provider.userId, bookingId, selectedRating, reviewComment, uploadedPhotoPath)
+                                        reviewMessage = "¡Gracias! Tu reseña verificada fue publicada."
+                                        reviewComment = ""
+                                        selectedPhoto = null
+                                        selectedRating = 5
+                                        refreshReviews()
+                                    } catch (e: Exception) {
+                                        reviewError = e.message ?: "No se pudo publicar la reseña."
+                                    } finally {
+                                        reviewBusy = false
+                                    }
+                                }
+                            },
+                            enabled = !reviewBusy,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (reviewBusy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            else Text("PUBLICAR RESEÑA")
+                        }
                     }
                 }
             }

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.filled.Build
@@ -44,10 +45,15 @@ import com.worknow.peru.ui.settings.SettingsScreen
 import com.worknow.peru.ui.category.CategoryScreen
 import com.worknow.peru.ui.jobs.MyJobsScreen
 import com.worknow.peru.ui.profile.ProviderProfileScreen
+import com.worknow.peru.ui.profile.ProviderServiceAreaScreen
 import com.worknow.peru.ui.notifications.NotificationsScreen
+import com.worknow.peru.ui.chat.ChatScreen
+import com.worknow.peru.ui.admin.AdminScreen
+import com.worknow.peru.ui.payments.PaymentHistoryScreen
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
@@ -96,7 +102,11 @@ private object Routes {
     const val Categories = "categories"
     const val MyJobs = "my-jobs"
     const val ProviderProfile = "provider-profile"
+    const val ProviderServiceArea = "provider-service-area"
     const val Notifications = "notifications"
+    const val Chat = "chat"
+    const val Admin = "admin"
+    const val Payments = "payments"
 }
 
 @Composable
@@ -179,6 +189,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 onCategories = { nav.navigate(Routes.Categories) },
                 onMyJobs = { nav.navigate(Routes.MyJobs) },
                 onNotifications = { nav.navigate(Routes.Notifications) },
+                onMessages = { nav.navigate(Routes.Chat) },
                 onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }
             )
         }
@@ -192,10 +203,28 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         composable(Routes.ProviderApplication) { ProviderApplicationScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.ProviderSearch) { ProviderSearchScreen(auth = auth, onBack = { nav.popBackStack() }, onProviderClick = { provider -> selectedProvider = provider; nav.navigate(Routes.ProviderProfile) }, initialQuery = selectedCategoryQuery) }
         composable(Routes.ProviderProfile) { selectedProvider?.let { ProviderProfileScreen(provider = it, auth = auth, onBack = { nav.popBackStack() }) } }
-        composable(Routes.Settings) { SettingsScreen(isDarkTheme = isDarkTheme, onThemeChange = onThemeChange, onBack = { nav.popBackStack() }, onNotifications = { nav.navigate(Routes.Notifications) }, onProfile = { nav.navigate(Routes.ProviderApplication) }) }
+        composable(Routes.ProviderServiceArea) { ProviderServiceAreaScreen(auth = auth, onBack = { nav.popBackStack() }) }
+        composable(Routes.Settings) {
+            var showAdmin by remember { mutableStateOf(false) }
+            LaunchedEffect(auth) { showAdmin = auth.isCurrentUserAdmin() }
+            SettingsScreen(
+                isDarkTheme = isDarkTheme,
+                onThemeChange = onThemeChange,
+                onBack = { nav.popBackStack() },
+                onNotifications = { nav.navigate(Routes.Notifications) },
+                onProfile = { nav.navigate(Routes.ProviderApplication) },
+                onServiceArea = { nav.navigate(Routes.ProviderServiceArea) },
+                onPayments = { nav.navigate(Routes.Payments) },
+                onAdmin = { nav.navigate(Routes.Admin) },
+                showAdmin = showAdmin
+            )
+        }
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }
         composable(Routes.MyJobs) { MyJobsScreen(auth = auth, onBack = { nav.popBackStack() }) }
+        composable(Routes.Payments) { PaymentHistoryScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.Notifications) { NotificationsScreen(onBack = { nav.popBackStack() }, onViewJobs = { nav.navigate(Routes.MyJobs) }) }
+        composable(Routes.Chat) { ChatScreen(auth = auth, onBack = { nav.popBackStack() }) }
+        composable(Routes.Admin) { AdminScreen(auth = auth, onBack = { nav.popBackStack() }) }
         composable(Routes.JobCreated) {
             JobCreatedScreen(onDone = {
                 nav.navigate(Routes.Home) { popUpTo(Routes.JobCreated) { inclusive = true } }
@@ -422,8 +451,15 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
                                     if (result.session != null) onAuthenticated()
                                     else { message = "Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión."; isSignUp = false }
                                 } else { auth.signIn(email, password); onAuthenticated() }
-                            } catch (e: Exception) { error = e.message ?: "No se pudo completar la autenticación." }
-                            finally { busy = false }
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                // Navigation disposes this screen after successful authentication.
+                                // Never render coroutine cancellation as a sign-in failure.
+                                throw cancelled
+                            } catch (e: Exception) {
+                                error = e.message ?: "No se pudo completar la autenticación."
+                            } finally {
+                                if (kotlinx.coroutines.currentCoroutineContext().isActive) busy = false
+                            }
                         }
                     }, enabled = !busy && email.isNotBlank() && password.length >= 8 &&
                         (!isSignUp || fullName.trim().length >= 2),
@@ -447,7 +483,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit, onSettings: () -> Unit, onCategories: () -> Unit, onMyJobs: () -> Unit, onNotifications: () -> Unit, onProviderClick: (SupabaseAuth.ProviderResult) -> Unit) {
+private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderApply: () -> Unit, onExplore: () -> Unit, onSignOut: () -> Unit, onSettings: () -> Unit, onCategories: () -> Unit, onMyJobs: () -> Unit, onNotifications: () -> Unit, onMessages: () -> Unit, onProviderClick: (SupabaseAuth.ProviderResult) -> Unit) {
     val scope = rememberCoroutineScope()
     var signingOut by remember { mutableStateOf(false) }
     var loadingJobs by remember { mutableStateOf(true) }
@@ -507,6 +543,12 @@ private fun HomeScreen(auth: SupabaseAuth, onCreateJob: () -> Unit, onProviderAp
                     onClick = onProviderApply,
                     icon = { Icon(Icons.Default.Person, contentDescription = null) },
                     label = { Text("Perfil") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onMessages,
+                    icon = { Icon(Icons.Default.Chat, contentDescription = null) },
+                    label = { Text("Chat") }
                 )
             }
         },
@@ -819,7 +861,7 @@ private fun CreateJobScreen(
     var address by remember { mutableStateOf("") }
     var reference by remember { mutableStateOf("") }
     var price by remember { mutableStateOf("") }
-    var paymentMethod by remember { mutableStateOf("cash") }
+    val paymentMethod = "cash"
     var loadingCategories by remember { mutableStateOf(true) }
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -907,16 +949,26 @@ private fun CreateJobScreen(
             OutlinedTextField(reference, { reference = it }, Modifier.fillMaxWidth(), label = { Text("Referencia (opcional)") }, singleLine = true, enabled = !submitting)
             OutlinedTextField(price, { value -> price = value.filter { it.isDigit() || it == '.' } }, Modifier.fillMaxWidth(), label = { Text("Tu oferta (S/ PEN)") }, singleLine = true, enabled = !submitting)
             Text("Forma de pago", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = paymentMethod == "cash", onClick = { paymentMethod = "cash" }, enabled = !submitting)
-                Text("Efectivo")
-                Spacer(Modifier.width(20.dp))
-                RadioButton(selected = paymentMethod == "digital", onClick = { paymentMethod = "digital" }, enabled = !submitting)
-                Text("Digital")
-            }
-            if (paymentMethod == "digital") {
-                Text("El método digital quedará registrado, pero los pagos en línea aún no están habilitados.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    RadioButton(selected = true, onClick = null, enabled = false)
+                    Column {
+                        Text("Efectivo", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Por ahora, todos los trabajos se pagan en efectivo.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }

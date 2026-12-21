@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.worknow.peru.ui.theme.WorknowTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,13 +42,13 @@ fun NotificationsScreen(
             Modifier.fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 18.dp),
+                .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 color = MaterialTheme.colorScheme.secondary
             ) {
                 Column(
@@ -77,7 +78,7 @@ fun NotificationsScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(
@@ -122,7 +123,7 @@ fun NotificationsScreen(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusControl),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .65f)
             ) {
                 Row(

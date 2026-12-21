@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.auth.WorkCategory
+import com.worknow.peru.ui.theme.WorknowTokens
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,10 +50,10 @@ fun CategoryScreen(auth: SupabaseAuth, onBack: () -> Unit, onSelect: (String) ->
             )
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp)) {
+        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = WorknowTokens.ScreenHorizontalPadding)) {
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
-                shape = RoundedCornerShape(26.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 color = MaterialTheme.colorScheme.secondary
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -70,7 +71,7 @@ fun CategoryScreen(auth: SupabaseAuth, onBack: () -> Unit, onSelect: (String) ->
                 modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
                 singleLine = true, placeholder = { Text("Buscar categoría...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(WorknowTokens.RadiusControl)
             )
             when {
                 loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -91,7 +92,7 @@ fun CategoryScreen(auth: SupabaseAuth, onBack: () -> Unit, onSelect: (String) ->
                     items(filtered, key = { it.id }) { category ->
                         ElevatedCard(
                             onClick = { onSelect(category.nameEs) },
-                            shape = RoundedCornerShape(22.dp),
+                            shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                             colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
                         ) {
                             Column(

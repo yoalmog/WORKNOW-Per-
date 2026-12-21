@@ -33,6 +33,7 @@ The following versions were confirmed in the remote project migration history in
 12. `20261218014112` — `worknow_notification_delivery_retry_state`
 13. `20261218014317` — `worknow_payment_chargeback_status`
 14. `20261218014848` — `worknow_foreign_key_supporting_indexes`
+15. `20261219015616` — `add_provider_application_reviewer_note`
 
 These versions were confirmed with the Supabase migration-history tool after applying them.
 
@@ -49,7 +50,7 @@ These versions were confirmed with the Supabase migration-history tool after app
 - `provider_payment_accounts` and `provider_oauth_states` have no grants to `anon` or `authenticated`; Edge Functions access them using `service_role`. These service-only tables intentionally have no client RLS policies (default deny).
 - Supporting indexes exist for `notification_delivery_events.recipient_id` and `provider_oauth_states.provider_id`, addressing the two foreign-key index findings from the performance advisor.
 - Four Edge Functions are active: `notify-booking-participant` (v2), `mercadopago-oauth` (v2), `create-marketplace-checkout` (v2), and `mercadopago-webhook` (v2).
-- Latest Supabase Security/Performance/Health check: leaked-password protection remains disabled and requires an owner-level Auth setting change. Three RLS-enabled service-only tables intentionally have no policies; client grants are revoked, so access remains denied to anon/authenticated roles. The original baseline counts were 20 public tables, 20 RLS-enabled tables, 8 categories, 3 private buckets and 1 active expiry job. The remote migration ledger now contains 14 versions (9 original + 5 additive).
+- Latest Supabase Security/Performance/Health check: leaked-password protection remains disabled and requires an owner-level Auth setting change. Three RLS-enabled service-only tables intentionally have no policies; client grants are revoked, so access remains denied to anon/authenticated roles. The original baseline counts were 20 public tables, 20 RLS-enabled tables, 8 categories, 3 private buckets and 1 active expiry job. The live Supabase migration ledger was rechecked on 19 December 2026 and contains 15 versions (9 original + 6 additive). The four remaining Native Android roadmap migrations proposed in PR #14 are not applied. The unused document-review RPC draft was removed because the native client has no secure private document viewer.
 
 ## Migration synchronization — read before changing SQL
 
@@ -59,7 +60,7 @@ Before the next schema change:
 
 1. Authenticate the Supabase CLI against the same account and link to project ref `ltvsccliqkflnuavpwvk`.
 2. Pull/reconcile the live schema and migration history using the current Supabase CLI workflow.
-3. Review the diff and preserve all nine already-applied remote versions.
+3. Review the diff and preserve all 15 already-applied remote versions, including `20261219015616`.
 4. Create new local migrations only after the baseline is reconciled.
 5. Never run `supabase db push` while local and remote histories disagree.
 
@@ -76,4 +77,4 @@ The new project's creation quote was reported as $0/month at creation time. This
 
 The authenticated React Native screens now query this dedicated project. Customer job creation and key queue/job/payment state changes call server RPCs. The app subscribes to Realtime changes for `jobs`, `job_candidates`, `bookings` and `payments`, with a periodic refresh fallback. Provider role grants and verification remain admin-controlled; client-side role selection cannot elevate access.
 
-The local `supabase/reference-migrations/` directory still contains historical prototype drafts and is not a mirror of the remote migrations. Before further SQL edits, reconcile using the Supabase CLI and record the exact SQL locally.
+The local `supabase/reference-migrations/` directory still contains historical prototype drafts and is not a mirror of the remote migrations. The four remaining Native Android migration drafts in PR #14 remain pending review and have not been applied. The document-review RPC draft was removed; document decisions remain read-only until a secure private viewer and audited review flow exist. Before applying them, reconcile using the Supabase CLI and record the exact SQL locally.

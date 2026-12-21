@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.worknow.peru.ui.theme.WorknowTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -21,7 +22,11 @@ fun SettingsScreen(
     onThemeChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     onNotifications: () -> Unit = {},
-    onProfile: () -> Unit = {}
+    onProfile: () -> Unit = {},
+    onServiceArea: () -> Unit = {},
+    onPayments: () -> Unit = {},
+    onAdmin: () -> Unit = {},
+    showAdmin: Boolean = false
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -44,12 +49,12 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 color = MaterialTheme.colorScheme.secondary
             ) {
                 Column(
@@ -86,7 +91,7 @@ fun SettingsScreen(
             SettingsSectionTitle("APARIENCIA", "Adapta la aplicación a tu entorno.")
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Row(
@@ -127,9 +132,33 @@ fun SettingsScreen(
                 onClick = onNotifications
             )
 
+            PreferenceRow(
+                icon = Icons.Default.ReceiptLong,
+                title = "Pagos e historial",
+                subtitle = "Consulta el estado y los importes de tus pagos",
+                onClick = onPayments
+            )
+
+            PreferenceRow(
+                icon = Icons.Default.LocationOn,
+                title = "Área pública de servicio",
+                subtitle = "Controla si tu zona aproximada aparece en el mapa",
+                onClick = onServiceArea
+            )
+
+            if (showAdmin) {
+                SettingsSectionTitle("ADMINISTRACIÓN", "Herramientas privadas para gestionar WORKNOW Perú.")
+                PreferenceRow(
+                    icon = Icons.Default.AdminPanelSettings,
+                    title = "Panel de administración",
+                    subtitle = "Profesionales, solicitudes, verificaciones y disputas",
+                    onClick = onAdmin
+                )
+            }
+
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusControl),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .65f)
             ) {
                 Row(

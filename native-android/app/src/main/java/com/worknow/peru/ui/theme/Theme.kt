@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * WORKNOW Perú — Premium Modern design tokens.
@@ -84,6 +85,19 @@ private val WorknowDark = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6)
 )
 
+private val WorknowTypography = androidx.compose.material3.Typography().run {
+    copy(
+        displayLarge = displayLarge.copy(fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = (-1.1).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
+        headlineLarge = headlineLarge.copy(fontSize = 31.sp, lineHeight = 37.sp, letterSpacing = (-0.7).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        headlineMedium = headlineMedium.copy(fontSize = 27.sp, lineHeight = 33.sp, letterSpacing = (-0.45).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        titleLarge = titleLarge.copy(fontSize = 21.sp, lineHeight = 27.sp, letterSpacing = (-0.25).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        titleMedium = titleMedium.copy(fontSize = 17.sp, lineHeight = 23.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        bodyLarge = bodyLarge.copy(fontSize = 16.sp, lineHeight = 24.sp),
+        bodyMedium = bodyMedium.copy(fontSize = 14.sp, lineHeight = 21.sp),
+        labelLarge = labelLarge.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+    )
+}
+
 private val WorknowShapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp),
     small = RoundedCornerShape(14.dp),
@@ -99,7 +113,7 @@ fun WorknowTheme(
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) WorknowDark else WorknowLight,
-        typography = androidx.compose.material3.Typography(),
+        typography = WorknowTypography,
         shapes = WorknowShapes,
         content = content
     )

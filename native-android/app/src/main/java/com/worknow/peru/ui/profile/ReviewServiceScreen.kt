@@ -76,7 +76,7 @@ fun ReviewServiceScreen(
             Card(shape = RoundedCornerShape(WorknowTokens.RadiusCard), colors = CardDefaults.cardColors(containerColor = scheme.primary)) {
                 Column(
                     Modifier.fillMaxWidth().background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(listOf(scheme.primary, scheme.primaryContainer))
+                        androidx.compose.ui.graphics.Brush.linearGradient(listOf(scheme.primary, scheme.primary.copy(alpha = .88f)))
                     ).padding(22.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -84,9 +84,9 @@ fun ReviewServiceScreen(
                     Text("¿Cómo fue tu experiencia?", color = scheme.onPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
                     Text("Ayuda a otros clientes a elegir profesionales de confianza.", color = scheme.onPrimary.copy(alpha = .9f), style = MaterialTheme.typography.bodyMedium)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Surface(shape = CircleShape, color = scheme.onPrimary.copy(alpha = .14f), modifier = Modifier.size(48.dp)) {
+                        Surface(shape = CircleShape, color = scheme.primaryContainer, modifier = Modifier.size(48.dp)) {
                             if (provider.avatarUrl != null) AsyncImage(provider.avatarUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                            else Box(contentAlignment = Alignment.Center) { Text(provider.displayName.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold) }
+                            else Box(contentAlignment = Alignment.Center) { Text(provider.displayName.take(1).uppercase(), color = scheme.onPrimaryContainer, fontWeight = FontWeight.Bold) }
                         }
                         Column {
                             Text(provider.displayName, color = Color.White, fontWeight = FontWeight.Bold)
@@ -172,7 +172,7 @@ fun ReviewServiceScreen(
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = scheme.primary)
                     ) {
-                        if(submitting) CircularProgressIndicator(Modifier.size(19.dp), color=Color.White, strokeWidth=2.dp)
+                        if(submitting) CircularProgressIndicator(Modifier.size(19.dp), color=scheme.onPrimary, strokeWidth=2.dp)
                         else Text("PUBLICAR RESEÑA", fontWeight = FontWeight.Bold)
                     }
                 }

@@ -1253,7 +1253,7 @@ class SupabaseAuth(context: Context) {
 
     suspend fun updateAdminDispute(disputeId: String, status: String) {
         require(disputeId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "Invalid dispute reference." }
-        require(status in setOf("under_review", "resolved", "closed")) { "Invalid dispute status." }
+        require(status in setOf("investigating", "resolved", "rejected")) { "Invalid dispute status." }
         val session = requireAdminSession()
         request(
             "/rest/v1/rpc/admin_update_dispute",

@@ -58,56 +58,61 @@ fun HomeScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
-                NavigationBarItem(selected = true, onClick = { }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Inicio") })
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+                NavigationBarItem(selected = true, onClick = {}, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Inicio") })
                 NavigationBarItem(selected = false, onClick = onMyJobs, icon = { Icon(Icons.Default.WorkOutline, null) }, label = { Text("Trabajos") })
                 NavigationBarItem(selected = false, onClick = onExplore, icon = { Icon(Icons.Default.Search, null) }, label = { Text("Buscar") })
-                NavigationBarItem(selected = false, onClick = onSettings, icon = { Icon(Icons.Default.PersonOutline, null) }, label = { Text("Perfil") })
+                NavigationBarItem(selected = false, onClick = onSettings, icon = { Icon(Icons.Default.PersonOutline, null) }, label = { Text("Cuenta") })
             }
         }
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
-                .padding(horizontal = WorknowTokens.ScreenHorizontalPadding).padding(top = 16.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(WorknowTokens.SectionSpacing)
+                .padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("WORK", fontSize = 24.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onBackground, letterSpacing = .5.sp)
-                        Text("NOW", fontSize = 24.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary, letterSpacing = .5.sp)
+                        Text("WORK", fontSize = 23.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onBackground, letterSpacing = .4.sp)
+                        Text("NOW", fontSize = 23.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary, letterSpacing = .4.sp)
+                        Text("  PERÚ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(Icons.Default.LocationOn, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                         Text("Cusco, Perú", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                IconButton(onClick = onNotifications) {
-                    BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.tertiary) }) {
-                        Icon(Icons.Default.NotificationsNone, contentDescription = "Notificaciones")
-                    }
-                }
-                IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, contentDescription = "Configuración") }
+                IconButton(onClick = onNotifications) { BadgedBox(badge = {}) { Icon(Icons.Default.NotificationsNone, "Notificaciones") } }
+                IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, "Configuración") }
             }
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = WorknowTokens.Primary)
             ) {
-                Box(Modifier.fillMaxWidth().height(244.dp)) {
+                Box(Modifier.fillMaxWidth().height(252.dp)) {
                     AsyncImage(
                         model = "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1200&h=700&fit=crop",
                         contentDescription = "Profesional trabajando en una obra",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
-                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xEE063F48), Color(0x9A075B62), Color.Transparent))))
-                    Column(Modifier.fillMaxWidth(.82f).align(Alignment.CenterStart).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("SERVICIOS LOCALES · CONFIANZA REAL", style = MaterialTheme.typography.labelSmall, color = Color(0xFF9BE7E0), fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
-                        Text("Encuentra al\nprofesional ideal", style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Black, lineHeight = 34.sp)
-                        Text("Soluciones para tu hogar y negocio.", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFE2F3F2))
-                        Button(onClick = onExplore, shape = RoundedCornerShape(50), colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = WorknowTokens.DarkTeal)) {
+                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xF0005151), Color(0xB0006161), Color(0x18006161)))))
+                    Column(
+                        Modifier.fillMaxWidth(.88f).align(Alignment.CenterStart).padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(color = Color.White.copy(alpha = .16f), shape = RoundedCornerShape(50)) {
+                            Text("SERVICIOS LOCALES · CONFIANZA REAL", Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                                style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                        Text("Encuentra el\nprofesional ideal", style = MaterialTheme.typography.headlineLarge,
+                            color = Color.White, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
+                        Text("Soluciones para tu hogar y negocio.", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFE3F4F2))
+                        Button(onClick = onExplore, shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = WorknowTokens.Primary)) {
                             Text("Buscar profesionales", fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(5.dp)); Icon(Icons.Default.ArrowForward, null, modifier = Modifier.size(17.dp))
                         }
@@ -115,15 +120,13 @@ fun HomeScreen(
                 }
             }
 
-            OutlinedCard(
-                onClick = onExplore,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(WorknowTokens.RadiusControl),
-                colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedCard(onClick = onExplore, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Buscar por categoría o servicio...", Modifier.weight(1f).padding(start = 10.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("¿Qué servicio necesitas?", Modifier.weight(1f).padding(start = 11.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                     Icon(Icons.Default.Tune, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -135,15 +138,17 @@ fun HomeScreen(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Categorías populares", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text("Categorías populares", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 TextButton(onClick = onCategories) { Text("Ver todas") }
             }
             val categories = listOf("⚡" to "Electricidad", "🚰" to "Plomería", "🔨" to "Carpintería", "🎨" to "Pintura", "🧱" to "Construcción", "🌿" to "Jardinería")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(categories) { (emoji, label) ->
-                    ElevatedCard(onClick = onCategories, shape = RoundedCornerShape(18.dp), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                        Column(Modifier.width(106.dp).height(102.dp).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Text(emoji, fontSize = 28.sp)
+                    ElevatedCard(onClick = onCategories, shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Column(Modifier.width(104.dp).height(100.dp).padding(10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Text(emoji, fontSize = 27.sp)
                             Spacer(Modifier.height(5.dp))
                             Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
@@ -152,7 +157,7 @@ fun HomeScreen(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Profesionales destacados", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text("Profesionales destacados", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 TextButton(onClick = onExplore) { Text("Ver todos") }
             }
             when {
@@ -163,7 +168,8 @@ fun HomeScreen(
                         TextButton(onClick = { refreshFeatured() }) { Text("Reintentar") }
                     }
                 }
-                providers.isEmpty() -> Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(20.dp)) {
+                providers.isEmpty() -> Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Handyman, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
                         Spacer(Modifier.width(12.dp))
@@ -173,21 +179,22 @@ fun HomeScreen(
                         }
                     }
                 }
-                else -> Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     providers.take(6).forEach { provider ->
-                        ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        ElevatedCard(onClick = { onProviderClick(provider) }, modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                             Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(62.dp)) {
-                                    if (provider.avatarUrl != null) AsyncImage(provider.avatarUrl, contentDescription = "Foto de ${provider.displayName}", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(60.dp)) {
+                                    if (provider.avatarUrl != null) AsyncImage(provider.avatarUrl, contentDescription = "Foto de ${provider.displayName}",
+                                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                     else Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(16.dp))
                                 }
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(provider.displayName, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                                    Text(provider.displayName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                                     Text(provider.headline, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("★ ${provider.rating}", color = Color(0xFFE7A928), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                                        Text("★ ${provider.rating}", color = WorknowTokens.RatingGold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                                         Text("  (${provider.reviewCount} reseñas)", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
@@ -198,7 +205,7 @@ fun HomeScreen(
                 }
             }
 
-            OutlinedButton(onClick = onProviderApply, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
+            OutlinedButton(onClick = onProviderApply, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) {
                 Icon(Icons.Default.WorkOutline, null); Spacer(Modifier.width(8.dp)); Text("Ofrecer mis servicios")
             }
             TextButton(onClick = onSignOut, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Cerrar sesión") }
@@ -213,11 +220,11 @@ private fun HomeAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ElevatedCard(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(18.dp),
+    ElevatedCard(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.fillMaxWidth().height(104.dp).padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(13.dp)) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(10.dp).size(23.dp))
+        Column(Modifier.fillMaxWidth().height(100.dp).padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp)) {
+                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(10.dp).size(22.dp))
             }
             Spacer(Modifier.height(7.dp))
             Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, lineHeight = 15.sp)

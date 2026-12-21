@@ -74,15 +74,31 @@ fun SettingsScreen(
                     ).padding(horizontal = 22.dp, vertical = 25.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(50)) {
-                        Text("WORKNOW  /  PERÚ", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(50)) {
+                            Text("WORKNOW  /  PERÚ", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(16.dp)) {
+                            Icon(Icons.Default.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(11.dp).size(23.dp))
+                        }
                     }
                     Text(WorknowI18n.text("settings_intro_title"), style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Black)
+                        color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Black, lineHeight = 31.sp)
                     Text(WorknowI18n.text("settings_intro_body"), style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .84f))
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        listOf("Privacidad", "Idioma", "Apariencia").forEach { item ->
+                            Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .12f), shape = RoundedCornerShape(50)) {
+                                Text(item, Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
                 }
             }
 

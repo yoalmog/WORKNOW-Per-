@@ -57,7 +57,7 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
         ) {
             Card(
                 shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF006161)),
+                colors = CardDefaults.cardColors(containerColor = scheme.primaryContainer),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -65,7 +65,7 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(116.dp)) {
+                    Surface(shape = CircleShape, color = scheme.surfaceContainerLowest, modifier = Modifier.size(116.dp)) {
                         if (provider.avatarUrl != null) {
                             AsyncImage(
                                 model = provider.avatarUrl,
@@ -77,15 +77,15 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                             Icon(Icons.Default.Verified, null, tint = scheme.primary, modifier = Modifier.padding(30.dp))
                         }
                     }
-                    Text(provider.displayName, color = Color.White,
+                    Text(provider.displayName, color = scheme.onPrimaryContainer,
                         style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         Icon(Icons.Default.Verified, null, tint = scheme.primary, modifier = Modifier.size(17.dp))
-                        Text("Profesional verificado", color = Color(0xFFC2FFFD), fontWeight = FontWeight.Bold)
+                        Text("Profesional verificado", color = scheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
                     }
-                    Text(provider.headline, color = Color(0xFFE0F4F1), style = MaterialTheme.typography.titleMedium)
+                    Text(provider.headline, color = scheme.onPrimaryContainer.copy(alpha = .88f), style = MaterialTheme.typography.titleMedium)
                     Text("★ $displayedRating  ·  $displayedReviewCount reseñas",
-                        color = Color(0xFFFFD166), fontWeight = FontWeight.Bold)
+                        color = WorknowTokens.RatingGold, fontWeight = FontWeight.Bold)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -172,7 +172,7 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                         reviews.forEach { review ->
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    repeat(review.rating) { Icon(Icons.Default.Star, null, tint = Color(0xFFE7A928), modifier = Modifier.size(16.dp)) }
+                                    repeat(review.rating) { Icon(Icons.Default.Star, null, tint = WorknowTokens.RatingGold, modifier = Modifier.size(16.dp)) }
                                     Text(review.createdAt.take(10), color = scheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.labelSmall)
                                 }

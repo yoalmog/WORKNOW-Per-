@@ -7,12 +7,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.worknow.peru.i18n.WorknowI18n
+import com.worknow.peru.i18n.WorknowLanguage
 import com.worknow.peru.ui.theme.WorknowTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -26,29 +29,34 @@ fun SettingsScreen(
     onServiceArea: () -> Unit = {},
     onPayments: () -> Unit = {},
     onAdmin: () -> Unit = {},
-    showAdmin: Boolean = false
+    showAdmin: Boolean = false,
+    onSignOut: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    var languageMenuExpanded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val savedCode = context.getSharedPreferences("worknow_preferences", android.content.Context.MODE_PRIVATE)
+            .getString("app_language", "es")
+        WorknowI18n.language.value = WorknowLanguage.fromCode(savedCode)
+    }
+    val selectedLanguage = WorknowI18n.language.value
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Configuración", fontWeight = FontWeight.ExtraBold) },
+                title = { Text(WorknowI18n.text("settings_title"), fontWeight = FontWeight.ExtraBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
+                        Icon(Icons.Default.ArrowBack, contentDescription = WorknowI18n.text("back"))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
     ) { padding ->
         Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
                 .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
@@ -57,103 +65,87 @@ fun SettingsScreen(
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 color = MaterialTheme.colorScheme.secondary
             ) {
-                Column(
-                    Modifier.padding(horizontal = 22.dp, vertical = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = .12f),
-                        shape = RoundedCornerShape(50)
-                    ) {
-                        Text(
-                            "WORKNOW  /  PERÚ",
-                            Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            color = MaterialTheme.colorScheme.onSecondary,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.1.sp
-                        )
+                Column(Modifier.padding(horizontal = 22.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.onSecondary.copy(alpha = .12f), shape = RoundedCornerShape(50)) {
+                        Text("WORKNOW  /  PERÚ", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            color = MaterialTheme.colorScheme.onSecondary, style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
                     }
-                    Text(
-                        "Todo a tu manera.",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSecondary,
-                        fontWeight = FontWeight.Black
-                    )
-                    Text(
-                        "Personaliza cómo utilizas WORKNOW y administra tu espacio.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = .82f)
-                    )
+                    Text(WorknowI18n.text("settings_intro_title"), style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSecondary, fontWeight = FontWeight.Black)
+                    Text(WorknowI18n.text("settings_intro_body"), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = .82f))
                 }
             }
 
-            SettingsSectionTitle("APARIENCIA", "Adapta la aplicación a tu entorno.")
+            SettingsSectionTitle(WorknowI18n.text("language"), WorknowI18n.text("language_subtitle"))
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    PreferenceIcon(
-                        if (isDarkTheme) Icons.Default.DarkMode else Icons.Default.LightMode
-                    )
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Tema oscuro", fontWeight = FontWeight.Bold)
-                        Text(
-                            if (isDarkTheme) "La interfaz utiliza tonos oscuros"
-                            else "La interfaz utiliza tonos claros",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        PreferenceIcon(Icons.Default.Language)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(WorknowI18n.text("language"), fontWeight = FontWeight.Bold)
+                            Text(selectedLanguage.nativeName, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Box {
+                            OutlinedButton(onClick = { languageMenuExpanded = true }) {
+                                Text(selectedLanguage.nativeName)
+                                Icon(Icons.Default.ArrowDropDown, null)
+                            }
+                            DropdownMenu(expanded = languageMenuExpanded, onDismissRequest = { languageMenuExpanded = false }) {
+                                WorknowLanguage.entries.forEach { language ->
+                                    DropdownMenuItem(
+                                        text = { Text(language.nativeName) },
+                                        leadingIcon = { if (language == selectedLanguage) Icon(Icons.Default.Check, null) },
+                                        onClick = {
+                                            WorknowI18n.language.value = language
+                                            context.getSharedPreferences("worknow_preferences", android.content.Context.MODE_PRIVATE)
+                                                .edit().putString("app_language", language.code).apply()
+                                            languageMenuExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
-                    Switch(
-                        checked = isDarkTheme,
-                        onCheckedChange = onThemeChange
-                    )
+                    Text("Español · English · עברית", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
-            SettingsSectionTitle("TU CUENTA", "Accesos a las herramientas de tu cuenta.")
-            PreferenceRow(
-                icon = Icons.Default.Person,
-                title = "Perfil profesional",
-                subtitle = "Tu presentación y solicitud de proveedor",
-                onClick = onProfile
-            )
-            PreferenceRow(
-                icon = Icons.Default.Notifications,
-                title = "Notificaciones",
-                subtitle = "Consulta avisos y actividad reciente",
-                onClick = onNotifications
-            )
+            SettingsSectionTitle(WorknowI18n.text("appearance"), WorknowI18n.text("appearance_subtitle"))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    PreferenceIcon(if (isDarkTheme) Icons.Default.DarkMode else Icons.Default.LightMode)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(WorknowI18n.text("dark_theme"), fontWeight = FontWeight.Bold)
+                        Text(WorknowI18n.text(if (isDarkTheme) "dark_on" else "dark_off"),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = isDarkTheme, onCheckedChange = onThemeChange)
+                }
+            }
 
-            PreferenceRow(
-                icon = Icons.Default.ReceiptLong,
-                title = "Pagos e historial",
-                subtitle = "Consulta el estado y los importes de tus pagos",
-                onClick = onPayments
-            )
-
-            PreferenceRow(
-                icon = Icons.Default.LocationOn,
-                title = "Área pública de servicio",
-                subtitle = "Controla si tu zona aproximada aparece en el mapa",
-                onClick = onServiceArea
-            )
+            SettingsSectionTitle(WorknowI18n.text("account"), WorknowI18n.text("account_subtitle"))
+            PreferenceRow(Icons.Default.Person, WorknowI18n.text("professional_profile"), WorknowI18n.text("profile_subtitle"), onProfile)
+            PreferenceRow(Icons.Default.Notifications, WorknowI18n.text("notifications"), WorknowI18n.text("notifications_subtitle"), onNotifications)
+            PreferenceRow(Icons.Default.ReceiptLong, WorknowI18n.text("payments"), WorknowI18n.text("payments_subtitle"), onPayments)
+            PreferenceRow(Icons.Default.LocationOn, WorknowI18n.text("service_area"), WorknowI18n.text("service_area_subtitle"), onServiceArea)
 
             if (showAdmin) {
-                SettingsSectionTitle("ADMINISTRACIÓN", "Herramientas privadas para gestionar WORKNOW Perú.")
-                PreferenceRow(
-                    icon = Icons.Default.AdminPanelSettings,
-                    title = "Panel de administración",
-                    subtitle = "Profesionales, solicitudes, verificaciones y disputas",
-                    onClick = onAdmin
-                )
+                SettingsSectionTitle(WorknowI18n.text("administration"), WorknowI18n.text("admin_subtitle"))
+                PreferenceRow(Icons.Default.AdminPanelSettings, WorknowI18n.text("admin_panel"),
+                    WorknowI18n.text("admin_panel_subtitle"), onAdmin)
             }
 
             Surface(
@@ -161,32 +153,29 @@ fun SettingsScreen(
                 shape = RoundedCornerShape(WorknowTokens.RadiusControl),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .65f)
             ) {
-                Row(
-                    Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(11.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Icon(
-                        Icons.Default.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(19.dp)
-                    )
-                    Text(
-                        "Tu preferencia de tema se guarda en este dispositivo y se aplica al volver a abrir la aplicación.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(11.dp), verticalAlignment = Alignment.Top) {
+                    Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(19.dp))
+                    Text(WorknowI18n.text("preference_saved"), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
-            Text(
-                "WORKNOW Perú",
-                modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 12.dp),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
+            OutlinedButton(
+                onClick = onSignOut,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(WorknowTokens.RadiusControl),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            ) {
+                Icon(Icons.Default.Logout, contentDescription = null)
+                Spacer(Modifier.width(9.dp))
+                Text("Cerrar sesión", fontWeight = FontWeight.Bold)
+            }
+
+            Text("WORKNOW Perú", modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 12.dp),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
@@ -194,33 +183,17 @@ fun SettingsScreen(
 @Composable
 private fun SettingsSectionTitle(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 1.sp
-        )
-        Text(
-            subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
 private fun PreferenceIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Surface(
-        color = MaterialTheme.colorScheme.primaryContainer,
-        shape = RoundedCornerShape(14.dp)
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(11.dp).size(22.dp)
-        )
+    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp)) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(11.dp).size(22.dp))
     }
 }
 
@@ -231,31 +204,16 @@ private fun PreferenceRow(
     subtitle: String,
     onClick: () -> Unit
 ) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(17.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Row(Modifier.fillMaxWidth().padding(17.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             PreferenceIcon(icon)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, fontWeight = FontWeight.Bold)
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Icon(
-                Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

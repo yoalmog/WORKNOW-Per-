@@ -25,6 +25,9 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,6 +43,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.ui.theme.WorknowTheme
+import com.worknow.peru.i18n.WorknowI18n
+import com.worknow.peru.i18n.WorknowLanguage
 import com.worknow.peru.ui.home.HomeScreen
 import com.worknow.peru.ui.settings.SettingsScreen
 import com.worknow.peru.ui.category.CategoryScreen
@@ -64,16 +69,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         oauthCallbackUri = intent?.data
-        darkThemeEnabled = getSharedPreferences("worknow_preferences", MODE_PRIVATE).getBoolean("dark_theme", false)
+        val preferences = getSharedPreferences("worknow_preferences", MODE_PRIVATE)
+        darkThemeEnabled = preferences.getBoolean("dark_theme", false)
+        WorknowI18n.language.value = WorknowLanguage.fromCode(preferences.getString("app_language", "es"))
         setContent {
+            val direction = if (WorknowI18n.language.value == WorknowLanguage.HEBREW) LayoutDirection.Rtl else LayoutDirection.Ltr
             WorknowTheme(darkTheme = darkThemeEnabled) {
-                WorknowApp(
-                    isDarkTheme = darkThemeEnabled,
-                    onThemeChange = { enabled ->
-                        darkThemeEnabled = enabled
-                        getSharedPreferences("worknow_preferences", MODE_PRIVATE).edit().putBoolean("dark_theme", enabled).apply()
-                    }
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    WorknowApp(
+                        isDarkTheme = darkThemeEnabled,
+                        onThemeChange = { enabled ->
+                            darkThemeEnabled = enabled
+                            preferences.edit().putBoolean("dark_theme", enabled).apply()
+                        }
+                    )
+                }
             }
         }
     }
@@ -114,6 +124,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     val nav = rememberNavController()
     val context = LocalContext.current
     val auth = remember(context) { SupabaseAuth(context.applicationContext) }
+    val appScope = rememberCoroutineScope()
     val activity = context as? MainActivity
     var oauthError by remember { mutableStateOf<String?>(null) }
     var selectedProvider by remember { mutableStateOf<SupabaseAuth.ProviderResult?>(null) }
@@ -216,7 +227,20 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 onServiceArea = { nav.navigate(Routes.ProviderServiceArea) },
                 onPayments = { nav.navigate(Routes.Payments) },
                 onAdmin = { nav.navigate(Routes.Admin) },
-                showAdmin = showAdmin
+                showAdmin = showAdmin,
+                onSignOut = {
+                    appScope.launch {
+                        try {
+                            auth.signOut()
+                            nav.navigate(Routes.Welcome) {
+                                popUpTo(Routes.Home) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        } catch (e: Exception) {
+                            android.util.Log.e("WORKNOW", "Sign out failed from Settings.", e)
+                        }
+                    }
+                }
             )
         }
         composable(Routes.Categories) { CategoryScreen(auth = auth, onBack = { nav.popBackStack() }, onSelect = { category -> selectedCategoryQuery = category; nav.navigate(Routes.ProviderSearch) }) }

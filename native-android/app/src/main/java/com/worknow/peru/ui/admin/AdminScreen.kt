@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.worknow.peru.auth.SupabaseAuth
 import kotlinx.coroutines.launch
 
@@ -65,7 +66,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 title = {
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text("WORKNOW Perú", color = Color.White, fontWeight = FontWeight.ExtraBold)
-                        Text("PANEL DE ADMINISTRACIÓN", color = Color(0xFFBCE4E0), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.1f)
+                        Text("PANEL DE ADMINISTRACIÓN", color = Color(0xFFBCE4E0), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.1.sp)
                     }
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Volver", tint = Color.White) } },

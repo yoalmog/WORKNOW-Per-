@@ -71,6 +71,36 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             if (loading) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
             error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
             notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Resumen operativo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AdminMetricCard("Solicitudes", applications.size.toString(), "Pendientes", Modifier.weight(1f))
+                        AdminMetricCard("Profesionales", providers.size.toString(), "Registrados", Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AdminMetricCard("Disputas", disputes.count { it.status != "resolved" && it.status != "closed" }.toString(), "Por atender", Modifier.weight(1f))
+                        AdminMetricCard("Documentos", documents.size.toString(), "Recibidos", Modifier.weight(1f))
+                    }
+                    Text("Actualizado al consultar el servidor. Los contadores reflejan los registros disponibles para administración.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("Acciones prioritarias", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            when {
+                                applications.isNotEmpty() -> "Hay ${applications.size} solicitudes profesionales esperando revisión."
+                                disputes.any { it.status != "resolved" && it.status != "closed" } -> "Hay disputas abiertas que requieren seguimiento."
+                                documents.any { it.verificationState == "pending" } -> "Hay documentos pendientes de verificación."
+                                else -> "No hay tareas pendientes en las colas actuales. Usa Actualizar para consultar los últimos datos."
+                            },
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            }
             item { Text("Solicitudes pendientes · ${applications.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
             if (!loading && applications.isEmpty()) item { Text("No hay solicitudes pendientes.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             items(applications, key = { it.id }) { application ->
@@ -152,15 +182,15 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         Text("${dispute.reason} · ${dispute.status}", fontWeight = FontWeight.Bold)
                         Text("Booking: ${dispute.bookingId.take(8)} · ${dispute.createdAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(dispute.description.ifBlank { "Sin descripción" }, style = MaterialTheme.typography.bodySmall)
-                        if (dispute.status != "resolved" && dispute.status != "rejected") {
+                        if (dispute.status != "resolved" && dispute.status != "closed") {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (dispute.status != "investigating") OutlinedButton(
+                                if (dispute.status != "under_review") OutlinedButton(
                                     enabled = workingId == null,
                                     onClick = {
                                         scope.launch {
                                             workingId = dispute.id
                                             try {
-                                                auth.updateAdminDispute(dispute.id, "investigating")
+                                                auth.updateAdminDispute(dispute.id, "under_review")
                                                 notice = "Disputa marcada para revisión."
                                                 refresh()
                                             } catch (e: Exception) { error = e.message }
@@ -188,7 +218,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                                         scope.launch {
                                             workingId = dispute.id
                                             try {
-                                                auth.updateAdminDispute(dispute.id, "rejected")
+                                                auth.updateAdminDispute(dispute.id, "closed")
                                                 notice = "Disputa rechazada."
                                                 refresh()
                                             } catch (e: Exception) { error = e.message }
@@ -202,6 +232,17 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                 }
             }
             item { Text("Los pagos permanecen fuera de este panel nativo hasta validar conciliación y permisos de lectura.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+}
+
+@Composable
+private fun AdminMetricCard(title: String, value: String, caption: String, modifier: Modifier = Modifier) {
+    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+            Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

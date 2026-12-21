@@ -104,15 +104,15 @@ fun HomeScreen(
                         Modifier.fillMaxWidth(.88f).align(Alignment.CenterStart).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Surface(color = Color.White.copy(alpha = .16f), shape = RoundedCornerShape(50)) {
+                        Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .16f), shape = RoundedCornerShape(50)) {
                             Text("SERVICIOS LOCALES · CONFIANZA REAL", Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                                style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
                         }
                         Text("Encuentra el\nprofesional ideal", style = MaterialTheme.typography.headlineLarge,
-                            color = Color.White, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
+                            color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
                         Text("Soluciones para tu hogar y negocio.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .88f))
                         Button(onClick = onExplore, shape = RoundedCornerShape(50),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.primary)) {
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimary, contentColor = MaterialTheme.colorScheme.primary)) {
                             Text("Buscar profesionales", fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(5.dp)); Icon(Icons.Default.ArrowForward, null, modifier = Modifier.size(17.dp))
                         }

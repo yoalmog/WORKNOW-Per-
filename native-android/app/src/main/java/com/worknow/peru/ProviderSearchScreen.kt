@@ -156,18 +156,6 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                     NativeProviderMap(Modifier.fillMaxWidth().height(520.dp), serviceAreas.filter { area -> providers.any { it.userId == area.providerId } }, providers, onProviderClick)
                 }
             }
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(selected = showMap, onClick = { showMap = true },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2), icon = { Icon(Icons.Default.Map, null) }) { Text("Mapa") }
-                SegmentedButton(selected = !showMap, onClick = { showMap = false },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2), icon = { Icon(Icons.Default.ViewList, null) }) { Text("Lista") }
-            }
-            if (showMap) {
-                Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.fillMaxWidth()) {
-                    NativeProviderMap(Modifier.fillMaxWidth().height(235.dp), serviceAreas.filter { area -> providers.any { it.userId == area.providerId } }, providers, onProviderClick)
-                }
-            }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("Profesionales disponibles", style = MaterialTheme.typography.titleLarge,

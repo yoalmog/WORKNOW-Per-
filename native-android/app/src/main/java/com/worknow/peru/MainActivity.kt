@@ -53,6 +53,7 @@ import com.worknow.peru.ui.payments.PaymentHistoryScreen
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {

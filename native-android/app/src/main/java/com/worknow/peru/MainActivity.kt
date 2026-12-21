@@ -905,6 +905,7 @@ private fun CreateJobScreen(
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val scheme = MaterialTheme.colorScheme
 
     LaunchedEffect(Unit) {
         try {
@@ -923,7 +924,7 @@ private fun CreateJobScreen(
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                title = { Text("Crear solicitud", fontWeight = FontWeight.ExtraBold) },
+                title = { Text("Publicar trabajo", fontWeight = FontWeight.ExtraBold) },
                 navigationIcon = { TextButton(onClick = onBack, enabled = !submitting) { Text("← Volver") } }
             )
         }
@@ -935,24 +936,31 @@ private fun CreateJobScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(26.dp),
-                color = Color(0xFF006161)
+                color = scheme.primary
             ) {
-                Column(Modifier.padding(horizontal = 22.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Surface(color = Color.White.copy(alpha = .14f), shape = RoundedCornerShape(30.dp)) {
+                Column(
+                    Modifier.fillMaxWidth().background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(scheme.primary, scheme.primaryContainer)
+                        )
+                    ).padding(horizontal = 22.dp, vertical = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Surface(color = scheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(30.dp)) {
                         Text("WORKNOW  /  NUEVO TRABAJO", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            color = scheme.onPrimary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     }
                     Text("Publica tu trabajo", style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Black, color = Color.White)
+                        fontWeight = FontWeight.Black, color = scheme.onPrimary)
                     Text("Cuéntanos qué necesitas y conecta con profesionales verificados cerca de ti.",
-                        style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD7EFEB))
+                        style = MaterialTheme.typography.bodyMedium, color = scheme.onPrimary.copy(alpha = .86f))
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
                         repeat(3) { index ->
-                            Surface(Modifier.weight(1f).height(4.dp), color = if(index==0) Color.White else Color.White.copy(alpha=.28f), shape=RoundedCornerShape(10.dp)) {}
+                            Surface(Modifier.weight(1f).height(4.dp), color = if(index==0) scheme.onPrimary else scheme.onPrimary.copy(alpha=.28f), shape=RoundedCornerShape(10.dp)) {}
                         }
                     }
                     Text("PASO 1 DE 3 · DETALLES DEL SERVICIO", style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFBDE5DF), fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
+                        color = scheme.onPrimary.copy(alpha = .78f), fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

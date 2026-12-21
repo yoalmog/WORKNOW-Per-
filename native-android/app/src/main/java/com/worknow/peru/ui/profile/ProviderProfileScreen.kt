@@ -1,5 +1,9 @@
 package com.worknow.peru.ui.profile
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +38,8 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
     var reviews by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.ProviderReview>>(emptyList()) }
     var reviewable by remember(provider.userId) { mutableStateOf<List<SupabaseAuth.ReviewableBooking>>(emptyList()) }
     var selectedRating by remember(provider.userId) { mutableStateOf(5) }
+    var selectedBookingId by remember(provider.userId) { mutableStateOf<String?>(null) }
+    var selectedPhoto by remember(provider.userId) { mutableStateOf<Uri?>(null) }
     var reviewComment by remember(provider.userId) { mutableStateOf("") }
     var reviewBusy by remember(provider.userId) { mutableStateOf(false) }
     var reviewMessage by remember(provider.userId) { mutableStateOf<String?>(null) }
@@ -41,12 +47,14 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
     suspend fun refreshReviews() {
         reviews = runCatching { auth.providerReviews(provider.userId) }.getOrDefault(emptyList())
         reviewable = runCatching { auth.reviewableBookings(provider.userId) }.getOrDefault(emptyList())
+        if (selectedBookingId !in reviewable.map { it.bookingId }) selectedBookingId = reviewable.firstOrNull()?.bookingId
     }
     LaunchedEffect(provider.userId) {
         portfolio = runCatching { auth.providerPortfolio(provider.userId) }.getOrDefault(emptyList())
         refreshReviews()
     }
     val reviewScope = androidx.compose.runtime.rememberCoroutineScope()
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> selectedPhoto = uri }
     val scheme = MaterialTheme.colorScheme
     Scaffold(
         containerColor = scheme.background,
@@ -179,6 +187,10 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                                         style = MaterialTheme.typography.labelSmall)
                                 }
                                 if (review.comment.isNotBlank()) Text(review.comment, color = scheme.onSurface)
+                                review.photoUrl?.let { url ->
+                                    AsyncImage(model = url, contentDescription = "Foto adjunta a la reseña",
+                                        modifier = Modifier.fillMaxWidth().height(180.dp), contentScale = ContentScale.Crop)
+                                }
                             }
                             HorizontalDivider(color = scheme.outlineVariant)
                         }
@@ -186,6 +198,35 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                     if (reviewable.isNotEmpty()) {
                         Text("Califica tu trabajo", color = scheme.onSurface,
                             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        var bookingMenuExpanded by remember(provider.userId) { mutableStateOf(false) }
+                        ExposedDropdownMenuBox(
+                            expanded = bookingMenuExpanded,
+                            onExpandedChange = { bookingMenuExpanded = !bookingMenuExpanded }
+                        ) {
+                            OutlinedTextField(
+                                value = reviewable.firstOrNull { it.bookingId == selectedBookingId }?.completedAt?.take(10)
+                                    ?.let { "Trabajo completado · $it" } ?: "Selecciona un trabajo completado",
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Trabajo para calificar") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = bookingMenuExpanded) },
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(
+                                expanded = bookingMenuExpanded,
+                                onDismissRequest = { bookingMenuExpanded = false }
+                            ) {
+                                reviewable.forEach { booking ->
+                                    DropdownMenuItem(
+                                        text = { Text("Trabajo completado · ${booking.completedAt?.take(10) ?: booking.bookingId.take(8)}") },
+                                        onClick = {
+                                            selectedBookingId = booking.bookingId
+                                            bookingMenuExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             (1..5).forEach { value ->
                                 IconButton(onClick = { selectedRating = value }) {
@@ -202,6 +243,21 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                             minLines = 3,
                             maxLines = 5
                         )
+                        OutlinedButton(
+                            onClick = {
+                                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (selectedPhoto == null) "ADJUNTAR FOTO (OPCIONAL)" else "CAMBIAR FOTO")
+                        }
+                        selectedPhoto?.let { uri ->
+                            AsyncImage(model = uri, contentDescription = "Vista previa de la foto de reseña",
+                                modifier = Modifier.fillMaxWidth().height(180.dp), contentScale = ContentScale.Crop)
+                            TextButton(onClick = { selectedPhoto = null }) { Text("Quitar foto") }
+                        }
+                        Text("JPG, PNG o WEBP · Máximo 5 MB", color = scheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall)
                         reviewError?.let { Text(it, color = scheme.error, style = MaterialTheme.typography.bodySmall) }
                         reviewMessage?.let { Text(it, color = scheme.primary, style = MaterialTheme.typography.bodySmall) }
                         Button(
@@ -209,12 +265,14 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                                 reviewBusy = true
                                 reviewError = null
                                 reviewMessage = null
-                                val bookingId = reviewable.first().bookingId
+                                val bookingId = selectedBookingId ?: reviewable.first().bookingId
                                 reviewScope.launch {
                                     try {
-                                        auth.submitProviderReview(provider.userId, bookingId, selectedRating, reviewComment)
+                                        val uploadedPhotoPath = selectedPhoto?.let { auth.uploadReviewPhoto(bookingId, it) }
+                                        auth.submitProviderReview(provider.userId, bookingId, selectedRating, reviewComment, uploadedPhotoPath)
                                         reviewMessage = "¡Gracias! Tu reseña verificada fue publicada."
                                         reviewComment = ""
+                                        selectedPhoto = null
                                         selectedRating = 5
                                         refreshReviews()
                                     } catch (e: Exception) {

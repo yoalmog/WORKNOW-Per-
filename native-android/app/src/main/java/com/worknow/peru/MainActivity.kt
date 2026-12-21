@@ -450,7 +450,7 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
                         style = MaterialTheme.typography.bodyLarge, color = Color(0xFFD4E1E5))
                 }
             }
-            Surface(color = Color.White, shape = RoundedCornerShape(22.dp),
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = RoundedCornerShape(22.dp),
                 modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Text(if (isSignUp) "Crear cuenta" else "Iniciar sesión",

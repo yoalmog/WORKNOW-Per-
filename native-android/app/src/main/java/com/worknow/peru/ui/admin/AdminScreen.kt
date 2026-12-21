@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,6 +29,14 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     var workingId by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var selectedSection by remember { mutableStateOf("Resumen") }
+    var searchQuery by remember { mutableStateOf("") }
+    val sections = listOf("Resumen", "Solicitudes", "Profesionales", "Documentos", "Disputas")
+    val normalizedQuery = searchQuery.trim().lowercase()
+    val visibleApplications = applications.filter { normalizedQuery.isBlank() || listOf(it.headline, it.bio, it.providerId, it.status).any { value -> value.lowercase().contains(normalizedQuery) } }
+    val visibleProviders = providers.filter { normalizedQuery.isBlank() || listOf(it.displayName, it.headline, it.userId, it.approvalState).any { value -> value.lowercase().contains(normalizedQuery) } }
+    val visibleDocuments = documents.filter { normalizedQuery.isBlank() || listOf(it.documentType, it.providerId, it.verificationState).any { value -> value.lowercase().contains(normalizedQuery) } }
+    val visibleDisputes = disputes.filter { normalizedQuery.isBlank() || listOf(it.reason, it.description, it.bookingId, it.status).any { value -> value.lowercase().contains(normalizedQuery) } }
 
     fun refresh() {
         scope.launch {
@@ -60,11 +69,19 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             contentPadding = PaddingValues(WorknowTokens.ScreenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item {
-                Card {
-                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Centro de confianza y operaciones", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("La autorización se comprueba con user_roles y Supabase RLS. Las operaciones sensibles se ejecutan mediante RPC del servidor.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (selectedSection == "Resumen") item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("WORKNOW · CONTROL CENTER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        Text("Centro de operaciones", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                        Text("Supervisa solicitudes, profesionales, documentación e incidencias desde un único lugar.", style = MaterialTheme.typography.bodyMedium)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface) {
+                                Text(if (loading) " Sincronizando " else " Conectado · datos de Supabase ", modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), style = MaterialTheme.typography.labelSmall)
+                            }
+                            Spacer(Modifier.weight(1f))
+                            TextButton(onClick = { refresh() }, enabled = !loading) { Text("Sincronizar") }
+                        }
                     }
                 }
             }
@@ -72,6 +89,14 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
             notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }
             item {
+                OutlinedTextField(value = searchQuery, onValueChange = { searchQuery = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }, placeholder = { Text("Buscar por nombre, ID, estado o descripción") })
+            }
+            item {
+                ScrollableTabRow(selectedTabIndex = sections.indexOf(selectedSection).coerceAtLeast(0), edgePadding = 0.dp) {
+                    sections.forEach { section -> Tab(selected = selectedSection == section, onClick = { selectedSection = section }, text = { Text(section) }) }
+                }
+            }
+            if (selectedSection == "Resumen") item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Resumen operativo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -101,9 +126,9 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     }
                 }
             }
-            item { Text("Solicitudes pendientes · ${applications.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-            if (!loading && applications.isEmpty()) item { Text("No hay solicitudes pendientes.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            items(applications, key = { it.id }) { application ->
+            if (selectedSection == "Solicitudes") item { Text("Solicitudes pendientes · ${visibleApplications.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            if (selectedSection == "Solicitudes" && !loading && visibleApplications.isEmpty()) item { AdminEmptyState("Bandeja despejada", "No hay solicitudes que coincidan con la búsqueda.") }
+            if (selectedSection == "Solicitudes") items(visibleApplications, key = { it.id }) { application ->
                 Card {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(application.headline.ifBlank { "Solicitud profesional" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -136,9 +161,9 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     }
                 }
             }
-            item { Text("Verificación de profesionales · ${providers.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-            if (!loading && providers.isEmpty()) item { Text("Aún no hay perfiles profesionales registrados.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            items(providers, key = { it.userId }) { provider ->
+            if (selectedSection == "Profesionales") item { Text("Directorio de profesionales · ${visibleProviders.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            if (selectedSection == "Profesionales" && !loading && visibleProviders.isEmpty()) item { AdminEmptyState("Sin resultados", "No hay profesionales que coincidan con la búsqueda.") }
+            if (selectedSection == "Profesionales") items(visibleProviders, key = { it.userId }) { provider ->
                 Card {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(provider.displayName.ifBlank { "Profesional ${provider.userId.take(8)}" }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -164,21 +189,38 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     }
                 }
             }
-            item { Text("Documentos de profesionales · ${documents.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-            if (!loading && documents.isEmpty()) item { Text("No hay documentos enviados.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            items(documents, key = { "document-${it.id}" }) { document ->
+            if (selectedSection == "Documentos") item { Text("Centro de verificación documental · ${visibleDocuments.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            if (selectedSection == "Documentos" && !loading && visibleDocuments.isEmpty()) item { AdminEmptyState("Sin documentos", "No hay documentos que coincidan con la búsqueda.") }
+            if (selectedSection == "Documentos") items(visibleDocuments, key = { "document-${it.id}" }) { document ->
                 Card {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(document.documentType.ifBlank { "Documento profesional" }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         Text("Profesional: ${document.providerId.take(8)} · ${document.createdAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("Estado: ${document.verificationState}", style = MaterialTheme.typography.bodySmall)
-                        Text("La revisión del archivo requiere un visor privado y auditado; por ahora esta lista es de solo lectura.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (document.verificationState != "approved") Button(enabled = workingId == null, onClick = {
+                                scope.launch {
+                                    workingId = document.id
+                                    try { auth.reviewProviderDocument(document.id, "approved"); notice = "Documento aprobado."; refresh() }
+                                    catch (e: Exception) { error = e.message ?: "No se pudo aprobar el documento." }
+                                    finally { workingId = null }
+                                }
+                            }) { Text(if (workingId == document.id) "Procesando…" else "Aprobar") }
+                            if (document.verificationState != "rejected") OutlinedButton(enabled = workingId == null, onClick = {
+                                scope.launch {
+                                    workingId = document.id
+                                    try { auth.reviewProviderDocument(document.id, "rejected"); notice = "Documento rechazado."; refresh() }
+                                    catch (e: Exception) { error = e.message ?: "No se pudo rechazar el documento." }
+                                    finally { workingId = null }
+                                }
+                            }) { Text("Rechazar") }
+                        }
                     }
                 }
             }
-            item { Text("Disputas y reportes · ${disputes.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-            if (!loading && disputes.isEmpty()) item { Text("No hay disputas ni reportes registrados.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            items(disputes, key = { it.id }) { dispute ->
+            if (selectedSection == "Disputas") item { Text("Gestión de incidencias · ${visibleDisputes.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            if (selectedSection == "Disputas" && !loading && visibleDisputes.isEmpty()) item { AdminEmptyState("Sin incidencias", "No hay disputas que coincidan con la búsqueda.") }
+            if (selectedSection == "Disputas") items(visibleDisputes, key = { it.id }) { dispute ->
                 Card {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("${dispute.reason} · ${dispute.status}", fontWeight = FontWeight.Bold)
@@ -233,7 +275,15 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     }
                 }
             }
-            item { Text("Los pagos permanecen fuera de este panel nativo hasta validar conciliación y permisos de lectura.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (selectedSection == "Resumen") item {
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Seguridad y trazabilidad", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("El acceso administrativo se valida en el servidor. Las decisiones sensibles se ejecutan mediante funciones RPC protegidas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Los pagos siguen siendo exclusivamente en efectivo y no se modifican desde este panel.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
         }
     }
 }
@@ -245,6 +295,17 @@ private fun AdminMetricCard(title: String, value: String, caption: String, modif
             Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
             Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+ 
+@Composable
+private fun AdminEmptyState(title: String, description: String) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

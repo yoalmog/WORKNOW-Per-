@@ -74,8 +74,8 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
             verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
             Card(
-                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                colors = CardDefaults.cardColors(containerColor = scheme.surface),
+                shape = RoundedCornerShape(26.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF006161)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -83,7 +83,7 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Surface(shape = CircleShape, color = scheme.primaryContainer, modifier = Modifier.size(116.dp)) {
+                    Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(116.dp)) {
                         if (provider.avatarUrl != null) {
                             AsyncImage(
                                 model = provider.avatarUrl,
@@ -95,15 +95,15 @@ fun ProviderProfileScreen(provider: SupabaseAuth.ProviderResult, auth: SupabaseA
                             Icon(Icons.Default.Verified, null, tint = scheme.primary, modifier = Modifier.padding(30.dp))
                         }
                     }
-                    Text(provider.displayName, color = scheme.onSurface,
+                    Text(provider.displayName, color = Color.White,
                         style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         Icon(Icons.Default.Verified, null, tint = scheme.primary, modifier = Modifier.size(17.dp))
-                        Text("Profesional verificado", color = scheme.primary, fontWeight = FontWeight.Bold)
+                        Text("Profesional verificado", color = Color(0xFFC2FFFD), fontWeight = FontWeight.Bold)
                     }
-                    Text(provider.headline, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+                    Text(provider.headline, color = Color(0xFFE0F4F1), style = MaterialTheme.typography.titleMedium)
                     Text("★ $displayedRating  ·  $displayedReviewCount reseñas",
-                        color = Color(0xFFE7A928), fontWeight = FontWeight.Bold)
+                        color = Color(0xFFFFD166), fontWeight = FontWeight.Bold)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {

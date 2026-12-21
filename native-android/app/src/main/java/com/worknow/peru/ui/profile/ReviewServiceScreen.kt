@@ -89,8 +89,8 @@ fun ReviewServiceScreen(
                             else Box(contentAlignment = Alignment.Center) { Text(provider.displayName.take(1).uppercase(), color = scheme.onPrimaryContainer, fontWeight = FontWeight.Bold) }
                         }
                         Column {
-                            Text(provider.displayName, color = Color.White, fontWeight = FontWeight.Bold)
-                            Text(provider.headline, color = Color(0xFFBDE5DF), style = MaterialTheme.typography.bodySmall)
+                            Text(provider.displayName, color = scheme.onPrimary, fontWeight = FontWeight.Bold)
+                            Text(provider.headline, color = scheme.onPrimary.copy(alpha = .78f), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

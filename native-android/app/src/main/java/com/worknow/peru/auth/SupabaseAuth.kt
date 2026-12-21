@@ -351,7 +351,7 @@ class SupabaseAuth(context: Context) {
                 .put("reviewed_user_id", providerId)
                 .put("rating", rating)
                 .put("comment", comment.trim().ifBlank { JSONObject.NULL })
-                .put("photo_path", photoPath?.let { org.json.JSONObject.quote(it) }?.let { org.json.JSONArray("[$it]").getString(0) } ?: JSONObject.NULL),
+                .put("photo_path", photoPath ?: JSONObject.NULL),
             session.accessToken
         )
     }

@@ -941,7 +941,7 @@ private fun CreateJobScreen(
                 Column(
                     Modifier.fillMaxWidth().background(
                         androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(scheme.primary, scheme.primaryContainer)
+                            listOf(scheme.primary, scheme.primary.copy(alpha = .88f))
                         )
                     ).padding(horizontal = 22.dp, vertical = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)

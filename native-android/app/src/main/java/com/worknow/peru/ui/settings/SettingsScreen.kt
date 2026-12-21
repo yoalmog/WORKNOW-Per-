@@ -25,7 +25,8 @@ fun SettingsScreen(
     onProfile: () -> Unit = {},
     onServiceArea: () -> Unit = {},
     onPayments: () -> Unit = {},
-    onAdmin: () -> Unit = {}
+    onAdmin: () -> Unit = {},
+    showAdmin: Boolean = false
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -144,6 +145,16 @@ fun SettingsScreen(
                 subtitle = "Controla si tu zona aproximada aparece en el mapa",
                 onClick = onServiceArea
             )
+
+            if (showAdmin) {
+                SettingsSectionTitle("ADMINISTRACIÓN", "Herramientas privadas para gestionar WORKNOW Perú.")
+                PreferenceRow(
+                    icon = Icons.Default.AdminPanelSettings,
+                    title = "Panel de administración",
+                    subtitle = "Profesionales, solicitudes, verificaciones y disputas",
+                    onClick = onAdmin
+                )
+            }
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),

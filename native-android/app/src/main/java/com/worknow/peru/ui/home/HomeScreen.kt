@@ -94,7 +94,7 @@ fun HomeScreen(
             ) {
                 Box(Modifier.fillMaxWidth().height(252.dp)) {
                     AsyncImage(
-                        model = "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1200&h=700&fit=crop",
+                        model = "https://lh3.googleusercontent.com/aida/ALJJyrBoY4XQE0hY7yMBwIEJlHs9d5E8Meh4pHa6I7nSK3RZnS8xjdnDWCVP3a2gTdT5eoaDOO6-7skA6uPNXI3wOZjANIEAz6Zmrgycxn26LuaOS1MqfXcyB1Wqsi-cbzG4uIB-2FgU3_0nNQkjN4wvGb9NnIMt2dDlzDNMXXuKEqHyfl4qiLRK-LABgD_YwEa08-IumhSa6t9K_1Q1P_OhxnqHrLQrbpDOoz3Xp13Q0dhlqTcpS4z29D4kxi7p",
                         contentDescription = "Profesional trabajando en una obra",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop

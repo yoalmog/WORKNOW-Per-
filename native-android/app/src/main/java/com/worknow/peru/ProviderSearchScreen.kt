@@ -2,11 +2,11 @@ package com.worknow.peru
 
 import android.os.Bundle
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.ViewList
@@ -137,8 +137,7 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                     listOf("Mapa", "Lista").forEachIndexed { index, label ->
                         val selected = if (index == 0) showMap else !showMap
                         Surface(
-                            onClick = { showMap = index == 0 },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).clickable { showMap = index == 0 },
                             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
                             shape = RoundedCornerShape(50),
                             shadowElevation = if (selected) 2.dp else 0.dp

@@ -92,8 +92,8 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 title = {
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("Encuentra expertos", fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-                        Text("PROFESIONALES VERIFICADOS", style = MaterialTheme.typography.labelSmall,
+                        Text("Buscar profesionales", fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                        Text("ENCUENTRA TALENTO CERCA DE TI", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = .7.sp)
                     }
                 },
@@ -106,43 +106,31 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Surface(color = MaterialTheme.colorScheme.secondary, shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(WorknowTokens.CardPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("El profesional correcto,\na un paso de distancia.",
-                        style = MaterialTheme.typography.headlineSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
-                        color = androidx.compose.ui.graphics.Color.White)
-                    Text("Busca por oficio, especialidad o nombre.",
-                        color = androidx.compose.ui.graphics.Color(0xFFD4E1E5), style = MaterialTheme.typography.bodyMedium)
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text("¿Qué servicio necesitas?") },
-                        placeholder = { Text("Electricista, plomero, limpieza…") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                            imeAction = androidx.compose.ui.text.input.ImeAction.Search
-                        ),
-                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { runSearch() }),
-                        shape = MaterialTheme.shapes.large,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                        )
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("¿Qué servicio necesitas?") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = { IconButton(onClick = { runSearch() }, enabled = query.trim().length >= 2 && !loading) { Icon(Icons.Default.Search, "Buscar") } },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { runSearch() }),
+                shape = RoundedCornerShape(18.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                )
+            )
+            Text("Explora por oficio", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Electricista", "Plomero", "Carpintero").forEach { category ->
+                    FilterChip(
+                        selected = query.equals(category, ignoreCase = true),
+                        onClick = { query = category; runSearch() },
+                        label = { Text(category) },
+                        leadingIcon = { Icon(Icons.Default.Handyman, null, modifier = Modifier.size(16.dp)) }
                     )
-                    Button(onClick = { runSearch() }, enabled = !loading && query.trim().length >= 2,
-                        modifier = Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.large) {
-                        if (loading) CircularProgressIndicator(Modifier.size(19.dp), strokeWidth = 2.dp)
-                        else {
-                            Icon(Icons.Default.Search, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("BUSCAR PROFESIONALES", fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-                        }
-                    }
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

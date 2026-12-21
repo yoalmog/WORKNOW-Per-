@@ -450,8 +450,15 @@ private fun SignInScreen(auth: SupabaseAuth, onBack: () -> Unit, onAuthenticated
                                     if (result.session != null) onAuthenticated()
                                     else { message = "Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión."; isSignUp = false }
                                 } else { auth.signIn(email, password); onAuthenticated() }
-                            } catch (e: Exception) { error = e.message ?: "No se pudo completar la autenticación." }
-                            finally { busy = false }
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                // Navigation disposes this screen after successful authentication.
+                                // Never render coroutine cancellation as a sign-in failure.
+                                throw cancelled
+                            } catch (e: Exception) {
+                                error = e.message ?: "No se pudo completar la autenticación."
+                            } finally {
+                                if (kotlinx.coroutines.currentCoroutineContext().isActive) busy = false
+                            }
                         }
                     }, enabled = !busy && email.isNotBlank() && password.length >= 8 &&
                         (!isSignUp || fullName.trim().length >= 2),

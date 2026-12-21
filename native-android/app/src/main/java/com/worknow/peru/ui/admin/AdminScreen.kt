@@ -90,11 +90,11 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         Text("Administrador", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         Text("yoalmog@gmail.com", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Surface(color = Color(0xFFDCFCE7), shape = RoundedCornerShape(30.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(30.dp)) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF15803D)))
+                            Box(Modifier.size(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (loading) "Sincronizando" else "Conectado", color = Color(0xFF14532D), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text(if (loading) "Sincronizando" else "Conectado", color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -145,7 +145,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     })
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFE5F1EF)), shape = RoundedCornerShape(18.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Seguridad y pagos", fontWeight = FontWeight.Bold, color = AdminTeal)
                             Text("Las acciones administrativas se validan en el servidor. Los pagos de la plataforma continúan siendo exclusivamente en efectivo.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
@@ -174,7 +174,7 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                             Text(p.displayName.ifBlank { "Profesional ${p.userId.take(8)}" }, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             Text(p.headline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("★ ${"%.1f".format(p.rating)}", color = Color(0xFFB77908), fontWeight = FontWeight.Bold)
+                                Text("★ ${"%.1f".format(p.rating)}", color = WorknowTokens.RatingGold, fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.width(10.dp)); Text("${p.completedJobs} trabajos · ${p.approvalState}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -227,14 +227,14 @@ private fun AdminMetric(title:String, value:String, subtitle:String, icon: andro
 @Composable
 private fun AdminSectionTitle(title:String, subtitle:String) {
     Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-        Text(title, style=MaterialTheme.typography.titleLarge, fontWeight=FontWeight.ExtraBold, color=Color(0xFF182525))
+        Text(title, style=MaterialTheme.typography.titleLarge, fontWeight=FontWeight.ExtraBold, color=MaterialTheme.colorScheme.onSurface)
         Text(subtitle, style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 @Composable
 private fun AdminStatus(value:String) {
-    Surface(color=if(value=="verified" || value=="approved") Color(0xFFDCFCE7) else Color(0xFFFFF3D8), shape=RoundedCornerShape(30.dp)) {
-        Text(value.replace('_',' ').uppercase(), Modifier.padding(horizontal=10.dp,vertical=5.dp), style=MaterialTheme.typography.labelSmall, color=if(value=="verified" || value=="approved") Color(0xFF14532D) else Color(0xFF875A0A), fontWeight=FontWeight.Bold)
+    Surface(color=if(value=="verified" || value=="approved") MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, shape=RoundedCornerShape(30.dp)) {
+        Text(value.replace('_',' ').uppercase(), Modifier.padding(horizontal=10.dp,vertical=5.dp), style=MaterialTheme.typography.labelSmall, color=if(value=="verified" || value=="approved") MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight=FontWeight.Bold)
     }
 }
 @Composable

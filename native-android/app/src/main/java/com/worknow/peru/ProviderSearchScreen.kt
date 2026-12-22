@@ -95,12 +95,15 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 title = {
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("Buscar Profesionales", style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    }
+                    Text("Buscar Profesionales", style = MaterialTheme.typography.titleLarge,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Volver") } },
+                actions = {
+                    IconButton(onClick = { sortMenuExpanded = true }) {
+                        Icon(Icons.Default.Tune, contentDescription = "Ordenar", tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
             )
         }
     ) { padding ->
@@ -115,16 +118,16 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 placeholder = { Text("Buscar por categoría...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 trailingIcon = { IconButton(onClick = { runSearch() }, enabled = query.trim().length >= 2 && !loading) { Icon(Icons.Default.Search, "Buscar") } },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { runSearch() }),
                 shape = RoundedCornerShape(50),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f)
                 )
             )
             Surface(
@@ -149,9 +152,13 @@ internal fun ProviderSearchScreen(auth: SupabaseAuth, onBack: () -> Unit, onProv
                 }
             }
             if (showMap) {
-                Surface(shape = RoundedCornerShape(0.dp), color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth()) {
-                    NativeProviderMap(Modifier.fillMaxWidth().height(520.dp), serviceAreas.filter { area -> providers.any { it.userId == area.providerId } }, providers, onProviderClick)
+                Surface(
+                    shape = RoundedCornerShape(WorknowTokens.RadiusHero),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                    shadowElevation = 2.dp
+                ) {
+                    NativeProviderMap(Modifier.fillMaxWidth().height(420.dp), serviceAreas.filter { area -> providers.any { it.userId == area.providerId } }, providers, onProviderClick)
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

@@ -1,29 +1,65 @@
 :root {
-  --wn-color-canvas: #F5F7F5;
+  --wn-color-canvas: #F6FAF9;
   --wn-color-surface: #FFFFFF;
-  --wn-color-surface-muted: #F0F4F1;
-  --wn-color-ink: #172B24;
-  --wn-color-ink-muted: #53645B;
-  --wn-color-ink-subtle: #65756C;
-  --wn-color-border: #E1E9E3;
-  --wn-color-primary: #087A55;
-  --wn-color-primary-hover: #066747;
-  --wn-color-primary-soft: #E5F4EC;
-  --wn-color-navy: #102C25;
-  --wn-color-accent: #C88A35;
-  --wn-color-danger: #B6423A;
-  --wn-color-info: #315F9D;
-  --wn-radius-xs: 8px;
-  --wn-radius-sm: 11px;
-  --wn-radius-md: 16px;
-  --wn-radius-lg: 22px;
-  --wn-radius-xl: 28px;
+  --wn-color-surface-muted: #F1F4F3;
+  --wn-color-surface-container: #EBEFEE;
+  --wn-color-surface-container-high: #E5E9E8;
+  --wn-color-surface-container-highest: #DFE3E2;
+  --wn-color-ink: #181C1C;
+  --wn-color-ink-muted: #3E4948;
+  --wn-color-ink-subtle: #6E7979;
+  --wn-color-border: #BDC9C8;
+  --wn-color-primary: #006161;
+  --wn-color-primary-hover: #0D7C7B;
+  --wn-color-primary-soft: #C4E6E5;
+  --wn-color-primary-container: #0D7C7B;
+  --wn-color-on-primary-container: #C2FFFD;
+  --wn-color-secondary: #446463;
+  --wn-color-tertiary: #854524;
+  --wn-color-navy: #073F49;
+  --wn-color-accent: #F59E0B;
+  --wn-color-rating-star: #F59E0B;
+  --wn-color-success: #15803D;
+  --wn-color-success-container: #DCFCE7;
+  --wn-color-on-success-container: #14532D;
+  --wn-color-danger: #BA1A1A;
+  --wn-color-danger-container: #FFDAD6;
+  --wn-color-info: #0D7C7B;
+  --wn-radius-xs: 6px;
+  --wn-radius-sm: 10px;
+  --wn-radius-md: 12px;
+  --wn-radius-lg: 16px;
+  --wn-radius-xl: 24px;
+  --wn-radius-pill: 9999px;
   --wn-space-xxs: 4px;
   --wn-space-xs: 8px;
   --wn-space-sm: 12px;
   --wn-space-md: 16px;
-  --wn-space-lg: 22px;
-  --wn-space-xl: 28px;
-  --wn-space-xxl: 36px;
+  --wn-space-lg: 20px;
+  --wn-space-xl: 24px;
+  --wn-space-xxl: 32px;
   --wn-space-xxxl: 48px;
+  --wn-font-display: "Wix Madefor Display", system-ui, -apple-system, sans-serif;
+  --wn-font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wn-font-mono: "Source Code Pro", ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wn-color-canvas: #101414;
+    --wn-color-surface: #181C1C;
+    --wn-color-surface-muted: #1C2020;
+    --wn-color-surface-container: #1C2020;
+    --wn-color-surface-container-high: #262B2B;
+    --wn-color-surface-container-highest: #313635;
+    --wn-color-ink: #DFE3E2;
+    --wn-color-ink-muted: #BDC9C8;
+    --wn-color-ink-subtle: #879392;
+    --wn-color-border: #3E4948;
+    --wn-color-primary: #7BD5D4;
+    --wn-color-primary-hover: #C2FFFD;
+    --wn-color-primary-soft: #2F4E4E;
+    --wn-color-danger: #FFB4AB;
+    --wn-color-danger-container: #93000A;
+  }
 }

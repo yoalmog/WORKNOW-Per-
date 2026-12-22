@@ -66,8 +66,8 @@ fun ProviderProfileScreen(
             Surface(color = scheme.surface, tonalElevation = 3.dp) {
                 Button(
                     onClick = onReviewClick,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp).height(54.dp),
-                    shape = RoundedCornerShape(16.dp)
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp).height(52.dp),
+                    shape = RoundedCornerShape(50)
                 ) {
                     Icon(Icons.Default.Star, contentDescription = null)
                     Spacer(Modifier.width(9.dp))

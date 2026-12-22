@@ -24,6 +24,7 @@ import { signOut } from './src/lib/services/auth';
 import type { Session } from '@supabase/supabase-js';
 import { tokens } from './src/theme/tokens';
 import { getActivePalette, getActiveTheme, setActiveTheme, type ThemeMode } from './src/theme/theme';
+import { SearchProfessionalsScreen, CategoriesScreen, ProfessionalProfileScreen, RateServiceScreen, type DesignPro } from './src/features/design/DesignScreens';
 import { withFonts, setFontsReady } from './src/theme/fonts';
 import { useFonts } from 'expo-font';
 import { WixMadeforDisplay_400Regular, WixMadeforDisplay_500Medium, WixMadeforDisplay_600SemiBold, WixMadeforDisplay_700Bold, WixMadeforDisplay_800ExtraBold } from '@expo-google-fonts/wix-madefor-display';
@@ -31,7 +32,7 @@ import { InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600
 
 type Mode = 'customer' | 'provider' | 'admin';
 type Locale = 'es' | 'en' | 'he';
-type Page = 'home' | 'create' | 'job' | 'profile';
+type Page = 'home' | 'create' | 'job' | 'profile' | 'search' | 'categories' | 'pro' | 'rate';
 type JobStatus =
   | 'searching'
   | 'candidate_pending'
@@ -239,6 +240,7 @@ export default function App() {
   const [providerAvailable, setProviderAvailable] = useState(true);
   const [searchText, setSearchText] = useState('');
   const [toast, setToast] = useState('');
+  const [proId, setProId] = useState<string>(PROVIDERS[0].id);
   const [fieldError, setFieldError] = useState('');
   const [paymentRecorded, setPaymentRecorded] = useState(false);
   const [cashReported, setCashReported] = useState(false);
@@ -599,10 +601,19 @@ export default function App() {
             {job.paymentMethod === 'cash' && mode === 'provider' && !cashReported ? <Text style={styles.paymentHintText}>El cliente todavía no ha informado el pago.</Text> : null}
           </View>
         ) : null}
-        {job.status === 'completed' && paymentRecorded ? <View style={styles.successPanel}><Icon name="circle-check" size={22} color={C.success} /><Text style={styles.successText}>{t('completed')} · {money(job.price)}</Text><Button label={t('newJob')} icon="plus" variant="secondary" onPress={startNewJob} /></View> : null}
+        {job.status === 'completed' && paymentRecorded ? <View style={styles.successPanel}><Icon name="circle-check" size={22} color={C.success} /><Text style={styles.successText}>{t('completed')} · {money(job.price)}</Text><Button label="Calificar servicio" icon="star" onPress={() => setPage('rate')} /><Button label={t('newJob')} icon="plus" variant="secondary" onPress={startNewJob} /></View> : null}
       </View>
     );
   };
+
+  const ZONES = ['San Isidro', 'Miraflores', 'Barranco'];
+  const designPros: DesignPro[] = PROVIDERS.map((pro, index) => ({ id: pro.id, name: pro.name, trade: pro.trade, rating: pro.rating, jobs: pro.jobs, distance: pro.distance, initials: pro.initials, tint: pro.tint, zone: ZONES[index % ZONES.length] }));
+  const selectedPro = designPros.find((pro) => pro.id === proId) ?? designPros[0];
+  const openPro = (id: string) => { setProId(id); setPage('pro'); };
+  const renderSearch = () => <SearchProfessionalsScreen pros={designPros} onBack={() => setPage('home')} onOpenPro={openPro} />;
+  const renderCategories = () => <CategoriesScreen categories={CATEGORIES} onBack={() => setPage('home')} onPick={(name) => { setCategory(name); setPage('create'); }} />;
+  const renderProProfile = () => <ProfessionalProfileScreen pro={selectedPro} onBack={() => setPage('search')} onRequest={startNewJob} />;
+  const renderRate = () => <RateServiceScreen pro={designPros.find((pro) => pro.id === (job?.activeProvider?.id ?? proId)) ?? selectedPro} jobTitle={job?.title ?? 'Servicio completado'} amount={money(job?.price ?? 0)} onBack={() => setPage('job')} onDone={() => setPage('home')} />;
 
   const renderCustomerHome = () => (
     <>
@@ -632,17 +643,17 @@ export default function App() {
       </View>
       <View style={styles.searchFloat}><View style={styles.searchBar}><Icon name="search" size={19} color={C.inkSubtle} /><TextInput accessibilityLabel={t('search')} value={searchText} onChangeText={setSearchText} placeholder={t('search')} placeholderTextColor={C.inkSubtle} style={styles.searchInput} /><View style={styles.locationBadge}><Icon name="map-pin" size={14} color={C.primary} /><Text style={styles.locationBadgeText}>Cusco</Text></View></View></View>
       <View style={styles.quickGrid}>
-        {([{ icon: 'briefcase' as IconName, label: 'Publicar Trabajo', action: startNewJob }, { icon: 'users' as IconName, label: 'Buscar Profesionales', action: () => setSearchText('') }, { icon: 'clipboard' as IconName, label: 'Mis Trabajos', action: () => setPage(job ? 'job' : 'home') }]).map((tile) => (
+        {([{ icon: 'briefcase' as IconName, label: 'Publicar Trabajo', action: startNewJob }, { icon: 'users' as IconName, label: 'Buscar Profesionales', action: () => setPage('search') }, { icon: 'clipboard' as IconName, label: 'Mis Trabajos', action: () => setPage(job ? 'job' : 'home') }]).map((tile) => (
           <Pressable key={tile.label} accessibilityRole="button" accessibilityLabel={tile.label} onPress={tile.action} style={({ pressed }) => [styles.quickTile, pressed && styles.cardPressed]}>
             <View style={styles.quickIcon}><Icon name={tile.icon} size={22} color={C.primary} /></View>
             <Text style={styles.quickLabel}>{tile.label}</Text>
           </Pressable>
         ))}
       </View>
-      <SectionHeading title="Profesionales Destacados" action="Ver todos" onAction={() => setPage('create')} />
+      <SectionHeading title="Profesionales Destacados" action="Ver todos" onAction={() => setPage('search')} />
       <View style={styles.featuredList}>
         {PROVIDERS.map((pro) => (
-          <View key={pro.id} style={styles.featuredCard}>
+          <Pressable key={pro.id} accessibilityRole="button" accessibilityLabel={pro.name} onPress={() => openPro(pro.id)} style={styles.featuredCard}>
             <ProviderAvatar provider={pro} size={56} />
             <View style={styles.featuredBody}>
               <Text style={styles.featuredName}>{pro.name}</Text>
@@ -652,10 +663,10 @@ export default function App() {
                 <View style={styles.availableBadge}><View style={styles.availableDot} /><Text style={styles.availableText}>Disponible</Text></View>
               </View>
             </View>
-          </View>
+          </Pressable>
         ))}
       </View>
-      <SectionHeading title={t('popular')} subtitle={t('popularSub')} action={t('viewAll')} onAction={() => setPage('create')} />
+      <SectionHeading title={t('popular')} subtitle={t('popularSub')} action={t('viewAll')} onAction={() => setPage('categories')} />
       <View style={styles.categoryGrid}>
         {visibleCategories.map((item) => <CategoryCard key={item.key} item={item} count={item.key === 'plumbing' ? '12 profesionales' : item.key === 'electricity' ? '8 profesionales' : item.key === 'repairs' ? '19 profesionales' : item.key === 'cleaning' ? '24 profesionales' : item.key === 'painting' ? '7 profesionales' : '6 profesionales'} onPress={() => { setCategory(item.name); setPage('create'); }} />)}
         {visibleCategories.length === 0 ? <Text style={styles.noResults}>No encontramos esa categoría. Prueba con otra palabra.</Text> : null}
@@ -812,7 +823,7 @@ export default function App() {
               <View style={styles.mainTopCopy}><Text style={styles.breadcrumb}>WORKNOW / {mode === 'customer' ? 'CLIENTE' : mode === 'provider' ? 'PROFESIONAL' : 'ADMIN'}</Text><Text style={styles.dateLine}>{t('cityName')} · {currentDate}</Text></View>
               <Pill tone="amber">{t('demo')}</Pill>
             </View>
-            {page === 'create' ? renderCreate() : page === 'profile' ? renderProfile() : page === 'job' ? (job ? (job.status === 'searching' || job.status === 'candidate_pending' ? renderCandidate() : renderConfirmedJob()) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{t('noJob')}</Text><Button label={t('newJob')} icon="plus" onPress={startNewJob} /></View>) : mode === 'customer' ? renderCustomerHome() : mode === 'provider' ? renderProviderHome() : renderAdmin()}
+            {page === 'search' ? renderSearch() : page === 'categories' ? renderCategories() : page === 'pro' ? renderProProfile() : page === 'rate' ? renderRate() : page === 'create' ? renderCreate() : page === 'profile' ? renderProfile() : page === 'job' ? (job ? (job.status === 'searching' || job.status === 'candidate_pending' ? renderCandidate() : renderConfirmedJob()) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{t('noJob')}</Text><Button label={t('newJob')} icon="plus" onPress={startNewJob} /></View>) : mode === 'customer' ? renderCustomerHome() : mode === 'provider' ? renderProviderHome() : renderAdmin()}
             <View style={styles.footer}><Text style={styles.footerText}>WORKNOW · Perú</Text><Text style={styles.footerText}>Precios en soles peruanos (PEN)</Text></View>
           </ScrollView>
         </View>

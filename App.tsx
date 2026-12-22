@@ -24,7 +24,7 @@ import { signOut } from './src/lib/services/auth';
 import type { Session } from '@supabase/supabase-js';
 import { tokens } from './src/theme/tokens';
 import { getActivePalette, getActiveTheme, setActiveTheme, type ThemeMode } from './src/theme/theme';
-import { SearchProfessionalsScreen, CategoriesScreen, ProfessionalProfileScreen, RateServiceScreen, type DesignPro } from './src/features/design/DesignScreens';
+import { SearchProfessionalsScreen, CategoriesScreen, ProfessionalProfileScreen, RateServiceScreen, SettingsScreen, ProRegistrationScreen, AdminPanelScreen, type DesignPro } from './src/features/design/DesignScreens';
 import { withFonts, setFontsReady } from './src/theme/fonts';
 import { useFonts } from 'expo-font';
 import { WixMadeforDisplay_400Regular, WixMadeforDisplay_500Medium, WixMadeforDisplay_600SemiBold, WixMadeforDisplay_700Bold, WixMadeforDisplay_800ExtraBold } from '@expo-google-fonts/wix-madefor-display';
@@ -32,7 +32,7 @@ import { InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600
 
 type Mode = 'customer' | 'provider' | 'admin';
 type Locale = 'es' | 'en' | 'he';
-type Page = 'home' | 'create' | 'job' | 'profile' | 'search' | 'categories' | 'pro' | 'rate';
+type Page = 'home' | 'create' | 'job' | 'profile' | 'search' | 'categories' | 'pro' | 'rate' | 'register';
 type JobStatus =
   | 'searching'
   | 'candidate_pending'
@@ -615,6 +615,8 @@ export default function App() {
   const renderProProfile = () => <ProfessionalProfileScreen pro={selectedPro} onBack={() => setPage('search')} onRequest={startNewJob} />;
   const renderRate = () => <RateServiceScreen pro={designPros.find((pro) => pro.id === (job?.activeProvider?.id ?? proId)) ?? selectedPro} jobTitle={job?.title ?? 'Servicio completado'} amount={money(job?.price ?? 0)} onBack={() => setPage('job')} onDone={() => setPage('home')} />;
 
+  const renderRegister = () => <ProRegistrationScreen categories={CATEGORIES} onBack={() => setPage('profile')} onDone={() => { setToast('Solicitud enviada. Verificaremos tus documentos.'); setPage('home'); }} />;
+
   const renderCustomerHome = () => (
     <>
       <View style={[styles.hero, isTablet && styles.heroTablet]}>
@@ -726,56 +728,19 @@ export default function App() {
     </>
   );
 
-  const renderAdmin = () => (
-    <>
-      <View style={styles.adminHero}><Pill tone="green">WORKNOW OPERATIONS</Pill><Text style={styles.adminHeroTitle}>Controla tu marketplace</Text><Text style={styles.adminHeroSubtitle}>{t('adminSub')}</Text></View>
-      <View style={styles.metricsGrid}>
-        <MetricCard icon="users" value={stats.customers.toString()} label={t('customers')} />
-        <MetricCard icon="briefcase" value={stats.providers.toString()} label={t('providers')} tone="blue" />
-        <MetricCard icon="chart" value={stats.requests.toString()} label={t('volume')} tone="amber" />
-        <MetricCard icon="circle-check" value={stats.completed.toString()} label={t('completed')} />
-      </View>
-      <View style={styles.panel}>
-        <SectionHeading title={t('recentOperations')} subtitle="Registros de ejemplo para la vista previa." />
-        {[{ title: 'Reparación de grifo', status: 'Completado', tone: 'green' as const, amount: 'S/ 80.00' }, { title: 'Instalación eléctrica', status: 'En revisión', tone: 'amber' as const, amount: 'S/ 150.00' }, { title: 'Limpieza de departamento', status: 'Buscando', tone: 'blue' as const, amount: 'S/ 90.00' }].map((item) => <View key={item.title} style={styles.adminRow}><View style={styles.adminRowCopy}><Text style={styles.adminJobTitle}>{item.title}</Text><Text style={styles.adminJobSub}>Cusco · Hoy</Text></View><Pill tone={item.tone}>{item.status}</Pill><Text style={styles.adminAmount}>{item.amount}</Text></View>)}
-      </View>
-      <View style={styles.tipsCard}><View style={styles.tipsIcon}><Icon name="settings" color={C.primary} size={20} /></View><View style={styles.tipsCopy}><Text style={styles.tipsTitle}>Herramientas de administración</Text><Text style={styles.tipsSubtitle}>En producción: verificación de profesionales, gestión de usuarios, comisiones, reembolsos, disputas, categorías y auditoría.</Text></View></View>
-    </>
-  );
+  const renderAdmin = () => <AdminPanelScreen onNotify={setToast} />;
 
   const renderProfile = () => (
-    <View style={styles.panel}>
-      <View style={styles.pageHeader}>
-        <View style={styles.pageHeaderCopy}>
-          <Text style={styles.eyebrow}>WORKNOW / CUENTA</Text>
-          <Text style={[styles.pageTitle, rtl]}>{t('profileTitle')}</Text>
-          <Text style={[styles.pageSubtitle, rtl]}>{t('profileDescription')}</Text>
-        </View>
-      </View>
-      <View style={styles.profileSummary}>
-        <View style={styles.profileAvatarLarge}><Icon name="user" size={28} color={C.primary} /></View>
-        <View style={styles.profileSummaryCopy}><Text style={styles.profileSummaryTitle}>{t('demoAccount')}</Text><Text style={styles.profileSummaryText}>WORKNOW Perú · {t(mode === 'customer' ? 'customer' : mode === 'provider' ? 'provider' : 'adminMode')}</Text><Pill tone="amber">{t('demo')}</Pill></View>
-      </View>
-      <View style={styles.profileSection}>
-        <View style={styles.profileRow}><View style={styles.profileRowIcon}><Icon name="users" size={18} color={C.primary} /></View><View style={styles.profileRowCopy}><Text style={styles.profileRowTitle}>{t('accountRole')}</Text><Text style={styles.profileRowSub}>{t(mode === 'customer' ? 'customer' : mode === 'provider' ? 'provider' : 'adminMode')}</Text></View></View>
-        <View style={styles.profileDivider} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Theme appearance" onPress={() => changeThemeMode(themeMode === 'system' ? 'light' : themeMode === 'light' ? 'dark' : 'system')} style={styles.profileRow}>
-          <View style={styles.profileRowIcon}><Icon name="settings" size={18} color={C.primary} /></View>
-          <View style={styles.profileRowCopy}>
-            <Text style={styles.profileRowTitle}>{locale === 'he' ? 'מראה האפליקציה' : locale === 'en' ? 'App appearance' : 'Apariencia de la app'}</Text>
-            <Text style={styles.profileRowSub}>{themeMode === 'system' ? (locale === 'he' ? 'לפי המכשיר' : locale === 'en' ? 'System' : 'Sistema') : themeMode === 'dark' ? (locale === 'he' ? 'כהה' : locale === 'en' ? 'Dark' : 'Oscuro') : (locale === 'he' ? 'בהיר' : locale === 'en' ? 'Light' : 'Claro')}</Text>
-          </View>
-          <View style={styles.themeModePill}><Text style={styles.themeModePillText}>{themeMode === 'system' ? 'AUTO' : themeMode.toUpperCase()}</Text></View>
-        </Pressable>
-        <View style={styles.profileDivider} />
-        <Pressable accessibilityRole="button" onPress={() => setLocale((current) => current === 'es' ? 'en' : current === 'en' ? 'he' : 'es')} style={styles.profileRow}><View style={styles.profileRowIcon}><Icon name="globe" size={18} color={C.primary} /></View><View style={styles.profileRowCopy}><Text style={styles.profileRowTitle}>{t('preferredLanguage')}</Text><Text style={styles.profileRowSub}>{locale.toUpperCase()}</Text></View><Icon name="chevron-right" size={17} color={C.inkSubtle} /></Pressable>
-        <View style={styles.profileDivider} />
-        <View style={styles.profileRow}><View style={styles.profileRowIcon}><Icon name="map-pin" size={18} color={C.primary} /></View><View style={styles.profileRowCopy}><Text style={styles.profileRowTitle}>{t('serviceCity')}</Text><Text style={styles.profileRowSub}>{t('cityName')}</Text></View></View>
-        <View style={styles.profileDivider} />
-        <View style={styles.profileRow}><View style={styles.profileRowIcon}><Icon name="shield-check" size={18} color={C.primary} /></View><View style={styles.profileRowCopy}><Text style={styles.profileRowTitle}>{t('privacy')}</Text><Text style={styles.profileRowSub}>{t('privacySub')}</Text></View></View>
-      </View>
-      <Button label={t('contactSupport')} icon="message" variant="secondary" onPress={() => setToast(t('supportDemo'))} />
-    </View>
+    <SettingsScreen
+      locale={locale}
+      onLocale={setLocale}
+      dark={resolvedTheme === 'dark'}
+      onDark={(value) => changeThemeMode(value ? 'dark' : 'light')}
+      onBack={() => setPage('home')}
+      onRegister={() => setPage('register')}
+      onInfo={setToast}
+      onLogout={() => { setMode('customer'); setPage('home'); setToast(t('demoNote')); }}
+    />
   );
 
   const activeNav: { key: string; icon: IconName; action: () => void }[] = [
@@ -823,7 +788,7 @@ export default function App() {
               <View style={styles.mainTopCopy}><Text style={styles.breadcrumb}>WORKNOW / {mode === 'customer' ? 'CLIENTE' : mode === 'provider' ? 'PROFESIONAL' : 'ADMIN'}</Text><Text style={styles.dateLine}>{t('cityName')} · {currentDate}</Text></View>
               <Pill tone="amber">{t('demo')}</Pill>
             </View>
-            {page === 'search' ? renderSearch() : page === 'categories' ? renderCategories() : page === 'pro' ? renderProProfile() : page === 'rate' ? renderRate() : page === 'create' ? renderCreate() : page === 'profile' ? renderProfile() : page === 'job' ? (job ? (job.status === 'searching' || job.status === 'candidate_pending' ? renderCandidate() : renderConfirmedJob()) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{t('noJob')}</Text><Button label={t('newJob')} icon="plus" onPress={startNewJob} /></View>) : mode === 'customer' ? renderCustomerHome() : mode === 'provider' ? renderProviderHome() : renderAdmin()}
+            {page === 'search' ? renderSearch() : page === 'categories' ? renderCategories() : page === 'pro' ? renderProProfile() : page === 'rate' ? renderRate() : page === 'register' ? renderRegister() : page === 'create' ? renderCreate() : page === 'profile' ? renderProfile() : page === 'job' ? (job ? (job.status === 'searching' || job.status === 'candidate_pending' ? renderCandidate() : renderConfirmedJob()) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{t('noJob')}</Text><Button label={t('newJob')} icon="plus" onPress={startNewJob} /></View>) : mode === 'customer' ? renderCustomerHome() : mode === 'provider' ? renderProviderHome() : renderAdmin()}
             <View style={styles.footer}><Text style={styles.footerText}>WORKNOW · Perú</Text><Text style={styles.footerText}>Precios en soles peruanos (PEN)</Text></View>
           </ScrollView>
         </View>

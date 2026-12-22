@@ -1,6 +1,6 @@
 /** Screens ported from the Stitch design (Buscar Profesionales, Categorías, Perfil Profesional, Calificar Servicio). */
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import Svg, { Path, Rect, Text as SvgText } from 'react-native-svg';
 import { Icon, type IconName } from '../../components/Icon';
 import { tokens } from '../../theme/tokens';
@@ -228,6 +228,161 @@ export function RateServiceScreen({ pro, jobTitle, amount, onBack, onDone }: { p
   );
 }
 
+/* ───────── Configuración ───────── */
+type SettingsCopy = { title: string; profile: string; notif: string; theme: string; lang: string; langSub: string; help: string; about: string; register: string; logout: string };
+const SETTINGS_COPY: Record<'es' | 'en' | 'he', SettingsCopy> = {
+  es: { title: 'Configuración', profile: 'Mi Perfil', notif: 'Notificaciones', theme: 'Tema Oscuro', lang: 'Idioma de la aplicación', langSub: 'Soporte multilenguaje', help: 'Ayuda y Soporte', about: 'Acerca de WORKNOW', register: 'Registro Profesional', logout: 'Cerrar Sesión' },
+  en: { title: 'Settings', profile: 'My Profile', notif: 'Notifications', theme: 'Dark Theme', lang: 'App Language', langSub: 'Multilingual support', help: 'Help & Support', about: 'About WORKNOW', register: 'Professional Sign-up', logout: 'Sign Out' },
+  he: { title: 'הגדרות', profile: 'הפרופיל שלי', notif: 'התראות', theme: 'מצב כהה', lang: 'שפת האפליקציה', langSub: 'תמיכה רב־לשונית ו־RTL', help: 'עזרה ותמיכה', about: 'אודות WORKNOW', register: 'הרשמת בעל מקצוע', logout: 'התנתקות' },
+};
+
+function SettingRow({ icon, label, onPress, right }: { icon: IconName; label: string; onPress?: () => void; right?: React.ReactNode }) {
+  return (
+    <Pressable accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} disabled={!onPress} onPress={onPress} style={styles.settingRow}>
+      <View style={styles.settingIcon}><Icon name={icon} size={18} color={C.primary} /></View>
+      <Text style={styles.settingLabel}>{label}</Text>
+      {right ?? (onPress ? <Icon name="chevron-right" size={17} color={C.inkSubtle} /> : null)}
+    </Pressable>
+  );
+}
+
+export function SettingsScreen({ locale, onLocale, dark, onDark, onBack, onRegister, onInfo, onLogout }: { locale: 'es' | 'en' | 'he'; onLocale: (l: 'es' | 'en' | 'he') => void; dark: boolean; onDark: (v: boolean) => void; onBack: () => void; onRegister: () => void; onInfo: (message: string) => void; onLogout: () => void }) {
+  const c = SETTINGS_COPY[locale];
+  const [notif, setNotif] = useState(true);
+  const rtl = locale === 'he' ? { writingDirection: 'rtl' as const, textAlign: 'right' as const } : undefined;
+  const track = { true: '#7BD5D4', false: C.borderStrong };
+  return (
+    <View style={styles.screen}>
+      <BackHeader title={c.title} onBack={onBack} />
+      <View style={styles.group}>
+        <SettingRow icon="user" label={c.profile} onPress={() => onInfo(c.profile)} />
+        <View style={styles.divider} />
+        <SettingRow icon="bell" label={c.notif} right={<Switch accessibilityLabel={c.notif} value={notif} onValueChange={setNotif} trackColor={track} thumbColor={notif ? C.primary : C.surface} />} />
+        <View style={styles.divider} />
+        <SettingRow icon="sparkles" label={c.theme} right={<Switch accessibilityLabel={c.theme} value={dark} onValueChange={onDark} trackColor={track} thumbColor={dark ? C.primary : C.surface} />} />
+        <View style={styles.divider} />
+        <SettingRow icon="briefcase" label={c.register} onPress={onRegister} />
+      </View>
+      <View style={[styles.group, { padding: 16, gap: 12 }]}>
+        <View style={styles.row}>
+          <View style={styles.settingIcon}><Icon name="globe" size={18} color={C.primary} /></View>
+          <View style={{ flex: 1, marginLeft: 10 }}><Text style={[styles.cardTitle, rtl]}>{c.lang}</Text><Text style={[styles.muted, rtl]}>{c.langSub}</Text></View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {([['es', 'Español'], ['en', 'English'], ['he', 'עברית (RTL)']] as const).map(([code, label]) => (
+            <Pressable key={code} accessibilityRole="button" accessibilityState={{ selected: locale === code }} onPress={() => onLocale(code)} style={[styles.langBtn, locale === code && styles.langBtnActive]}><Text style={[styles.langText, locale === code && styles.langTextActive]}>{label}</Text></Pressable>
+          ))}
+        </View>
+      </View>
+      <View style={styles.group}>
+        <SettingRow icon="help" label={c.help} onPress={() => onInfo(c.help)} />
+        <View style={styles.divider} />
+        <SettingRow icon="info" label={c.about} onPress={() => onInfo('WORKNOW Perú')} />
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={c.logout} onPress={onLogout} style={styles.logout}><Text style={styles.ctaText}>{c.logout}</Text></Pressable>
+    </View>
+  );
+}
+
+/* ───────── Registro Profesional ───────── */
+export function ProRegistrationScreen({ categories, onBack, onDone }: { categories: DesignCategory[]; onBack: () => void; onDone: () => void }) {
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
+  const [zone, setZone] = useState('');
+  const [specialty, setSpecialty] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const [about, setAbout] = useState('');
+  const steps = ['Datos', 'Categorías', 'Perfil'];
+  const canNext = step === 0 ? name.trim().length > 1 && specialty !== '' : step === 1 ? picked.length > 0 : true;
+  const toggle = (n: string) => setPicked((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
+  return (
+    <View style={styles.screen}>
+      <BackHeader title="Registro Profesional" onBack={() => (step === 0 ? onBack() : setStep(step - 1))} />
+      <View style={styles.stepper}>
+        {steps.map((label, i) => (
+          <View key={label} style={styles.stepItem}>
+            <View style={[styles.stepDot, i <= step && styles.stepDotOn]}>{i < step ? <Icon name="check" size={14} color="#FFFFFF" /> : <Text style={[styles.stepNum, i <= step && { color: '#FFFFFF' }]}>{i + 1}</Text>}</View>
+            <Text style={[styles.muted, i === step && { color: C.primary, fontWeight: '600' }]}>{label}</Text>
+          </View>
+        ))}
+      </View>
+      {step === 0 ? (
+        <View style={{ gap: 12 }}>
+          <View style={{ alignItems: 'center', gap: 8 }}><View style={styles.regAvatar}><Icon name="user" size={36} color={C.primary} /></View><Text style={styles.sectionTitle}>Completa tu perfil profesional</Text></View>
+          <Text style={styles.fieldLabel}>Nombre completo</Text>
+          <TextInput accessibilityLabel="Nombre completo" value={name} onChangeText={setName} placeholder="Juan Pérez" placeholderTextColor={C.inkSubtle} style={styles.input} />
+          <Text style={styles.fieldLabel}>Zona de servicio</Text>
+          <TextInput accessibilityLabel="Zona de servicio" value={zone} onChangeText={setZone} placeholder="Miraflores, Lima" placeholderTextColor={C.inkSubtle} style={styles.input} />
+          <Text style={styles.fieldLabel}>Especialidad</Text>
+          <View style={styles.chips}>{categories.map((cat) => <Pressable key={cat.key} accessibilityRole="button" accessibilityState={{ selected: specialty === cat.name }} onPress={() => setSpecialty(cat.name)} style={[styles.chip, specialty === cat.name && styles.chipOn]}><Text style={[styles.chipText, specialty === cat.name && styles.chipTextOn]}>{cat.name}</Text></Pressable>)}</View>
+        </View>
+      ) : step === 1 ? (
+        <View style={{ gap: 12 }}>
+          <Text style={styles.sectionTitle}>¿Qué servicios ofreces?</Text>
+          <View style={styles.grid}>
+            {categories.map((cat) => (
+              <Pressable key={cat.key} accessibilityRole="button" accessibilityState={{ selected: picked.includes(cat.name) }} onPress={() => toggle(cat.name)} style={[styles.catTile, { minHeight: 104 }, picked.includes(cat.name) && { borderColor: C.primary, backgroundColor: C.primarySoft }]}>
+                <Icon name={cat.icon} size={26} color={C.primary} /><Text style={styles.catName}>{cat.name}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : (
+        <View style={{ gap: 12 }}>
+          <Text style={styles.sectionTitle}>Cuéntanos sobre tu servicio</Text>
+          <TextInput accessibilityLabel="Sobre mi servicio" multiline value={about} onChangeText={setAbout} placeholder="Años de experiencia, garantía, horarios..." placeholderTextColor={C.inkSubtle} style={styles.textArea} />
+          <View style={[styles.card, { alignItems: 'center' }]}><Icon name="shield-check" size={20} color={C.primary} /><Text style={[styles.body, { flex: 1 }]}>Verificaremos tu DNI y antecedentes antes de activar tu perfil.</Text></View>
+        </View>
+      )}
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: !canNext }} disabled={!canNext} onPress={() => (step < 2 ? setStep(step + 1) : onDone())} style={[styles.cta, !canNext && { opacity: 0.45 }]}><Text style={styles.ctaText}>{step < 2 ? 'Continuar' : 'Enviar solicitud'}</Text></Pressable>
+    </View>
+  );
+}
+
+/* ───────── Panel de Administración ───────── */
+const ADMIN_STATS = [{ label: 'Profesionales Activos', value: '412', note: '+18 esta semana' }, { label: 'Solicitudes Pendientes', value: '6', note: 'Revisión de DNI y antecedentes' }, { label: 'Trabajos Completados', value: '1,284', note: 'Promedio 4.8 ★' }, { label: 'Disputas Abiertas', value: '2', note: 'Requieren seguimiento' }];
+const ADMIN_REQUESTS = [{ id: 'r1', name: 'Juan Pérez', trade: 'Electricista', zone: 'Surco, Lima', docs: 'DNI + Antecedentes', ready: true }, { id: 'r2', name: 'María Rojas', trade: 'Pintora Residencial', zone: 'Miraflores, Lima', docs: 'DNI pendiente', ready: false }, { id: 'r3', name: 'Luis Quispe', trade: 'Carpintero', zone: 'San Borja, Lima', docs: 'DNI + Antecedentes', ready: true }];
+const ADMIN_DISPUTES = [{ id: '#DSP-104', title: 'Trabajo incompleto en cocina', meta: 'Cliente: R. Salazar • Plomería' }, { id: '#DSP-103', title: 'Revisión de reseña reportada', meta: 'Profesional: C. Mendoza • Electricidad' }];
+
+export function AdminPanelScreen({ onNotify }: { onNotify: (message: string) => void }) {
+  const [approved, setApproved] = useState<string[]>([]);
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.profileName}>Resumen Operativo</Text>
+      <View style={styles.grid}>
+        {ADMIN_STATS.map((st) => (
+          <View key={st.label} style={styles.statCard}><Text style={styles.muted}>{st.label}</Text><Text style={styles.statValue}>{st.value}</Text><Text style={[styles.muted, { color: C.primary }]}>{st.note}</Text></View>
+        ))}
+      </View>
+      <View style={styles.group}>
+        <View style={{ padding: 16, gap: 4 }}><Text style={styles.sectionTitle}>Solicitudes de Ingreso y Documentos</Text><Text style={styles.muted}>Verifica identidad y área de servicio antes de activar el perfil</Text></View>
+        {ADMIN_REQUESTS.map((r) => {
+          const done = approved.includes(r.id);
+          return (
+            <View key={r.id} style={styles.tableRow}>
+              <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                <Text style={styles.cardTitle}>{r.name}</Text>
+                <Text style={styles.muted}>{r.trade} · {r.zone}</Text>
+                <View style={[styles.available, !r.ready && { backgroundColor: C.warningSoft }, { alignSelf: 'flex-start' }]}><Text style={[styles.availableText, !r.ready && { color: C.warning }]}>{r.docs}</Text></View>
+              </View>
+              <Pressable accessibilityRole="button" disabled={done} onPress={() => { if (r.ready) { setApproved((cur) => [...cur, r.id]); onNotify(`${r.name} aprobado`); } else onNotify('Faltan documentos por revisar'); }} style={[styles.smallBtn, done && { backgroundColor: C.successSoft }]}><Text style={[styles.smallBtnText, done && { color: C.success }]}>{done ? 'Aprobado' : r.ready ? 'Aprobar' : 'Revisar'}</Text></Pressable>
+            </View>
+          );
+        })}
+      </View>
+      <View style={styles.group}>
+        <View style={[styles.spaceBetween, { padding: 16 }]}><Text style={styles.sectionTitle}>Disputas y Reportes de Reseñas</Text><View style={[styles.available, { backgroundColor: C.dangerSoft }]}><Text style={[styles.availableText, { color: C.danger }]}>2 activas</Text></View></View>
+        {ADMIN_DISPUTES.map((d) => (
+          <View key={d.id} style={styles.tableRow}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}><Text style={styles.mono}>{d.id}</Text><Text style={styles.cardTitle}>{d.title}</Text><Text style={styles.muted}>{d.meta}</Text></View>
+            <Pressable accessibilityRole="button" onPress={() => onNotify(`Gestionando ${d.id}`)} style={styles.smallBtn}><Text style={styles.smallBtnText}>Gestionar</Text></Pressable>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function getStyles() {
   const palette = getActivePalette();
   const key = palette.canvas;
@@ -285,6 +440,33 @@ function getStyles() {
       ctaText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
       textArea: { minHeight: 110, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 12, backgroundColor: C.surface, padding: 14, color: C.ink, fontSize: 14, textAlignVertical: 'top' },
       photoAdd: { width: 96, height: 96, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: C.borderStrong, alignItems: 'center', justifyContent: 'center', gap: 4 },
+      group: { backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: C.border, overflow: 'hidden', ...tokens.shadow.card },
+      divider: { height: 1, backgroundColor: C.border, marginLeft: 62 },
+      settingRow: { minHeight: 60, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
+      settingIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
+      settingLabel: { flex: 1, color: C.ink, fontSize: 15, fontWeight: '500' },
+      langBtn: { flex: 1, minHeight: 42, borderRadius: 12, backgroundColor: C.surfaceMuted, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+      langBtnActive: { backgroundColor: C.primary },
+      langText: { color: C.ink, fontSize: 12, fontWeight: '600' },
+      langTextActive: { color: '#FFFFFF' },
+      logout: { minHeight: 52, borderRadius: 9999, backgroundColor: '#BA1A1A', alignItems: 'center', justifyContent: 'center' },
+      stepper: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 8 },
+      stepItem: { alignItems: 'center', gap: 6, flex: 1 },
+      stepDot: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.surfaceMuted, borderWidth: 1, borderColor: C.borderStrong, alignItems: 'center', justifyContent: 'center' },
+      stepDotOn: { backgroundColor: C.success, borderColor: C.success },
+      stepNum: { color: C.inkMuted, fontSize: 12, fontWeight: '600' },
+      regAvatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
+      input: { minHeight: 50, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 12, backgroundColor: C.surface, paddingHorizontal: 14, color: C.ink, fontSize: 14 },
+      chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+      chip: { paddingHorizontal: 14, minHeight: 38, borderRadius: 9999, backgroundColor: C.surfaceMuted, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
+      chipOn: { backgroundColor: C.primary, borderColor: C.primary },
+      chipText: { color: C.ink, fontSize: 13, fontWeight: '500' },
+      chipTextOn: { color: '#FFFFFF' },
+      statCard: { flexGrow: 1, flexBasis: '45%', backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 16, gap: 4, ...tokens.shadow.card },
+      statValue: { color: C.ink, fontSize: 28, fontWeight: '700', fontVariant: ['tabular-nums'] },
+      tableRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: 1, borderTopColor: C.border },
+      smallBtn: { minHeight: 38, paddingHorizontal: 16, borderRadius: 9999, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
+      smallBtnText: { color: C.primary, fontSize: 13, fontWeight: '600' },
       successBadge: { width: 96, height: 96, borderRadius: 48, backgroundColor: C.success, alignItems: 'center', justifyContent: 'center' },
     }));
     cachedKey = key;

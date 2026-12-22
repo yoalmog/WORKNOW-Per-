@@ -24,6 +24,10 @@ import { signOut } from './src/lib/services/auth';
 import type { Session } from '@supabase/supabase-js';
 import { tokens } from './src/theme/tokens';
 import { getActivePalette, getActiveTheme, setActiveTheme, type ThemeMode } from './src/theme/theme';
+import { withFonts, setFontsReady } from './src/theme/fonts';
+import { useFonts } from 'expo-font';
+import { WixMadeforDisplay_400Regular, WixMadeforDisplay_500Medium, WixMadeforDisplay_600SemiBold, WixMadeforDisplay_700Bold, WixMadeforDisplay_800ExtraBold } from '@expo-google-fonts/wix-madefor-display';
+import { InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans';
 
 type Mode = 'customer' | 'provider' | 'admin';
 type Locale = 'es' | 'en' | 'he';
@@ -207,6 +211,8 @@ function MetricCard({ icon, value, label, tone = 'green' }: { icon: IconName; va
 }
 
 export default function App() {
+  const [fontsLoaded, fontsError] = useFonts({ WixMadeforDisplay_400Regular, WixMadeforDisplay_500Medium, WixMadeforDisplay_600SemiBold, WixMadeforDisplay_700Bold, WixMadeforDisplay_800ExtraBold, InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold });
+  setFontsReady(fontsLoaded);
   const { width } = useWindowDimensions();
   const colorScheme = useColorScheme();
   const [themeMode, setThemeMode] = useState<ThemeMode>('system');
@@ -307,6 +313,7 @@ export default function App() {
   const stats = useMemo(() => ({ providers: 42, customers: 318, requests: 126, completed: 98 }), []);
   const visibleCategories = CATEGORIES.filter((item) => `${item.name} ${item.helper}`.toLowerCase().includes(searchText.toLowerCase()));
 
+  if (!fontsLoaded && !fontsError) return <View style={{ flex: 1, backgroundColor: tokens.color.canvas }} />;
   if (authEnabled && !authReady) {
     return <SafeAreaView style={styles.safeArea}><View style={styles.authLoading}><ActivityIndicator color={C.primary} size="large" /><Text style={styles.pageSubtitle}>Comprobando la sesión…</Text></View></SafeAreaView>;
   }
@@ -601,13 +608,16 @@ export default function App() {
     <>
       <View style={[styles.hero, isTablet && styles.heroTablet]}>
         <View style={styles.heroCopy}>
-          <Pill tone="green">PROFESIONALES CERCA DE TI</Pill>
+          <View style={styles.heroTopBar}>
+            <View style={styles.heroLocation}><Icon name="map-pin" size={15} color="#FFFFFF" /><Text style={styles.heroLocationText}>{t('cityName')}</Text></View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Notificaciones" onPress={() => setToast(t('support'))} style={styles.heroBell}><Icon name="bell" size={19} color="#FFFFFF" /><View style={styles.heroBellDot} /></Pressable>
+          </View>
           <Text style={[styles.heroTitle, rtl]}>{t('hello')}</Text>
           <Text style={[styles.heroSubtitle, rtl]}>{t('subtitle')}</Text>
           <Button label={t('post')} icon="plus" onPress={startNewJob} />
           <View style={styles.heroTrustRow}>
-            <View style={styles.heroTrustItem}><Icon name="check" size={13} color="#BDE8D2" /><Text style={styles.heroTrustText}>{t('yourPrice')}</Text></View>
-            <View style={styles.heroTrustItem}><Icon name="shield-check" size={13} color="#BDE8D2" /><Text style={styles.heroTrustText}>{t('secure')}</Text></View>
+            <View style={styles.heroTrustItem}><Icon name="check" size={13} color="#C2FFFD" /><Text style={styles.heroTrustText}>{t('yourPrice')}</Text></View>
+            <View style={styles.heroTrustItem}><Icon name="shield-check" size={13} color="#C2FFFD" /><Text style={styles.heroTrustText}>{t('secure')}</Text></View>
           </View>
         </View>
         {!isMobile ? (
@@ -620,12 +630,31 @@ export default function App() {
           </View>
         ) : null}
       </View>
-      <View style={styles.trustStrip}>
-        <View style={styles.trustItem}><Icon name="check" size={15} color={C.primary} /><Text style={styles.trustText}>Sin llamadas ni cotizaciones interminables</Text></View>
-        <View style={styles.trustItem}><Icon name="wallet" size={15} color={C.primary} /><Text style={styles.trustText}>Tu decides cuánto pagar</Text></View>
-        <View style={styles.trustItem}><Icon name="user" size={15} color={C.primary} /><Text style={styles.trustText}>Tú confirmas al profesional</Text></View>
+      <View style={styles.searchFloat}><View style={styles.searchBar}><Icon name="search" size={19} color={C.inkSubtle} /><TextInput accessibilityLabel={t('search')} value={searchText} onChangeText={setSearchText} placeholder={t('search')} placeholderTextColor={C.inkSubtle} style={styles.searchInput} /><View style={styles.locationBadge}><Icon name="map-pin" size={14} color={C.primary} /><Text style={styles.locationBadgeText}>Cusco</Text></View></View></View>
+      <View style={styles.quickGrid}>
+        {([{ icon: 'briefcase' as IconName, label: 'Publicar Trabajo', action: startNewJob }, { icon: 'users' as IconName, label: 'Buscar Profesionales', action: () => setSearchText('') }, { icon: 'clipboard' as IconName, label: 'Mis Trabajos', action: () => setPage(job ? 'job' : 'home') }]).map((tile) => (
+          <Pressable key={tile.label} accessibilityRole="button" accessibilityLabel={tile.label} onPress={tile.action} style={({ pressed }) => [styles.quickTile, pressed && styles.cardPressed]}>
+            <View style={styles.quickIcon}><Icon name={tile.icon} size={22} color={C.primary} /></View>
+            <Text style={styles.quickLabel}>{tile.label}</Text>
+          </Pressable>
+        ))}
       </View>
-      <View style={styles.searchBar}><Icon name="search" size={19} color={C.inkSubtle} /><TextInput accessibilityLabel={t('search')} value={searchText} onChangeText={setSearchText} placeholder={t('search')} placeholderTextColor={C.inkSubtle} style={styles.searchInput} /><View style={styles.locationBadge}><Icon name="map-pin" size={14} color={C.primary} /><Text style={styles.locationBadgeText}>Cusco</Text></View></View>
+      <SectionHeading title="Profesionales Destacados" action="Ver todos" onAction={() => setPage('create')} />
+      <View style={styles.featuredList}>
+        {PROVIDERS.map((pro) => (
+          <View key={pro.id} style={styles.featuredCard}>
+            <ProviderAvatar provider={pro} size={56} />
+            <View style={styles.featuredBody}>
+              <Text style={styles.featuredName}>{pro.name}</Text>
+              <Text style={styles.featuredTrade}>{pro.trade} · {pro.distance}</Text>
+              <View style={styles.featuredMeta}>
+                <View style={styles.ratingRow}><Icon name="star" size={15} color={C.accent} /><Text style={styles.ratingValue}>{pro.rating.toFixed(1)}</Text><Text style={styles.ratingCount}>({pro.jobs} reseñas)</Text></View>
+                <View style={styles.availableBadge}><View style={styles.availableDot} /><Text style={styles.availableText}>Disponible</Text></View>
+              </View>
+            </View>
+          </View>
+        ))}
+      </View>
       <SectionHeading title={t('popular')} subtitle={t('popularSub')} action={t('viewAll')} onAction={() => setPage('create')} />
       <View style={styles.categoryGrid}>
         {visibleCategories.map((item) => <CategoryCard key={item.key} item={item} count={item.key === 'plumbing' ? '12 profesionales' : item.key === 'electricity' ? '8 profesionales' : item.key === 'repairs' ? '19 profesionales' : item.key === 'cleaning' ? '24 profesionales' : item.key === 'painting' ? '7 profesionales' : '6 profesionales'} onPress={() => { setCategory(item.name); setPage('create'); }} />)}
@@ -641,6 +670,11 @@ export default function App() {
       ) : (
         <View style={styles.emptyCard}><View style={styles.emptyIconBox}><Icon name="clipboard" color={C.primary} size={25} /></View><Text style={styles.emptyTitle}>{t('noJob')}</Text><Text style={styles.emptySubtitle}>Publica tu primera solicitud y recibe profesionales interesados.</Text><Button label={t('post')} icon="plus" variant="secondary" onPress={startNewJob} /></View>
       )}
+      <View style={styles.trustStrip}>
+        <View style={styles.trustItem}><Icon name="check" size={15} color={C.primary} /><Text style={styles.trustText}>Sin llamadas ni cotizaciones interminables</Text></View>
+        <View style={styles.trustItem}><Icon name="wallet" size={15} color={C.primary} /><Text style={styles.trustText}>Tu decides cuánto pagar</Text></View>
+        <View style={styles.trustItem}><Icon name="user" size={15} color={C.primary} /><Text style={styles.trustText}>Tú confirmas al profesional</Text></View>
+      </View>
       <SectionHeading title={t('steps')} />
       <View style={styles.stepsGrid}>
         {[{ icon: 'clipboard' as IconName, title: t('stepOne'), sub: t('stepOneSub'), n: '01' }, { icon: 'users' as IconName, title: t('stepTwo'), sub: t('stepTwoSub'), n: '02' }, { icon: 'check' as IconName, title: t('stepThree'), sub: t('stepThreeSub'), n: '03' }].map((step) => <View key={step.n} style={styles.stepCard}><Text style={styles.stepNumber}>{step.n}</Text><View style={styles.stepIcon}><Icon name={step.icon} color={C.primary} size={20} /></View><Text style={styles.stepTitle}>{step.title}</Text><Text style={styles.stepSubtitle}>{step.sub}</Text></View>)}
@@ -652,7 +686,7 @@ export default function App() {
     <>
       <View style={styles.providerHero}>
         <View style={styles.providerHeroCopy}><Pill tone="green">WORKNOW PRO</Pill><Text style={[styles.heroTitle, styles.providerHeroTitle, rtl]}>{t('providerTitle')}</Text><Text style={[styles.heroSubtitle, styles.providerHeroSubtitle, rtl]}>{t('providerSub')}</Text></View>
-        <View style={styles.availabilityCard}><View style={[styles.availabilityDot, providerAvailable && styles.availabilityDotOn]} /><Text style={styles.availabilityLabel}>{providerAvailable ? t('online') : t('offline')}</Text><Switch accessibilityLabel={t('online')} value={providerAvailable} onValueChange={setProviderAvailable} trackColor={{ true: '#85D7B6', false: '#72837A' }} thumbColor={providerAvailable ? C.primary : '#F3F4F6'} /></View>
+        <View style={styles.availabilityCard}><View style={[styles.availabilityDot, providerAvailable && styles.availabilityDotOn]} /><Text style={styles.availabilityLabel}>{providerAvailable ? t('online') : t('offline')}</Text><Switch accessibilityLabel={t('online')} value={providerAvailable} onValueChange={setProviderAvailable} trackColor={{ true: '#7BD5D4', false: '#879392' }} thumbColor={providerAvailable ? C.primary : '#F3F4F6'} /></View>
       </View>
       <View style={styles.metricsGrid}>
         <MetricCard icon="wallet" value="S/ 2,480" label={t('income')} />
@@ -783,7 +817,7 @@ export default function App() {
           </ScrollView>
         </View>
         {isMobile ? <View style={styles.bottomNav}>{activeNav.map((item) => <Pressable key={item.key} accessibilityRole="button" onPress={item.action} style={styles.bottomNavItem}><Icon name={item.icon} size={19} color={(item.key === 'home' && ['home', 'create'].includes(page)) || (item.key === 'jobs' && page === 'job') || (item.key === 'profile' && page === 'profile') ? C.primary : C.inkSubtle} /><Text style={[styles.bottomNavText, ((item.key === 'home' && ['home', 'create'].includes(page)) || (item.key === 'jobs' && page === 'job') || (item.key === 'profile' && page === 'profile')) && styles.bottomNavTextActive]}>{t(item.key)}</Text></Pressable>)}</View> : null}
-        {toast ? <View accessibilityRole="alert" style={styles.toast}><Icon name="info" size={17} color="#D8F1E4" /><Text style={styles.toastText}>{toast}</Text></View> : null}
+        {toast ? <View accessibilityRole="alert" style={styles.toast}><Icon name="info" size={17} color="#C2FFFD" /><Text style={styles.toastText}>{toast}</Text></View> : null}
         <View style={styles.demoBanner}><Icon name="info" size={14} color={C.warning} /><Text style={styles.demoBannerText}>{t('demoNote')}</Text></View>
       </View>
     </SafeAreaView>
@@ -797,7 +831,7 @@ function getCachedStyles() {
   const key = palette.canvas;
   if (!cachedStyles || cachedStyleTheme !== key) {
     C = palette;
-    cachedStyles = StyleSheet.create({
+    cachedStyles = StyleSheet.create(withFonts({
   safeArea: { flex: 1, backgroundColor: C.canvas },
   authLoading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 13, padding: 24 },
   appShell: { flex: 1, backgroundColor: C.canvas },
@@ -805,43 +839,43 @@ function getCachedStyles() {
   topBar: { minHeight: 76, paddingHorizontal: 28, paddingVertical: 12, backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 11, minWidth: 150 },
   brandMark: { width: 42, height: 42, borderRadius: 13, backgroundColor: C.navy, alignItems: 'center', justifyContent: 'center' },
-  brandMarkText: { color: '#C9EBDD', fontSize: 24, fontWeight: '900', letterSpacing: -1 },
-  brandName: { color: C.ink, fontSize: 19, fontWeight: '900', letterSpacing: 1.25 },
-  brandTag: { color: C.inkSubtle, fontSize: 8, fontWeight: '800', letterSpacing: 1.05, marginTop: 2 },
+  brandMarkText: { color: '#C2FFFD', fontSize: 24, fontWeight: '700', letterSpacing: -1 },
+  brandName: { color: C.ink, fontSize: 19, fontWeight: '700', letterSpacing: 1.25 },
+  brandTag: { color: C.inkSubtle, fontSize: 8, fontWeight: '600', letterSpacing: 1.05, marginTop: 2 },
   topbarRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   cityTag: { height: 39, paddingHorizontal: 12, backgroundColor: C.surfaceMuted, borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 7 },
   cityTagText: { color: C.inkMuted, fontSize: 12, fontWeight: '700' },
   languageButton: { height: 39, paddingHorizontal: 11, borderWidth: 1, borderColor: C.border, borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  languageButtonText: { color: C.inkMuted, fontSize: 11, fontWeight: '800' },
+  languageButtonText: { color: C.inkMuted, fontSize: 11, fontWeight: '600' },
   notificationButton: { width: 39, height: 39, borderWidth: 1, borderColor: C.border, borderRadius: 10, alignItems: 'center', justifyContent: 'center', position: 'relative' },
   notificationDot: { position: 'absolute', top: 8, right: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: C.accent },
   profileChip: { height: 40, paddingLeft: 5, paddingRight: 12, backgroundColor: C.surfaceMuted, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 8 },
   profileMini: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  profileMiniText: { color: C.primary, fontSize: 10, fontWeight: '900' },
+  profileMiniText: { color: C.primary, fontSize: 10, fontWeight: '700' },
   profileChipText: { color: C.inkMuted, fontSize: 11, fontWeight: '700' },
   roleBar: { minHeight: 60, paddingHorizontal: 28, backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 18 },
   roleBarMobile: { paddingHorizontal: 16, minHeight: 55 },
-  roleTabs: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surfaceMuted, padding: 4, borderRadius: 12, gap: 3 },
-  roleTab: { minHeight: 36, paddingHorizontal: 15, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  roleTabs: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surfaceMuted, padding: 4, borderRadius: 9999, gap: 3 },
+  roleTab: { minHeight: 36, paddingHorizontal: 15, borderRadius: 9999, alignItems: 'center', justifyContent: 'center' },
   roleTabActive: { backgroundColor: C.surface, ...tokens.shadow.card },
   roleTabText: { color: C.inkSubtle, fontSize: 12, fontWeight: '700' },
-  roleTabTextActive: { color: C.primary, fontWeight: '900' },
+  roleTabTextActive: { color: C.primary, fontWeight: '700' },
   roleBarHint: { color: C.inkSubtle, fontSize: 11 },
   bodyShell: { flex: 1, flexDirection: 'row' },
   bodyShellMobile: { flexDirection: 'column' },
   sidebar: { width: 238, backgroundColor: C.surface, borderRightWidth: 1, borderRightColor: C.border, paddingHorizontal: 17, paddingTop: 25, paddingBottom: 15 },
   sidebarTablet: { width: 190, paddingHorizontal: 12 },
-  sidebarCaption: { color: C.inkSubtle, fontSize: 9, letterSpacing: 1.15, fontWeight: '900', marginHorizontal: 11, marginBottom: 13 },
+  sidebarCaption: { color: C.inkSubtle, fontSize: 9, letterSpacing: 1.15, fontWeight: '700', marginHorizontal: 11, marginBottom: 13 },
   navItem: { minHeight: 47, borderRadius: 11, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, marginBottom: 5 },
   navItemActive: { backgroundColor: C.primarySoft },
   navLabel: { color: C.inkMuted, fontSize: 12, fontWeight: '700' },
-  navLabelActive: { color: C.primary, fontWeight: '900' },
+  navLabelActive: { color: C.primary, fontWeight: '700' },
   sidebarSpacer: { flex: 1 },
   sidebarHelp: { backgroundColor: C.surfaceMuted, borderRadius: 15, padding: 14, marginBottom: 18 },
   sidebarHelpIcon: { width: 31, height: 31, borderRadius: 10, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  sidebarHelpTitle: { color: C.ink, fontSize: 12, fontWeight: '900' },
+  sidebarHelpTitle: { color: C.ink, fontSize: 12, fontWeight: '700' },
   sidebarHelpText: { color: C.inkSubtle, fontSize: 10, lineHeight: 15, marginTop: 4, marginBottom: 10 },
-  sidebarHelpLink: { color: C.primary, fontSize: 10, fontWeight: '900' },
+  sidebarHelpLink: { color: C.primary, fontSize: 10, fontWeight: '700' },
   sidebarVersion: { color: C.inkSubtle, fontSize: 8, letterSpacing: 0.6 },
   mainScroll: { flex: 1 },
   mainContent: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 45, gap: 22 },
@@ -849,7 +883,7 @@ function getCachedStyles() {
   mainContentMobile: { paddingHorizontal: 16, paddingTop: 17, paddingBottom: 28, gap: 19 },
   mainTopLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   mainTopCopy: { flex: 1 },
-  breadcrumb: { color: C.inkSubtle, fontSize: 9, letterSpacing: 1.2, fontWeight: '900' },
+  breadcrumb: { color: C.inkSubtle, fontSize: 9, letterSpacing: 1.2, fontWeight: '700' },
   dateLine: { color: C.inkMuted, fontSize: 11, fontWeight: '600', marginTop: 4 },
   pill: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 5 },
   pillNeutral: { backgroundColor: C.surfaceMuted },
@@ -857,50 +891,72 @@ function getCachedStyles() {
   pillBlue: { backgroundColor: C.infoSoft },
   pillAmber: { backgroundColor: C.warningSoft },
   pillRed: { backgroundColor: C.dangerSoft },
-  pillText: { fontSize: 10, fontWeight: '800' },
+  pillText: { fontSize: 10, fontWeight: '600' },
   pillTextNeutral: { color: C.inkMuted },
   pillTextGreen: { color: C.success },
   pillTextBlue: { color: C.info },
   pillTextAmber: { color: C.warning },
   pillTextRed: { color: C.danger },
-  hero: { backgroundColor: C.navy, borderRadius: 28, minHeight: 300, padding: 30, flexDirection: 'row', alignItems: 'stretch', overflow: 'hidden', gap: 24 },
+  hero: { backgroundColor: C.navy, borderRadius: 24, minHeight: 300, padding: 30, flexDirection: 'row', alignItems: 'stretch', overflow: 'hidden', gap: 24 },
   heroTablet: { padding: 23, minHeight: 265 },
   heroCopy: { flex: 1, alignItems: 'flex-start', justifyContent: 'center', gap: 14, zIndex: 1 },
-  heroTitle: { color: '#FFFFFF', fontSize: 37, fontWeight: '900', lineHeight: 44, letterSpacing: -1.1, maxWidth: 530 },
-  heroSubtitle: { color: '#DCE7FA', fontSize: 14, lineHeight: 22, maxWidth: 490 },
+  heroTitle: { color: '#FFFFFF', fontSize: 36, fontWeight: '700', lineHeight: 42, letterSpacing: -0.5, maxWidth: 530 },
+  heroSubtitle: { color: C.heroSubtitle, fontSize: 14, lineHeight: 22, maxWidth: 490 },
   heroTrustRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 4 },
   heroTrustItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  heroTrustText: { color: '#C6D6F2', fontSize: 10, fontWeight: '700' },
+  heroTrustText: { color: C.heroTrust, fontSize: 10, fontWeight: '700' },
   heroArt: { width: '38%', minWidth: 270, position: 'relative', alignItems: 'center', justifyContent: 'center' },
   artCircleLarge: { position: 'absolute', width: 260, height: 260, borderRadius: 130, backgroundColor: C.navySoft, right: 7, top: 5 },
   artCircleSmall: { position: 'absolute', width: 155, height: 155, borderRadius: 78, backgroundColor: C.primarySoft, left: 2, bottom: 0 },
   artMainTile: { width: 210, minHeight: 214, backgroundColor: '#FFFFFF', borderRadius: 19, padding: 17, zIndex: 2, ...tokens.shadow.float },
   artHouse: { width: 72, height: 65, backgroundColor: C.primarySoft, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  artTileTitle: { color: C.inkMuted, fontSize: 10, fontWeight: '800' },
-  artTileAmount: { color: C.ink, fontSize: 24, fontWeight: '900', marginTop: 4, fontVariant: ['tabular-nums'] },
+  artTileTitle: { color: C.inkMuted, fontSize: 10, fontWeight: '600' },
+  artTileAmount: { color: C.ink, fontSize: 24, fontWeight: '700', marginTop: 4, fontVariant: ['tabular-nums'] },
   artTileDivider: { height: 1, backgroundColor: C.border, marginVertical: 12 },
   artTileStatus: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  artTileStatusText: { color: C.success, fontSize: 10, fontWeight: '800' },
+  artTileStatusText: { color: C.success, fontSize: 10, fontWeight: '600' },
   artFloatTop: { position: 'absolute', top: 13, right: 2, zIndex: 3, width: 48, height: 48, borderRadius: 15, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...tokens.shadow.float },
   artFloatBottom: { position: 'absolute', bottom: 18, left: 2, zIndex: 3, width: 48, height: 48, borderRadius: 15, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...tokens.shadow.float },
+  heroTopBar: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 6 },
+  heroLocation: { height: 36, paddingHorizontal: 14, borderRadius: 9999, backgroundColor: C.navySoft, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  heroLocationText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
+  heroBell: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  heroBellDot: { position: 'absolute', top: 8, right: 9, width: 10, height: 10, borderRadius: 5, backgroundColor: '#F59E0B', borderWidth: 2, borderColor: C.navy },
+  searchFloat: { marginTop: -42, zIndex: 3 },
+  quickGrid: { flexDirection: 'row', gap: 12 },
+  quickTile: { flex: 1, minHeight: 104, backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: C.border, paddingVertical: 14, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', gap: 10, ...tokens.shadow.card },
+  quickIcon: { width: 42, height: 42, borderRadius: 12, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  quickLabel: { color: C.ink, fontSize: 12, fontWeight: '600', textAlign: 'center' },
+  featuredList: { gap: 12 },
+  featuredCard: { backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 14, ...tokens.shadow.card },
+  featuredBody: { flex: 1, minWidth: 0, gap: 3 },
+  featuredName: { color: C.ink, fontSize: 16, fontWeight: '600' },
+  featuredTrade: { color: C.inkMuted, fontSize: 12 },
+  featuredMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 8, flexWrap: 'wrap' },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  ratingValue: { color: C.ink, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  ratingCount: { color: C.inkMuted, fontSize: 12, fontVariant: ['tabular-nums'] },
+  availableBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 9999, backgroundColor: C.successSoft },
+  availableDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.success },
+  availableText: { color: C.success, fontSize: 11, fontWeight: '600' },
   trustStrip: { paddingVertical: 13, paddingHorizontal: 18, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 14, flexDirection: 'row', flexWrap: 'wrap', gap: 17, justifyContent: 'space-between' },
   trustItem: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   trustText: { color: C.inkMuted, fontSize: 10, fontWeight: '700' },
-  searchBar: { height: 54, paddingHorizontal: 16, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 13, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  searchBar: { height: 54, paddingHorizontal: 20, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 9999, ...tokens.shadow.card, flexDirection: 'row', alignItems: 'center', gap: 11 },
   searchInput: { flex: 1, color: C.ink, fontSize: 13, minWidth: 0,  },
-  locationBadge: { backgroundColor: C.primarySoft, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  locationBadgeText: { color: C.primary, fontSize: 10, fontWeight: '900' },
+  locationBadge: { backgroundColor: C.primarySoft, borderRadius: 9999, paddingHorizontal: 10, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  locationBadgeText: { color: C.primary, fontSize: 10, fontWeight: '700' },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14 },
   sectionHeadingCopy: { flex: 1, gap: 4 },
-  sectionTitle: { color: C.ink, fontSize: 19, fontWeight: '900', letterSpacing: -0.3 },
+  sectionTitle: { color: C.ink, fontSize: 19, fontWeight: '700', letterSpacing: -0.3 },
   sectionSubtitle: { color: C.inkSubtle, fontSize: 11, lineHeight: 16 },
   textAction: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2 },
-  textActionText: { color: C.primary, fontSize: 11, fontWeight: '900' },
+  textActionText: { color: C.primary, fontSize: 11, fontWeight: '700' },
   categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  categoryCard: { flexGrow: 1, flexBasis: '30%', minWidth: 210, backgroundColor: C.surface, borderRadius: 17, borderWidth: 1, borderColor: C.border, padding: 17, ...tokens.shadow.card },
+  categoryCard: { flexGrow: 1, flexBasis: '30%', minWidth: 210, backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 17, ...tokens.shadow.card },
   cardPressed: { opacity: 0.88 },
   categoryIconBox: { width: 43, height: 43, borderRadius: 13, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 15 },
-  categoryName: { color: C.ink, fontSize: 14, fontWeight: '900' },
+  categoryName: { color: C.ink, fontSize: 14, fontWeight: '700' },
   categoryHelper: { color: C.inkSubtle, fontSize: 10, marginTop: 5, minHeight: 15 },
   categoryFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 15, paddingTop: 11, borderTopWidth: 1, borderTopColor: C.border },
   categoryCount: { color: C.inkMuted, fontSize: 10, fontWeight: '700' },
@@ -908,55 +964,55 @@ function getCachedStyles() {
   jobPreview: { backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 15, flexDirection: 'row', alignItems: 'center', gap: 12 },
   jobPreviewIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
   jobPreviewCopy: { flex: 1, minWidth: 0 },
-  jobPreviewTitle: { color: C.ink, fontSize: 13, fontWeight: '900', marginBottom: 5 },
+  jobPreviewTitle: { color: C.ink, fontSize: 13, fontWeight: '700', marginBottom: 5 },
   jobPreviewMeta: { color: C.inkSubtle, fontSize: 10 },
   jobPreviewRight: { alignItems: 'flex-end', gap: 6 },
-  jobPreviewPrice: { color: C.primary, fontSize: 15, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  jobPreviewPrice: { color: C.primary, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
   emptyCard: { padding: 25, borderRadius: 17, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, alignItems: 'center', gap: 10 },
   emptyIconBox: { width: 53, height: 53, borderRadius: 17, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  emptyTitle: { color: C.ink, fontSize: 15, fontWeight: '900', textAlign: 'center' },
+  emptyTitle: { color: C.ink, fontSize: 15, fontWeight: '700', textAlign: 'center' },
   emptySubtitle: { color: C.inkSubtle, fontSize: 11, lineHeight: 17, textAlign: 'center', maxWidth: 390 },
   stepsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   stepCard: { flexGrow: 1, flexBasis: '30%', minWidth: 180, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 16, padding: 18 },
-  stepNumber: { color: C.inkSubtle, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  stepNumber: { color: C.inkSubtle, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
   stepIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center', marginTop: 12, marginBottom: 12 },
-  stepTitle: { color: C.ink, fontSize: 14, fontWeight: '900' },
+  stepTitle: { color: C.ink, fontSize: 14, fontWeight: '700' },
   stepSubtitle: { color: C.inkSubtle, fontSize: 10, lineHeight: 16, marginTop: 6 },
-  panel: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 20, padding: 24, gap: 20, ...tokens.shadow.card },
+  panel: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 16, padding: 24, gap: 20, ...tokens.shadow.card },
   pageHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14 },
   pageHeaderCopy: { flex: 1 },
-  eyebrow: { color: C.primary, fontSize: 10, fontWeight: '900', letterSpacing: 1.2, marginBottom: 8 },
-  pageTitle: { color: C.ink, fontSize: 28, lineHeight: 34, fontWeight: '900', letterSpacing: -0.6, marginBottom: 5 },
+  eyebrow: { color: C.primary, fontSize: 10, fontWeight: '700', letterSpacing: 1.2, marginBottom: 8 },
+  pageTitle: { color: C.ink, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.6, marginBottom: 5 },
   pageSubtitle: { color: C.inkSubtle, fontSize: 12, lineHeight: 18 },
   formLayout: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 24 },
   formLayoutTablet: { flexDirection: 'column' },
   formMain: { flex: 1.4, minWidth: 290, gap: 10 },
   formAside: { flex: 1, minWidth: 275, gap: 12 },
-  fieldLabel: { color: C.ink, fontSize: 12, fontWeight: '900', marginTop: 5 },
-  input: { minHeight: 49, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 11, backgroundColor: C.surface, paddingHorizontal: 14, color: C.ink, fontSize: 13 },
+  fieldLabel: { color: C.ink, fontSize: 12, fontWeight: '700', marginTop: 5 },
+  input: { minHeight: 49, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 12, backgroundColor: C.surface, paddingHorizontal: 14, color: C.ink, fontSize: 13 },
   textArea: { minHeight: 125, paddingTop: 14 },
-  inputWithIcon: { minHeight: 49, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 11, backgroundColor: C.surface, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  inputWithIcon: { minHeight: 49, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 12, backgroundColor: C.surface, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 9 },
   inputText: { flex: 1, color: C.ink, fontSize: 13, minWidth: 0,  },
   categorySelectGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 5 },
   categorySelect: { minHeight: 51, flexGrow: 1, flexBasis: '31%', minWidth: 136, paddingHorizontal: 10, paddingVertical: 9, borderWidth: 1, borderColor: C.border, borderRadius: 11, backgroundColor: C.surface, flexDirection: 'row', alignItems: 'center', gap: 8 },
   categorySelectActive: { backgroundColor: C.primarySoft, borderColor: C.primary },
   categorySelectIcon: { width: 29, height: 29, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surfaceMuted },
   categorySelectIconActive: { backgroundColor: C.primary },
-  categorySelectText: { flex: 1, color: C.inkMuted, fontSize: 10, fontWeight: '800' },
+  categorySelectText: { flex: 1, color: C.inkMuted, fontSize: 10, fontWeight: '600' },
   categorySelectTextActive: { color: C.primary },
-  offerCard: { backgroundColor: C.primarySoft, borderRadius: 17, borderWidth: 1, borderColor: '#CDE8D8', padding: 19, gap: 8 },
-  offerEyebrow: { color: C.primary, fontSize: 9, fontWeight: '900', letterSpacing: 1.1 },
-  offerHeading: { color: C.ink, fontSize: 16, fontWeight: '900' },
+  offerCard: { backgroundColor: C.primarySoft, borderRadius: 17, borderWidth: 1, borderColor: C.border, padding: 19, gap: 8 },
+  offerEyebrow: { color: C.primary, fontSize: 9, fontWeight: '700', letterSpacing: 1.1 },
+  offerHeading: { color: C.ink, fontSize: 16, fontWeight: '700' },
   offerInputRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  offerCurrency: { color: C.primary, fontSize: 25, fontWeight: '900' },
-  offerInput: { flex: 1, color: C.primary, fontSize: 34, lineHeight: 42, fontWeight: '900', padding: 0, fontVariant: ['tabular-nums'],  },
+  offerCurrency: { color: C.primary, fontSize: 25, fontWeight: '700' },
+  offerInput: { flex: 1, color: C.primary, fontSize: 34, lineHeight: 42, fontWeight: '700', padding: 0, fontVariant: ['tabular-nums'],  },
   offerHint: { color: C.inkMuted, fontSize: 10, lineHeight: 16 },
   paymentOption: { minHeight: 73, borderWidth: 1, borderColor: C.border, borderRadius: 13, padding: 11, flexDirection: 'row', alignItems: 'center', gap: 11 },
   paymentOptionActive: { borderColor: C.primary, backgroundColor: C.primarySoft },
   paymentIconBox: { width: 39, height: 39, borderRadius: 12, backgroundColor: C.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
   paymentIconBoxActive: { backgroundColor: C.primarySoft },
   paymentCopy: { flex: 1, gap: 3 },
-  paymentTitle: { color: C.ink, fontSize: 12, fontWeight: '900' },
+  paymentTitle: { color: C.ink, fontSize: 12, fontWeight: '700' },
   paymentHint: { color: C.inkSubtle, fontSize: 9, lineHeight: 13 },
   radioOuter: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: C.borderStrong, alignItems: 'center', justifyContent: 'center' },
   radioOuterActive: { borderColor: C.primary },
@@ -969,103 +1025,103 @@ function getCachedStyles() {
   demoInfoText: { flex: 1, color: C.info, fontSize: 10, lineHeight: 15 },
   errorBox: { borderRadius: 10, backgroundColor: C.dangerSoft, padding: 11, flexDirection: 'row', alignItems: 'center', gap: 8 },
   errorText: { color: C.danger, fontSize: 10, flex: 1 },
-  button: { minHeight: 48, paddingHorizontal: 17, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
+  button: { minHeight: 48, paddingHorizontal: 20, borderRadius: 9999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
   buttonPrimary: { backgroundColor: C.primary },
   buttonSecondary: { backgroundColor: C.surfaceMuted, borderWidth: 1, borderColor: C.border },
-  buttonDanger: { backgroundColor: C.dangerSoft, borderWidth: 1, borderColor: '#F3D2CE' },
+  buttonDanger: { backgroundColor: C.dangerSoft, borderWidth: 1, borderColor: C.dangerSoft },
   buttonQuiet: { backgroundColor: 'transparent' },
   buttonDisabled: { opacity: 0.45 },
   buttonPressed: { opacity: 0.82 },
-  focusRing: { borderWidth: 2, borderColor: '#65B994' },
-  buttonText: { fontSize: 12, fontWeight: '900' },
+  focusRing: { borderWidth: 2, borderColor: C.primary },
+  buttonText: { fontSize: 12, fontWeight: '700' },
   buttonTextPrimary: { color: '#FFFFFF' },
   buttonTextSecondary: { color: C.inkMuted },
   buttonTextDanger: { color: C.danger },
   waitingPanel: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 21, padding: 28, alignItems: 'center', gap: 14, ...tokens.shadow.card },
   waitingIcon: { width: 64, height: 64, borderRadius: 20, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  waitingTitle: { color: C.ink, fontSize: 22, fontWeight: '900', textAlign: 'center' },
+  waitingTitle: { color: C.ink, fontSize: 22, fontWeight: '700', textAlign: 'center' },
   waitingSubtitle: { color: C.inkSubtle, fontSize: 12, lineHeight: 18, textAlign: 'center', maxWidth: 450 },
   waitingSummary: { width: '100%', backgroundColor: C.surfaceMuted, borderRadius: 14, padding: 16, alignItems: 'center', gap: 5, marginVertical: 4 },
-  summaryLabel: { color: C.inkSubtle, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
-  summaryJob: { color: C.ink, fontSize: 14, fontWeight: '900' },
+  summaryLabel: { color: C.inkSubtle, fontSize: 9, fontWeight: '700', letterSpacing: 1 },
+  summaryJob: { color: C.ink, fontSize: 14, fontWeight: '700' },
   summaryMeta: { color: C.inkSubtle, fontSize: 10 },
-  summaryAmount: { color: C.primary, fontSize: 21, fontWeight: '900', marginTop: 4 },
+  summaryAmount: { color: C.primary, fontSize: 21, fontWeight: '700', marginTop: 4 },
   candidateHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 20 },
   candidateCopy: { flex: 1, gap: 9 },
   timerPanel: { minWidth: 142, backgroundColor: C.warningSoft, padding: 13, borderRadius: 14, alignItems: 'center', gap: 6 },
   timerHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  timerCaption: { color: C.warning, fontSize: 9, fontWeight: '800' },
-  timerValue: { color: C.warning, fontSize: 25, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  timerCaption: { color: C.warning, fontSize: 9, fontWeight: '600' },
+  timerValue: { color: C.warning, fontSize: 25, fontWeight: '700', fontVariant: ['tabular-nums'] },
   timerTrack: { height: 4, width: '100%', backgroundColor: C.warningSoft, borderRadius: 4, overflow: 'hidden' },
   timerFill: { height: 4, backgroundColor: C.accent, borderRadius: 4 },
   candidateCard: { borderWidth: 1, borderColor: C.border, borderRadius: 17, padding: 18, gap: 15, backgroundColor: C.surface },
   providerIdentity: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   providerIdentityCopy: { flex: 1, gap: 5 },
   avatar: { alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: C.ink, fontWeight: '900' },
+  avatarText: { color: C.ink, fontWeight: '700' },
   nameAndVerify: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  providerName: { color: C.ink, fontSize: 15, fontWeight: '900' },
+  providerName: { color: C.ink, fontSize: 15, fontWeight: '700' },
   providerTrade: { color: C.inkSubtle, fontSize: 11 },
   ratingMeta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  ratingText: { color: C.ink, fontSize: 10, fontWeight: '900' },
+  ratingText: { color: C.ink, fontSize: 10, fontWeight: '700' },
   dotSeparator: { color: C.inkSubtle, fontSize: 11 },
   providerMetaText: { color: C.inkSubtle, fontSize: 10 },
   candidateDivider: { height: 1, backgroundColor: C.border },
   providerFacts: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 },
   providerFact: { flex: 1, minWidth: 100, gap: 5 },
   providerFactLabel: { color: C.inkSubtle, fontSize: 9 },
-  providerFactValue: { color: C.ink, fontSize: 12, fontWeight: '900' },
+  providerFactValue: { color: C.ink, fontSize: 12, fontWeight: '700' },
   queueExplanation: { backgroundColor: C.infoSoft, borderRadius: 12, padding: 13, flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
   queueExplanationText: { flex: 1, color: C.info, fontSize: 10, lineHeight: 16 },
   actionRow: { flexDirection: 'row', gap: 11 },
   actionFlex: { flex: 1 },
   roleNotice: { borderRadius: 13, backgroundColor: C.warningSoft, padding: 14, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
-  roleNoticeText: { color: C.warning, fontSize: 11, fontWeight: '800', flex: 1, minWidth: 150 },
+  roleNoticeText: { color: C.warning, fontSize: 11, fontWeight: '600', flex: 1, minWidth: 150 },
   confirmedHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
   confirmedCopy: { flex: 1, gap: 7 },
   confirmedMark: { width: 53, height: 53, borderRadius: 17, backgroundColor: C.successSoft, alignItems: 'center', justifyContent: 'center' },
   confirmProviderCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: 14, backgroundColor: C.surfaceMuted },
   confirmProviderCopy: { flex: 1, gap: 3 },
-  confirmPrice: { color: C.primary, fontSize: 16, fontWeight: '900' },
+  confirmPrice: { color: C.primary, fontSize: 16, fontWeight: '700' },
   timeline: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 3, paddingVertical: 9 },
   timelineStep: { flex: 1, alignItems: 'center', gap: 7, position: 'relative' },
   timelineIcon: { width: 31, height: 31, borderRadius: 16, borderWidth: 1, borderColor: C.borderStrong, backgroundColor: C.surfaceMuted, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
   timelineIconActive: { backgroundColor: C.primary, borderColor: C.primary },
   timelineLabel: { color: C.inkSubtle, fontSize: 8, textAlign: 'center' },
-  timelineLabelActive: { color: C.primary, fontWeight: '900' },
+  timelineLabelActive: { color: C.primary, fontWeight: '700' },
   timelineConnector: { position: 'absolute', height: 2, backgroundColor: C.border, top: 15, left: '58%', right: '-43%' },
   timelineConnectorActive: { backgroundColor: C.primary },
   jobInfoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   jobInfoItem: { flex: 1, minWidth: 100, backgroundColor: C.surfaceMuted, borderRadius: 11, padding: 11, gap: 5 },
   jobInfoLabel: { color: C.inkSubtle, fontSize: 9 },
-  jobInfoValue: { color: C.ink, fontSize: 11, fontWeight: '900' },
+  jobInfoValue: { color: C.ink, fontSize: 11, fontWeight: '700' },
   confirmationBox: { padding: 14, borderRadius: 14, backgroundColor: C.primarySoft, gap: 10 },
   confirmationText: { color: C.success, fontSize: 11, lineHeight: 16 },
   paymentPanel: { backgroundColor: C.surfaceMuted, borderRadius: 15, padding: 16, gap: 12 },
-  paymentPanelTitle: { color: C.ink, fontSize: 15, fontWeight: '900' },
+  paymentPanelTitle: { color: C.ink, fontSize: 15, fontWeight: '700' },
   paymentSummary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.border },
   paymentSummaryLabel: { color: C.inkSubtle, fontSize: 11 },
-  paymentSummaryValue: { color: C.primary, fontSize: 17, fontWeight: '900' },
+  paymentSummaryValue: { color: C.primary, fontSize: 17, fontWeight: '700' },
   paymentHintText: { color: C.inkMuted, fontSize: 11, lineHeight: 16 },
   successPanel: { backgroundColor: C.successSoft, padding: 15, borderRadius: 14, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
-  successText: { color: C.success, fontWeight: '900', fontSize: 12, flex: 1 },
-  providerHero: { backgroundColor: C.navy, borderRadius: 22, padding: 24, minHeight: 190, flexDirection: 'row', alignItems: 'center', gap: 18 },
+  successText: { color: C.success, fontWeight: '700', fontSize: 12, flex: 1 },
+  providerHero: { backgroundColor: C.navy, borderRadius: 24, padding: 24, minHeight: 190, flexDirection: 'row', alignItems: 'center', gap: 18 },
   providerHeroCopy: { flex: 1, gap: 10 },
   providerHeroTitle: { color: '#FFFFFF', fontSize: 30, lineHeight: 37 },
-  providerHeroSubtitle: { color: '#DCE7FA', maxWidth: 470 },
+  providerHeroSubtitle: { color: C.heroSubtitle, maxWidth: 470 },
   availabilityCard: { backgroundColor: C.navySoft, borderRadius: 15, minWidth: 135, padding: 13, alignItems: 'center', gap: 7 },
-  availabilityDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#829087' },
-  availabilityDotOn: { backgroundColor: '#7BD4AC' },
-  availabilityLabel: { color: '#F1F5F9', fontSize: 9, fontWeight: '900', textAlign: 'center' },
+  availabilityDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#879392' },
+  availabilityDotOn: { backgroundColor: '#7BD5D4' },
+  availabilityLabel: { color: '#F1F5F9', fontSize: 9, fontWeight: '700', textAlign: 'center' },
   metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   metricCard: { flex: 1, minWidth: 160, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 16, padding: 16 },
   metricIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  metricValue: { color: C.ink, fontSize: 20, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  metricValue: { color: C.ink, fontSize: 20, fontWeight: '700', fontVariant: ['tabular-nums'] },
   metricLabel: { color: C.inkSubtle, fontSize: 10, fontWeight: '700', marginTop: 4 },
   requestCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 21, padding: 21, gap: 12, ...tokens.shadow.card },
   requestHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  requestPrice: { color: C.primary, fontSize: 19, fontWeight: '900' },
-  requestTitle: { color: C.ink, fontSize: 18, fontWeight: '900' },
+  requestPrice: { color: C.primary, fontSize: 19, fontWeight: '700' },
+  requestTitle: { color: C.ink, fontSize: 18, fontWeight: '700' },
   requestDescription: { color: C.inkMuted, fontSize: 11, lineHeight: 17 },
   requestMeta: { flexDirection: 'row', gap: 18, flexWrap: 'wrap' },
   requestMetaItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
@@ -1075,35 +1131,35 @@ function getCachedStyles() {
   noticeCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   noticeIcon: { width: 42, height: 42, borderRadius: 13, backgroundColor: C.warningSoft, alignItems: 'center', justifyContent: 'center' },
   noticeCopy: { flex: 1, gap: 7 },
-  noticeTitle: { color: C.ink, fontSize: 13, fontWeight: '900' },
+  noticeTitle: { color: C.ink, fontSize: 13, fontWeight: '700' },
   noticeSubtitle: { color: C.inkSubtle, fontSize: 10, lineHeight: 15 },
-  tipsCard: { backgroundColor: C.primarySoft, borderWidth: 1, borderColor: '#D5EBDD', borderRadius: 15, padding: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  tipsCard: { backgroundColor: C.primarySoft, borderWidth: 1, borderColor: C.border, borderRadius: 15, padding: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   tipsIcon: { width: 39, height: 39, backgroundColor: C.primarySoft, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tipsCopy: { flex: 1, gap: 5 },
-  tipsTitle: { color: C.ink, fontSize: 12, fontWeight: '900' },
+  tipsTitle: { color: C.ink, fontSize: 12, fontWeight: '700' },
   tipsSubtitle: { color: C.inkMuted, fontSize: 10, lineHeight: 16 },
-  adminHero: { backgroundColor: C.navy, borderRadius: 21, minHeight: 190, justifyContent: 'center', alignItems: 'flex-start', padding: 25, gap: 12 },
-  adminHeroTitle: { color: '#FFFFFF', fontSize: 29, lineHeight: 35, fontWeight: '900' },
-  adminHeroSubtitle: { color: '#DCE7FA', fontSize: 12 },
+  adminHero: { backgroundColor: C.navy, borderRadius: 24, minHeight: 190, justifyContent: 'center', alignItems: 'flex-start', padding: 25, gap: 12 },
+  adminHeroTitle: { color: '#FFFFFF', fontSize: 29, lineHeight: 35, fontWeight: '700' },
+  adminHeroSubtitle: { color: C.heroSubtitle, fontSize: 12 },
   adminRow: { minHeight: 65, borderBottomWidth: 1, borderBottomColor: C.border, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11 },
   adminRowCopy: { flex: 1, gap: 4 },
-  adminJobTitle: { color: C.ink, fontSize: 11, fontWeight: '900' },
+  adminJobTitle: { color: C.ink, fontSize: 11, fontWeight: '700' },
   adminJobSub: { color: C.inkSubtle, fontSize: 9 },
-  adminAmount: { color: C.primary, fontSize: 12, fontWeight: '900' },
+  adminAmount: { color: C.primary, fontSize: 12, fontWeight: '700' },
   profileSummary: { flexDirection: 'row', alignItems: 'center', gap: 15, padding: 18, borderRadius: 16, backgroundColor: C.surfaceMuted },
   profileAvatarLarge: { width: 62, height: 62, borderRadius: 20, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
   profileSummaryCopy: { flex: 1, gap: 5 },
-  profileSummaryTitle: { color: C.ink, fontSize: 16, fontWeight: '900' },
+  profileSummaryTitle: { color: C.ink, fontSize: 16, fontWeight: '700' },
   profileSummaryText: { color: C.inkSubtle, fontSize: 10 },
   profileSection: { borderWidth: 1, borderColor: C.border, borderRadius: 15, paddingHorizontal: 15 },
   profileRow: { minHeight: 70, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
   profileRowIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
   profileRowCopy: { flex: 1, gap: 4 },
-  profileRowTitle: { color: C.ink, fontSize: 11, fontWeight: '900' },
+  profileRowTitle: { color: C.ink, fontSize: 11, fontWeight: '700' },
   profileRowSub: { color: C.inkSubtle, fontSize: 10, lineHeight: 15 },
   profileDivider: { height: 1, backgroundColor: C.border },
   themeModePill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: C.primarySoft },
-  themeModePillText: { color: C.primary, fontSize: 9, fontWeight: '900' },
+  themeModePillText: { color: C.primary, fontSize: 9, fontWeight: '700' },
   footer: { paddingTop: 17, borderTopWidth: 1, borderTopColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   footerText: { color: C.inkSubtle, fontSize: 9 },
   demoBanner: { minHeight: 34, paddingHorizontal: 15, paddingVertical: 7, backgroundColor: C.warningSoft, borderTopWidth: 1, borderTopColor: '#F1E3C8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
@@ -1111,13 +1167,13 @@ function getCachedStyles() {
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.accent },
   toast: { position: 'absolute', zIndex: 20, bottom: 54, alignSelf: 'center', maxWidth: '92%', backgroundColor: C.navy, borderRadius: 13, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 9, ...tokens.shadow.float },
   toastText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700', flexShrink: 1, lineHeight: 16 },
-  bottomNav: { minHeight: 63, paddingHorizontal: 22, paddingTop: 8, paddingBottom: 5, backgroundColor: C.surface, borderTopWidth: 1, borderTopColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
+  bottomNav: { minHeight: 68, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8, backgroundColor: C.surface, borderTopWidth: 1, borderTopColor: C.border, ...tokens.shadow.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
   bottomNavItem: { minWidth: 70, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 45 },
-  bottomNavText: { color: C.inkSubtle, fontSize: 9, fontWeight: '700' },
-  bottomNavTextActive: { color: C.primary, fontWeight: '900' },
+  bottomNavText: { color: C.inkSubtle, fontSize: 11, fontWeight: '700' },
+  bottomNavTextActive: { color: C.primary, fontWeight: '700' },
   rtl: { textAlign: 'right', writingDirection: 'rtl' },
   rtlLayout: { direction: 'rtl' },
-});
+}));
     cachedStyleTheme = key;
   }
   return cachedStyles;

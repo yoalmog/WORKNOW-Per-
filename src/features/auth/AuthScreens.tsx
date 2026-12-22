@@ -17,6 +17,7 @@ import { signInWithEmail, signUpWithEmail, type AuthLocale } from '../../lib/ser
 import { hasAuthValidationErrors, validateAuthInput } from '../../domain/authValidation';
 import { tokens } from '../../theme/tokens';
 import { getActivePalette, getActiveTheme } from '../../theme/theme';
+import { withFonts } from '../../theme/fonts';
 
 let C: any = getActivePalette();
 type AuthMode = 'sign_in' | 'sign_up';
@@ -216,7 +217,7 @@ function getCachedStyles() {
   const key = palette.canvas;
   if (!cachedStyles || cachedStyleTheme !== key) {
     C = palette;
-    cachedStyles = StyleSheet.create({
+    cachedStyles = StyleSheet.create(withFonts({
   safe: { flex: 1, backgroundColor: C.canvas },
   keyboard: { flex: 1 },
   scroll: { minHeight: '100%', justifyContent: 'center', padding: 22 },
@@ -229,23 +230,23 @@ function getCachedStyles() {
   localeSwitch: { flexDirection: 'row', gap: 4, padding: 3, borderRadius: 10, backgroundColor: C.surfaceMuted },
   localeOption: { minWidth: 31, minHeight: 29, paddingHorizontal: 6, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
   localeOptionActive: { backgroundColor: C.surface, ...tokens.shadow.card },
-  localeText: { color: C.inkSubtle, fontSize: 9, fontWeight: '900' },
+  localeText: { color: C.inkSubtle, fontSize: 9, fontWeight: '700' },
   localeTextActive: { color: C.primary },
   brandMark: { width: 42, height: 42, borderRadius: 13, backgroundColor: C.primary, justifyContent: 'center', alignItems: 'center' },
-  brandMarkText: { color: '#FFFFFF', fontSize: 22, fontWeight: '900' },
-  brandName: { color: C.ink, fontWeight: '900', fontSize: 17, letterSpacing: 1.4 },
-  brandTag: { color: C.inkSubtle, fontWeight: '800', fontSize: 9, letterSpacing: 1.1, marginTop: 2 },
+  brandMarkText: { color: '#FFFFFF', fontSize: 22, fontWeight: '700' },
+  brandName: { color: C.ink, fontWeight: '700', fontSize: 17, letterSpacing: 1.4 },
+  brandTag: { color: C.inkSubtle, fontWeight: '600', fontSize: 9, letterSpacing: 1.1, marginTop: 2 },
   card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 26, padding: 25, gap: 17, ...tokens.shadow.card },
   headerIcon: { width: 48, height: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: C.primarySoft },
-  title: { color: C.ink, fontSize: 28, fontWeight: '900', letterSpacing: -0.6 },
+  title: { color: C.ink, fontSize: 28, fontWeight: '700', letterSpacing: -0.6 },
   subtitle: { color: C.inkMuted, fontSize: 13, lineHeight: 20, marginTop: -8 },
   tabs: { flexDirection: 'row', padding: 4, borderRadius: 12, backgroundColor: C.surfaceMuted, gap: 5 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 41, borderRadius: 9 },
   tabActive: { backgroundColor: C.surface, ...tokens.shadow.card },
-  tabText: { color: C.inkMuted, fontSize: 12, fontWeight: '800' },
+  tabText: { color: C.inkMuted, fontSize: 12, fontWeight: '600' },
   tabTextActive: { color: C.primary },
   field: { gap: 7 },
-  label: { color: C.ink, fontSize: 11, fontWeight: '800' },
+  label: { color: C.ink, fontSize: 11, fontWeight: '600' },
   input: { minHeight: 49, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 14, paddingHorizontal: 14, color: C.ink, backgroundColor: C.surface, fontSize: 13 },
   passwordWrap: { position: 'relative', justifyContent: 'center' },
   passwordInput: { paddingEnd: 47 },
@@ -255,11 +256,11 @@ function getCachedStyles() {
   notice: { backgroundColor: C.successSoft, borderRadius: 10, padding: 11, flexDirection: 'row', gap: 8, alignItems: 'center' },
   noticeText: { color: C.ink, flex: 1, fontSize: 11, lineHeight: 17 },
   submit: { backgroundColor: C.primary, minHeight: 51, borderRadius: 15, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10, marginTop: 2 },
-  submitText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
+  submitText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   disabled: { opacity: 0.65 },
   pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
   switchMode: { minHeight: 38, alignItems: 'center', justifyContent: 'center' },
-  switchText: { color: C.primary, fontSize: 11, fontWeight: '800', textAlign: 'center' },
+  switchText: { color: C.primary, fontSize: 11, fontWeight: '600', textAlign: 'center' },
   secureLine: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 7 },
   secureText: { color: C.inkSubtle, fontSize: 10 },
   sessionCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 26, padding: 26, gap: 18, ...tokens.shadow.card },
@@ -267,8 +268,8 @@ function getCachedStyles() {
   emailCard: { backgroundColor: C.surfaceMuted, borderRadius: 12, padding: 13, flexDirection: 'row', alignItems: 'center', gap: 10 },
   emailText: { color: C.ink, fontSize: 12, fontWeight: '700', flex: 1 },
   signOut: { borderWidth: 1, borderColor: C.border, minHeight: 46, borderRadius: 11, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
-  signOutText: { color: C.danger, fontSize: 12, fontWeight: '800' },
-});
+  signOutText: { color: C.danger, fontSize: 12, fontWeight: '600' },
+}));
     cachedStyleTheme = key;
   }
   return cachedStyles;

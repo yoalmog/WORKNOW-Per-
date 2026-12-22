@@ -22,6 +22,7 @@ import { registerPushDevice } from '../../lib/services/notifications';
 import { createMercadoPagoCheckout, startMercadoPagoConnection } from '../../lib/payments/mercadoPago';
 import { tokens } from '../../theme/tokens';
 import { getActivePalette, getActiveTheme } from '../../theme/theme';
+import { withFonts } from '../../theme/fonts';
 import type { AppRole, JobStatus, PaymentMethod } from '../../types/database';
 import type { ThemeMode } from '../../theme/theme';
 import { requireSupabase } from '../../lib/supabase';
@@ -525,7 +526,7 @@ export function LiveMarketplace({ session, locale, onLocaleChange, themeMode, on
             <View style={styles.stack}>
               {!providerProfile || providerProfile.approval_state !== 'verified' ? <UiCard><Text style={styles.cardTitle}>{copy.pendingVerify}</Text><Text style={styles.helper}>{copy.applyText}</Text><View style={styles.noticeBox}><Icon name="clock" size={17} color={C.warning} /><Text style={styles.noticeText}>{providerProfile?.approval_state ?? 'pending'}</Text></View></UiCard> : <>
                 <UiCard>
-                  <View style={styles.availabilityRow}><View style={{ flex: 1, gap: 4 }}><Text style={styles.cardTitle}>{copy.providerTitle}</Text><Text style={styles.helper}>{copy.providerIntro}</Text></View><Switch value={Boolean(providerProfile.accepting_jobs)} onValueChange={(value) => void updateAvailability(value)} trackColor={{ true: '#9DD7BE', false: '#D7DFDA' }} thumbColor={providerProfile.accepting_jobs ? C.primary : C.surface} /></View>
+                  <View style={styles.availabilityRow}><View style={{ flex: 1, gap: 4 }}><Text style={styles.cardTitle}>{copy.providerTitle}</Text><Text style={styles.helper}>{copy.providerIntro}</Text></View><Switch value={Boolean(providerProfile.accepting_jobs)} onValueChange={(value) => void updateAvailability(value)} trackColor={{ true: '#7BD5D4', false: '#BDC9C8' }} thumbColor={providerProfile.accepting_jobs ? C.primary : C.surface} /></View>
                   <Text style={styles.helper}>{providerProfile.accepting_jobs ? copy.online : copy.offline}</Text>
                   <View style={styles.providerStats}><Text style={styles.statValue}>★ {Number(providerProfile.rating).toFixed(1)}</Text><Text style={styles.helper}>{providerProfile.completed_jobs} trabajos completados</Text><Text style={styles.helper}>Radio: {providerProfile.service_radius_km} km</Text></View>
                   <LocationPicker locale={locale} value={providerCoordinates} onChange={(coordinates) => { setProviderCoordinates(coordinates); void runAction(async () => { const { error: locationError } = await client.from('provider_private_locations').upsert({ provider_id: userId, latitude: coordinates.latitude, longitude: coordinates.longitude, accuracy_meters: coordinates.accuracy ?? null, updated_at: new Date().toISOString() }, { onConflict: 'provider_id' }); if (locationError) throw locationError; }, locale === 'he' ? 'המיקום הפרטי עודכן' : locale === 'en' ? 'Private location updated' : 'Ubicación privada actualizada'); }} label={locale === 'he' ? 'עדכן מיקום מקצועי' : locale === 'en' ? 'Update professional location' : 'Actualizar ubicación profesional'} />
@@ -569,7 +570,7 @@ function getCachedStyles() {
   const key = palette.canvas;
   if (!cachedStyles || cachedStyleTheme !== key) {
     C = palette;
-    cachedStyles = StyleSheet.create({
+    cachedStyles = StyleSheet.create(withFonts({
   safe: { flex: 1, backgroundColor: C.canvas },
   shell: { flex: 1, width: '100%', maxWidth: 1100, alignSelf: 'center' },
   rtl: { direction: 'rtl' },
@@ -577,30 +578,30 @@ function getCachedStyles() {
   header: { minHeight: 72, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brandRow: { flexDirection: 'row', gap: 11, alignItems: 'center' },
   brandMark: { width: 42, height: 42, borderRadius: 13, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
-  brandMarkText: { color: C.surface, fontSize: 22, fontWeight: '900' },
-  brandName: { color: C.ink, fontSize: 16, fontWeight: '900', letterSpacing: 1.3 },
+  brandMarkText: { color: C.surface, fontSize: 22, fontWeight: '700' },
+  brandName: { color: C.ink, fontSize: 16, fontWeight: '700', letterSpacing: 1.3 },
   brandSub: { color: C.inkSubtle, fontSize: 10, marginTop: 3 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   langButton: { minWidth: 40, height: 38, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
   themeButton: { minWidth: 72, height: 38, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
-  langText: { color: C.primary, fontSize: 11, fontWeight: '900' },
+  langText: { color: C.primary, fontSize: 11, fontWeight: '700' },
   signOutButton: { width: 40, height: 38, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 20, paddingBottom: 50, gap: 17 },
   welcome: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 },
-  eyebrow: { color: C.primary, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
-  pageTitle: { color: C.ink, fontSize: 25, fontWeight: '900' },
+  eyebrow: { color: C.primary, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
+  pageTitle: { color: C.ink, fontSize: 25, fontWeight: '700' },
   muted: { color: C.inkMuted, fontSize: 12, lineHeight: 18 },
   avatar: { width: 48, height: 48, borderRadius: 16, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: C.surfaceMuted, borderRadius: 13, padding: 4, gap: 4 },
   tab: { flex: 1, minWidth: 110, minHeight: 41, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   tabActive: { backgroundColor: C.surface, ...tokens.shadow.card },
-  tabText: { color: C.inkMuted, fontSize: 12, fontWeight: '800' },
+  tabText: { color: C.inkMuted, fontSize: 12, fontWeight: '600' },
   tabTextActive: { color: C.primary },
   stack: { gap: 14 },
   card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 21, padding: 19, gap: 13, ...tokens.shadow.card },
-  cardTitle: { color: C.ink, fontSize: 16, lineHeight: 22, fontWeight: '900' },
+  cardTitle: { color: C.ink, fontSize: 16, lineHeight: 22, fontWeight: '700' },
   field: { gap: 7 },
-  label: { color: C.ink, fontSize: 11, fontWeight: '900' },
+  label: { color: C.ink, fontSize: 11, fontWeight: '700' },
   input: { minHeight: 46, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 13, backgroundColor: C.surface, color: C.ink, paddingHorizontal: 12, fontSize: 13 },
   inputMultiline: { minHeight: 92, paddingTop: 12 },
   twoCols: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
@@ -614,42 +615,42 @@ function getCachedStyles() {
   paymentToggle: { flexDirection: 'row', gap: 5, padding: 4, borderRadius: 10, backgroundColor: C.surfaceMuted, minHeight: 46 },
   paymentChoice: { flex: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   paymentChoiceActive: { backgroundColor: C.surface, ...tokens.shadow.card },
-  paymentChoiceText: { color: C.inkMuted, fontSize: 11, fontWeight: '800' },
+  paymentChoiceText: { color: C.inkMuted, fontSize: 11, fontWeight: '600' },
   paymentChoiceTextActive: { color: C.primary },
   button: { minHeight: 47, backgroundColor: C.primary, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 11 },
   buttonSecondary: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.borderStrong },
   buttonDisabled: { opacity: 0.55 },
-  buttonText: { color: C.surface, fontSize: 12, fontWeight: '900', textAlign: 'center' },
+  buttonText: { color: C.surface, fontSize: 12, fontWeight: '700', textAlign: 'center' },
   buttonTextSecondary: { color: C.primary },
   pressed: { opacity: 0.85 },
   sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   refreshButton: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 7 },
-  refreshText: { color: C.primary, fontSize: 11, fontWeight: '800' },
+  refreshText: { color: C.primary, fontSize: 11, fontWeight: '600' },
   jobCardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  price: { color: C.primary, fontSize: 16, fontWeight: '900' },
+  price: { color: C.primary, fontSize: 16, fontWeight: '700' },
   statusLine: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: C.surfaceMuted, padding: 10, borderRadius: 9 },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
   statusDotGreen: { backgroundColor: C.success },
   statusDotAmber: { backgroundColor: C.warning },
   statusDotBlue: { backgroundColor: C.info },
-  statusText: { color: C.ink, fontSize: 11, fontWeight: '800' },
+  statusText: { color: C.ink, fontSize: 11, fontWeight: '600' },
   candidateBox: { padding: 12, gap: 10, backgroundColor: C.primarySoft, borderRadius: 13 },
   providerCard: { backgroundColor: C.surface, borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 11 },
   providerInitial: { width: 42, height: 42, borderRadius: 13, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  providerName: { color: C.ink, fontSize: 13, fontWeight: '900' },
-  timer: { color: C.primary, fontSize: 14, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  providerName: { color: C.ink, fontSize: 13, fontWeight: '700' },
+  timer: { color: C.primary, fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
   availabilityRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   providerStats: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 12 },
-  statValue: { color: C.primary, fontWeight: '900', fontSize: 14 },
+  statValue: { color: C.primary, fontWeight: '700', fontSize: 14 },
   body: { color: C.inkMuted, fontSize: 12, lineHeight: 18 },
   errorBox: { backgroundColor: C.dangerSoft, borderRadius: 10, padding: 12, flexDirection: 'row', gap: 8, alignItems: 'center' },
   errorText: { color: C.danger, flex: 1, fontSize: 11, lineHeight: 16 },
   noticeBox: { backgroundColor: C.successSoft, borderRadius: 10, padding: 12, flexDirection: 'row', gap: 8, alignItems: 'center' },
   noticeText: { color: C.ink, flex: 1, fontSize: 11, lineHeight: 17 },
   footer: { alignItems: 'center', paddingVertical: 12, gap: 5 },
-  footerBrand: { color: C.ink, fontSize: 12, fontWeight: '900', letterSpacing: 1 },
+  footerBrand: { color: C.ink, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-});
+}));
     cachedStyleTheme = key;
   }
   return cachedStyles;

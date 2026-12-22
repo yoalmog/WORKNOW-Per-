@@ -37,7 +37,7 @@ test('light and dark semantic text/action colors meet WCAG AA contrast', async (
 
   for (const [label, palette, background] of [
     ['light', light, '#FFFFFF'],
-    ['dark', dark, '#121C2D'],
+    ['dark', dark, '#181C1C'],
   ]) {
     const colors = [...palette.matchAll(/(ink|inkMuted|inkSubtle|primary): '#([0-9A-Fa-f]{6})'/g)];
     assert.equal(colors.length, 4, 'Expected all four semantic text/action tokens in ' + label + ' palette');

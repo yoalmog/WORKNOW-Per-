@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { tokens } from '../../theme/tokens';
 import { getActivePalette } from '../../theme/theme';
+import { withFonts } from '../../theme/fonts';
 
 type Booking = { id: string; job_id: string; customer_id: string; provider_id: string; status: string };
 type Dispute = { id: string; booking_id: string; reason: string; description: string | null; status: string; created_at: string };
@@ -88,15 +89,15 @@ function getCachedStyles() {
   const key = palette.canvas;
   if (!cachedStyles || cachedStyleTheme !== key) {
     C = palette;
-    cachedStyles = StyleSheet.create({
+    cachedStyles = StyleSheet.create(withFonts({
   stack: { gap: 12 }, card: { backgroundColor: C.surface, borderColor: C.border, borderWidth: 1, borderRadius: 15, padding: 14, gap: 10 },
-  title: { color: C.ink, fontSize: 17, fontWeight: '900' }, section: { color: C.ink, fontSize: 14, fontWeight: '900' }, muted: { color: C.inkMuted, fontSize: 11, lineHeight: 17 },
-  empty: { color: C.inkMuted, fontSize: 12, paddingVertical: 10 }, label: { color: C.ink, fontSize: 11, fontWeight: '800' },
+  title: { color: C.ink, fontSize: 17, fontWeight: '700' }, section: { color: C.ink, fontSize: 14, fontWeight: '700' }, muted: { color: C.inkMuted, fontSize: 11, lineHeight: 17 },
+  empty: { color: C.inkMuted, fontSize: 12, paddingVertical: 10 }, label: { color: C.ink, fontSize: 11, fontWeight: '600' },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 }, option: { borderWidth: 1, borderColor: C.border, borderRadius: 9, paddingHorizontal: 10, paddingVertical: 8 }, optionActive: { backgroundColor: C.primarySoft, borderColor: C.primary },
-  optionText: { color: C.ink, fontSize: 10, fontWeight: '700' }, optionTextActive: { color: C.primary, fontWeight: '900' }, input: { minHeight: 80, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 10, padding: 10, color: C.ink, textAlignVertical: 'top', fontSize: 12 }, rtl: { textAlign: 'right', writingDirection: 'rtl' },
-  button: { backgroundColor: C.primary, borderRadius: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, buttonText: { color: '#fff', fontSize: 12, fontWeight: '900' }, disabled: { opacity: 0.5 },
-  error: { color: C.danger, fontSize: 11 }, success: { color: C.success, fontSize: 11, fontWeight: '700' }, historyRow: { borderTopWidth: 1, borderTopColor: C.border, paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 10 }, status: { color: C.primary, fontSize: 10, fontWeight: '900' },
-});
+  optionText: { color: C.ink, fontSize: 10, fontWeight: '700' }, optionTextActive: { color: C.primary, fontWeight: '700' }, input: { minHeight: 80, borderWidth: 1, borderColor: C.borderStrong, borderRadius: 10, padding: 10, color: C.ink, textAlignVertical: 'top', fontSize: 12 }, rtl: { textAlign: 'right', writingDirection: 'rtl' },
+  button: { backgroundColor: C.primary, borderRadius: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, buttonText: { color: '#fff', fontSize: 12, fontWeight: '700' }, disabled: { opacity: 0.5 },
+  error: { color: C.danger, fontSize: 11 }, success: { color: C.success, fontSize: 11, fontWeight: '700' }, historyRow: { borderTopWidth: 1, borderTopColor: C.border, paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 10 }, status: { color: C.primary, fontSize: 10, fontWeight: '700' },
+}));
     cachedStyleTheme = key;
   }
   return cachedStyles;

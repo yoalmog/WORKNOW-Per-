@@ -442,91 +442,91 @@ class SupabaseAuth(context: Context) {
         val session = restoreSession() ?: throw IllegalStateException("Your session has expired. Please sign in again.")
         val term = query.trim()
         require(term.length >= 2) { "Escribe al menos 2 caracteres para buscar." }
-        val encoded = java.net.URLEncoder.encode("%$term%", "UTF-8")
+        val encoded = java.net.URLEncoder.encode("%$term%", "UTF-8").replace("+", "%20")
 
-        // Match professional categories as well as profile text. provider_skills is
-        // readable only for verified providers under the existing RLS policies.
         fun normalizeSearchText(value: String): String =
             java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
                 .replace("\\p{Mn}+".toRegex(), "")
                 .lowercase(java.util.Locale.ROOT)
 
-        val normalizedTerm = normalizeSearchText(term)
-        val matchingCategoryIds = activeCategories()
-            .filter { category ->
-                listOf(category.nameEs, category.nameEn, category.nameHe)
-                    .any { normalizeSearchText(it).contains(normalizedTerm) }
+        fun parseProviders(json: String): List<ProviderResult> {
+            val rows = org.json.JSONArray(json)
+            return (0 until rows.length()).map { index ->
+                val row = rows.getJSONObject(index)
+                ProviderResult(
+                    userId = row.getString("user_id"),
+                    displayName = row.optString("display_name", "Profesional"),
+                    headline = row.optString("headline"),
+                    bio = row.optString("bio"),
+                    rating = row.optString("rating", "0"),
+                    reviewCount = row.optInt("review_count", 0),
+                    avatarUrl = row.optString("avatar_url").takeIf { it.startsWith("https://") },
+                    completedJobs = row.optInt("completed_jobs", 0)
+                )
             }
-            .map { it.id }
-            .distinct()
-
-        val categoryProviderIds = if (matchingCategoryIds.isEmpty()) {
-            emptyList()
-        } else {
-            val categoryFilter = matchingCategoryIds.joinToString(",")
-            val skillsJson = get(
-                "/rest/v1/provider_skills?select=provider_id&category_id=in.(" + categoryFilter + ")",
-                session.accessToken
-            )
-            val skillRows = org.json.JSONArray(skillsJson)
-            (0 until skillRows.length()).map { index ->
-                skillRows.getJSONObject(index).getString("provider_id")
-            }.distinct()
         }
 
-        val profileFilters = mutableListOf(
-            "or=(display_name.ilike.$encoded,headline.ilike.$encoded,bio.ilike.$encoded)"
-        )
-        if (categoryProviderIds.isNotEmpty()) {
-            profileFilters += "user_id=in.(" + categoryProviderIds.joinToString(",") + ")"
-        }
-        val profileQuery = profileFilters.joinToString("&")
-        val json = get(
-            "/rest/v1/provider_profiles?select=user_id,display_name,avatar_url,headline,bio,rating,review_count,completed_jobs&approval_state=eq.verified&accepting_jobs=eq.true&$profileQuery&order=rating.desc&limit=50",
+        val normalizedTerm = normalizeSearchText(term)
+        val results = LinkedHashMap<String, ProviderResult>()
+
+        // 1. Direct text search across display_name, headline, and bio (never ANDed with category IDs).
+        val textJson = get(
+            "/rest/v1/provider_profiles?select=user_id,display_name,avatar_url,headline,bio,rating,review_count,completed_jobs&approval_state=eq.verified&accepting_jobs=eq.true&or=(display_name.ilike.$encoded,headline.ilike.$encoded,bio.ilike.$encoded)&order=rating.desc&limit=50",
             session.accessToken
         )
-        val rows = org.json.JSONArray(json)
-        val results = LinkedHashMap<String, ProviderResult>()
-        for (index in 0 until rows.length()) {
-            val row = rows.getJSONObject(index)
-            val provider = ProviderResult(
-                userId = row.getString("user_id"),
-                displayName = row.optString("display_name", "Profesional"),
-                headline = row.optString("headline"),
-                bio = row.optString("bio"),
-                rating = row.optString("rating", "0"),
-                reviewCount = row.optInt("review_count", 0),
-                avatarUrl = row.optString("avatar_url").takeIf { it.startsWith("https://") },
-                completedJobs = row.optInt("completed_jobs", 0)
-            )
-            results[provider.userId] = provider
-        }
+        parseProviders(textJson).forEach { results[it.userId] = it }
 
-        // Fetch category-only matches separately when profile text did not match.
-        if (categoryProviderIds.isNotEmpty()) {
-            val missingIds = categoryProviderIds.filterNot { it in results.keys }
-            if (missingIds.isNotEmpty()) {
-                val categoryJson = get(
-                    "/rest/v1/provider_profiles?select=user_id,display_name,avatar_url,headline,bio,rating,review_count,completed_jobs&approval_state=eq.verified&accepting_jobs=eq.true&user_id=in.(" + missingIds.joinToString(",") + ")&order=rating.desc&limit=50",
+        // 2. Match professional categories (ES/EN/HE, accent-insensitive) via provider_skills.
+        val categoryProviderIds = runCatching {
+            val matchingCategoryIds = activeCategories()
+                .filter { category ->
+                    listOf(category.nameEs, category.nameEn, category.nameHe)
+                        .any { catName ->
+                            val normCat = normalizeSearchText(catName)
+                            normCat.isNotBlank() && (normCat.contains(normalizedTerm) || normalizedTerm.contains(normCat))
+                        }
+                }
+                .map { it.id }
+                .distinct()
+
+            if (matchingCategoryIds.isEmpty()) {
+                emptyList()
+            } else {
+                val categoryFilter = matchingCategoryIds.joinToString(",")
+                val skillsJson = get(
+                    "/rest/v1/provider_skills?select=provider_id&category_id=in.(" + categoryFilter + ")",
                     session.accessToken
                 )
-                val categoryRows = org.json.JSONArray(categoryJson)
-                for (index in 0 until categoryRows.length()) {
-                    val row = categoryRows.getJSONObject(index)
-                    val provider = ProviderResult(
-                        userId = row.getString("user_id"),
-                        displayName = row.optString("display_name", "Profesional"),
-                        headline = row.optString("headline"),
-                        bio = row.optString("bio"),
-                        rating = row.optString("rating", "0"),
-                        reviewCount = row.optInt("review_count", 0),
-                        avatarUrl = row.optString("avatar_url").takeIf { it.startsWith("https://") },
-                        completedJobs = row.optInt("completed_jobs", 0)
-                    )
-                    results[provider.userId] = provider
-                }
+                val skillRows = org.json.JSONArray(skillsJson)
+                (0 until skillRows.length()).map { index ->
+                    skillRows.getJSONObject(index).getString("provider_id")
+                }.distinct()
             }
+        }.onFailure { error ->
+            android.util.Log.w("WORKNOW", "Category skill lookup failed during provider search.", error)
+        }.getOrDefault(emptyList())
+
+        val missingIds = categoryProviderIds.filterNot { it in results.keys }
+        if (missingIds.isNotEmpty()) {
+            val categoryJson = get(
+                "/rest/v1/provider_profiles?select=user_id,display_name,avatar_url,headline,bio,rating,review_count,completed_jobs&approval_state=eq.verified&accepting_jobs=eq.true&user_id=in.(" + missingIds.joinToString(",") + ")&order=rating.desc&limit=50",
+                session.accessToken
+            )
+            parseProviders(categoryJson).forEach { results[it.userId] = it }
         }
+
+        // 3. Accent-insensitive fallback if server ilike returned nothing (e.g. "Plomeria" vs "Plomería").
+        if (results.isEmpty()) {
+            val allJson = get(
+                "/rest/v1/provider_profiles?select=user_id,display_name,avatar_url,headline,bio,rating,review_count,completed_jobs&approval_state=eq.verified&accepting_jobs=eq.true&order=rating.desc&limit=100",
+                session.accessToken
+            )
+            parseProviders(allJson).filter { provider ->
+                normalizeSearchText("${provider.displayName} ${provider.headline} ${provider.bio}")
+                    .contains(normalizedTerm)
+            }.forEach { results[it.userId] = it }
+        }
+
         return results.values.sortedByDescending { it.rating.toDoubleOrNull() ?: 0.0 }.take(50)
     }
 

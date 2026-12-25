@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -225,11 +226,9 @@ internal fun ProviderSearchScreen(
                         .map {
                             SupabaseAuth.PublicServiceArea(
                                 providerId = it.id,
-                                city = it.city,
-                                district = it.district,
                                 latitude = it.coordinates.latitude,
                                 longitude = it.coordinates.longitude,
-                                radiusKm = 5.0
+                                visible = true
                             )
                         }
                     serviceAreas + fallbackAreas

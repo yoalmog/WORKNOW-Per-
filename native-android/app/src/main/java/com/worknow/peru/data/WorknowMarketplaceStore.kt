@@ -408,7 +408,7 @@ object WorknowMarketplaceStore {
                 status = nj.status.ifBlank { "searching" },
                 paymentMethod = nj.paymentMethod.ifBlank { "cash" },
                 safetyPin = generatePin(),
-                createdAt = nj.createdAt.take(10).ifBlank { nowLabel() },
+                createdAt = nj.createdAt.take(10).ifBlank { nowDate() },
                 destination = dest,
                 providerStart = GeoPoint(dest.latitude - 0.011, dest.longitude - 0.013),
                 checklist = defaultChecklistForCategory("Servicios"),

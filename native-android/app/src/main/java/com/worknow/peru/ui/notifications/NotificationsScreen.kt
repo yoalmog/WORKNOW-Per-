@@ -1,5 +1,7 @@
 package com.worknow.peru.ui.notifications
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -42,36 +45,55 @@ fun NotificationsScreen(
             Modifier.fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 18.dp),
+                .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Surface(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                color = MaterialTheme.colorScheme.secondary
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Column(
-                    Modifier.padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                    Modifier.fillMaxWidth().background(
+                        Brush.linearGradient(
+                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary.copy(alpha = .88f))
+                        )
+                    ).padding(horizontal = 22.dp, vertical = 22.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        "CENTRO DE ACTIVIDAD",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = .76f),
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.1.sp
-                    )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(50)) {
+                            Text(
+                                "WORKNOW  /  ACTIVIDAD",
+                                Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(14.dp)) {
+                            Icon(
+                                Icons.Default.NotificationsNone,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(10.dp).size(22.dp)
+                            )
+                        }
+                    }
                     Text(
                         "Siempre al día.\nSin perder ningún detalle.",
                         style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSecondary,
-                        fontWeight = FontWeight.Black
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.Black,
+                        lineHeight = 31.sp
                     )
                     Text(
                         "Aquí podrás consultar novedades sobre tus solicitudes y servicios.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = .84f)
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .85f)
                     )
                 }
             }
@@ -79,7 +101,8 @@ fun NotificationsScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
             ) {
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 28.dp),
@@ -87,7 +110,7 @@ fun NotificationsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = .12f),
                         shape = RoundedCornerShape(22.dp)
                     ) {
                         Icon(
@@ -111,8 +134,8 @@ fun NotificationsScreen(
                     )
                     Button(
                         onClick = onViewJobs,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        shape = RoundedCornerShape(16.dp)
+                        modifier = Modifier.fillMaxWidth().height(WorknowTokens.ControlHeight),
+                        shape = RoundedCornerShape(WorknowTokens.RadiusControl)
                     ) {
                         Icon(Icons.Default.WorkOutline, contentDescription = null)
                         Spacer(Modifier.width(9.dp))

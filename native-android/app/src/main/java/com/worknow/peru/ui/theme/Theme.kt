@@ -48,7 +48,14 @@ object WorknowTokens {
     val CardPadding = 16.dp
     val SectionSpacing = 24.dp
     val ControlHeight = 52.dp
+    val OnSuccessContainer = Color(0xFF14532D)
 }
+
+/** Crisp card surface matching Stitch: pure #FFFFFF in light mode, #181C1C in dark mode. */
+@Composable
+fun worknowCardSurface(): Color =
+    if (MaterialTheme.colorScheme.background == WorknowTokens.DarkBackground) WorknowTokens.DarkSurface
+    else WorknowTokens.SurfaceLowest
 
 private val WorknowLight = lightColorScheme(
     primary = WorknowTokens.Primary,

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.ui.theme.WorknowTokens
+import com.worknow.peru.ui.theme.worknowCardSurface
 import kotlinx.coroutines.launch
 
 
@@ -59,20 +60,24 @@ fun AdminScreen(auth: SupabaseAuth, onBack: () -> Unit) {
     }
     LaunchedEffect(Unit) { refresh() }
 
+    val cardSurface = worknowCardSurface()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("WORKNOW Perú", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.ExtraBold)
-                        Text("PANEL DE ADMINISTRACIÓN", color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .82f), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.1.sp)
-                    }
-                },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Volver", tint = MaterialTheme.colorScheme.onPrimary) } },
-                actions = { IconButton(onClick = { refresh() }, enabled = !loading) { Icon(Icons.Default.Refresh, "Actualizar", tint = MaterialTheme.colorScheme.onPrimary) } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary)
-            )
+            Column {
+                TopAppBar(
+                    title = {
+                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Text("Panel de Administración", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                            Text("WORKNOW PERÚ", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
+                        }
+                    },
+                    navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Volver", tint = MaterialTheme.colorScheme.onSurface) } },
+                    actions = { IconButton(onClick = { refresh() }, enabled = !loading) { Icon(Icons.Default.Refresh, "Actualizar", tint = MaterialTheme.colorScheme.primary) } },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = cardSurface)
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .4f))
+            }
         }
     ) { padding ->
         LazyColumn(

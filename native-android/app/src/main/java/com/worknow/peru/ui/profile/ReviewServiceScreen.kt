@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.ui.theme.WorknowTokens
+import com.worknow.peru.ui.theme.worknowCardSurface
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,6 +48,7 @@ fun ReviewServiceScreen(
     var menuExpanded by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
+    val cardSurface = worknowCardSurface()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { photo = it }
 
     LaunchedEffect(provider.userId) {
@@ -59,43 +61,55 @@ fun ReviewServiceScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = scheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text("Calificar servicio", fontWeight = FontWeight.ExtraBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Volver") } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
-            )
+            Column {
+                TopAppBar(
+                    title = { Text("Calificar Servicio", fontWeight = FontWeight.Bold) },
+                    navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Volver") } },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = cardSurface)
+                )
+                HorizontalDivider(color = scheme.outlineVariant.copy(alpha = .4f))
+            }
         }
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 14.dp),
+                .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Card(shape = RoundedCornerShape(WorknowTokens.RadiusCard), colors = CardDefaults.cardColors(containerColor = scheme.primary)) {
-                Column(
-                    Modifier.fillMaxWidth().background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(listOf(scheme.primary, scheme.primary.copy(alpha = .88f)))
-                    ).padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+            // Stitch compact provider summary card
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
+                color = cardSurface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = .4f))
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("TU OPINIÓN CUENTA", color = scheme.onPrimary.copy(alpha = .78f), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                    Text("¿Cómo fue tu experiencia?", color = scheme.onPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
-                    Text("Ayuda a otros clientes a elegir profesionales de confianza.", color = scheme.onPrimary.copy(alpha = .9f), style = MaterialTheme.typography.bodyMedium)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Surface(shape = CircleShape, color = scheme.primaryContainer, modifier = Modifier.size(48.dp)) {
-                            if (provider.avatarUrl != null) AsyncImage(provider.avatarUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                            else Box(contentAlignment = Alignment.Center) { Text(provider.displayName.take(1).uppercase(), color = scheme.onPrimaryContainer, fontWeight = FontWeight.Bold) }
-                        }
-                        Column {
-                            Text(provider.displayName, color = scheme.onPrimary, fontWeight = FontWeight.Bold)
-                            Text(provider.headline, color = scheme.onPrimary.copy(alpha = .78f), style = MaterialTheme.typography.bodySmall)
-                        }
+                    Surface(shape = CircleShape, color = scheme.secondaryContainer.copy(alpha = .6f), modifier = Modifier.size(56.dp)) {
+                        if (provider.avatarUrl != null) AsyncImage(provider.avatarUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        else Box(contentAlignment = Alignment.Center) { Text(provider.displayName.take(1).uppercase(), color = scheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge) }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(provider.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(provider.headline, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Surface(color = WorknowTokens.SuccessContainer, shape = RoundedCornerShape(50)) {
+                        Text("Completado", Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            color = WorknowTokens.OnSuccessContainer, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
+                color = cardSurface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = .4f))
+            ) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("Trabajo completado", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                     Text("Solo puedes calificar reservas que hayan sido completadas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -168,12 +182,12 @@ fun ReviewServiceScreen(
                             }
                         },
                         enabled = !loading && bookings.isNotEmpty() && selectedBooking != null && !submitting,
-                        modifier = Modifier.fillMaxWidth().height(54.dp),
-                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth().height(WorknowTokens.ControlHeight),
+                        shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(containerColor = scheme.primary)
                     ) {
                         if(submitting) CircularProgressIndicator(Modifier.size(19.dp), color=scheme.onPrimary, strokeWidth=2.dp)
-                        else Text("PUBLICAR RESEÑA", fontWeight = FontWeight.Bold)
+                        else Text("Publicar reseña", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

@@ -18,7 +18,6 @@ export function normalizeEmail(value: string): string {
 export function validateAuthInput(input: AuthInput): AuthValidation {
   const errors: AuthValidation = { email: '', password: '', fullName: '' };
   const email = normalizeEmail(input.email);
-
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     errors.email = 'Enter a valid email address.';
   }

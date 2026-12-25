@@ -1,0 +1,6 @@
+{
+  "name": "WORKNOW Perú",
+  "description": "Marketplace de servicios locales en Cusco y Perú. Publica trabajos, fija tu oferta en soles y conecta con profesionales verificados.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

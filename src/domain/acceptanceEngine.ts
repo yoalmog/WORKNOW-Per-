@@ -22,7 +22,7 @@ export type QueueResult = {
   result: 'priority' | 'queued' | 'already_in_queue' | 'promoted' | 'searching' | 'approved';
 };
 
-const DEFAULT_APPROVAL_WINDOW_MS = 120_000;
+export const DEFAULT_APPROVAL_WINDOW_MS = 120_000;
 
 function activePriority(state: AcceptanceState) {
   return state.candidates.filter((candidate) => candidate.status === 'priority');
@@ -30,7 +30,9 @@ function activePriority(state: AcceptanceState) {
 
 function assertInvariant(state: AcceptanceState) {
   const active = activePriority(state);
-  if (active.length > 1) throw new Error('Invariant violation: more than one priority candidate.');
+  if (active.length > 1) {
+    throw new Error('Invariant violation: more than one priority candidate.');
+  }
   if (state.activeCandidateId === null && active.length !== 0) {
     throw new Error('Invariant violation: priority candidate exists without an active job holder.');
   }
@@ -40,7 +42,12 @@ function assertInvariant(state: AcceptanceState) {
 }
 
 export function createAcceptanceState(): AcceptanceState {
-  return { jobStatus: 'searching', activeCandidateId: null, approvalDeadline: null, candidates: [] };
+  return {
+    jobStatus: 'searching',
+    activeCandidateId: null,
+    approvalDeadline: null,
+    candidates: [],
+  };
 }
 
 function promoteNext(state: AcceptanceState, now: number, approvalWindowMs: number): AcceptanceState {
@@ -59,9 +66,12 @@ function promoteNext(state: AcceptanceState, now: number, approvalWindowMs: numb
     return result;
   }
 
-  const candidates = state.candidates.map((candidate) => candidate.id === next.id
-    ? { ...candidate, status: 'priority' as const, expiresAt: now + approvalWindowMs }
-    : candidate);
+  const candidates = state.candidates.map((candidate) =>
+    candidate.id === next.id
+      ? { ...candidate, status: 'priority' as const, expiresAt: now + approvalWindowMs }
+      : candidate,
+  );
+
   const result: AcceptanceState = {
     ...state,
     jobStatus: 'candidate_pending',
@@ -82,7 +92,13 @@ export function claimPriority(
   if (input.jobStatus === 'confirmed' || input.jobStatus === 'cancelled') {
     throw new Error('This job is no longer accepting candidates.');
   }
-  if (input.candidates.some((candidate) => candidate.providerId === providerId && ['priority', 'queued', 'approved'].includes(candidate.status))) {
+  if (
+    input.candidates.some(
+      (candidate) =>
+        candidate.providerId === providerId &&
+        ['priority', 'queued', 'approved'].includes(candidate.status),
+    )
+  ) {
     return { state: input, result: 'already_in_queue' };
   }
 
@@ -91,14 +107,17 @@ export function claimPriority(
     const expiredId = state.activeCandidateId;
     state = {
       ...state,
-      candidates: state.candidates.map((candidate) => candidate.id === expiredId ? { ...candidate, status: 'expired', expiresAt: candidate.expiresAt } : candidate),
+      candidates: state.candidates.map((candidate) =>
+        candidate.id === expiredId ? { ...candidate, status: 'expired' } : candidate,
+      ),
       activeCandidateId: null,
       approvalDeadline: null,
     };
     state = promoteNext(state, now, approvalWindowMs);
   }
 
-  const queuePosition = state.candidates.reduce((max, candidate) => Math.max(max, candidate.queuePosition), 0) + 1;
+  const queuePosition =
+    state.candidates.reduce((max, candidate) => Math.max(max, candidate.queuePosition), 0) + 1;
   const candidate: QueueCandidate = {
     id: `candidate-${providerId}-${now}`,
     providerId,
@@ -107,9 +126,10 @@ export function claimPriority(
     acceptedAt: now,
     expiresAt: state.activeCandidateId ? null : now + approvalWindowMs,
   };
+
   state = {
     ...state,
-    jobStatus: state.activeCandidateId ? 'candidate_pending' : 'candidate_pending',
+    jobStatus: 'candidate_pending',
     activeCandidateId: state.activeCandidateId ?? candidate.id,
     approvalDeadline: state.activeCandidateId ? state.approvalDeadline : now + approvalWindowMs,
     candidates: [...state.candidates, candidate],
@@ -124,14 +144,16 @@ export function rejectPriority(
   now = Date.now(),
   approvalWindowMs = DEFAULT_APPROVAL_WINDOW_MS,
 ): QueueResult {
-  if (input.activeCandidateId !== candidateId) throw new Error('Only the active priority candidate can be rejected.');
+  if (input.activeCandidateId !== candidateId) {
+    throw new Error('Only the active priority candidate can be rejected.');
+  }
   const state: AcceptanceState = {
     ...input,
     activeCandidateId: null,
     approvalDeadline: null,
-    candidates: input.candidates.map((candidate) => candidate.id === candidateId
-      ? { ...candidate, status: 'rejected', expiresAt: candidate.expiresAt }
-      : candidate),
+    candidates: input.candidates.map((candidate) =>
+      candidate.id === candidateId ? { ...candidate, status: 'rejected' } : candidate,
+    ),
   };
   const next = promoteNext(state, now, approvalWindowMs);
   return { state: next, result: next.activeCandidateId ? 'promoted' : 'searching' };
@@ -150,15 +172,19 @@ export function expirePriority(
     ...input,
     activeCandidateId: null,
     approvalDeadline: null,
-    candidates: input.candidates.map((candidate) => candidate.id === expiredId
-      ? { ...candidate, status: 'expired' }
-      : candidate),
+    candidates: input.candidates.map((candidate) =>
+      candidate.id === expiredId ? { ...candidate, status: 'expired' } : candidate,
+    ),
   };
   const next = promoteNext(state, now, approvalWindowMs);
   return { state: next, result: next.activeCandidateId ? 'promoted' : 'searching' };
 }
 
-export function approvePriority(input: AcceptanceState, candidateId: string, now = Date.now()): QueueResult {
+export function approvePriority(
+  input: AcceptanceState,
+  candidateId: string,
+  now = Date.now(),
+): QueueResult {
   if (input.jobStatus !== 'candidate_pending' || input.activeCandidateId !== candidateId) {
     throw new Error('This candidate is not currently awaiting approval.');
   }
@@ -169,9 +195,9 @@ export function approvePriority(input: AcceptanceState, candidateId: string, now
     ...input,
     jobStatus: 'confirmed',
     approvalDeadline: null,
-    candidates: input.candidates.map((candidate) => candidate.id === candidateId
-      ? { ...candidate, status: 'approved', expiresAt: null }
-      : candidate),
+    candidates: input.candidates.map((candidate) =>
+      candidate.id === candidateId ? { ...candidate, status: 'approved', expiresAt: null } : candidate,
+    ),
   };
   assertInvariant({ ...state, activeCandidateId: null });
   state.activeCandidateId = null;
@@ -179,7 +205,10 @@ export function approvePriority(input: AcceptanceState, candidateId: string, now
 }
 
 export function hasSinglePriorityCandidate(state: AcceptanceState) {
-  return activePriority(state).length <= 1 && (state.activeCandidateId === null
-    ? activePriority(state).length === 0
-    : activePriority(state)[0]?.id === state.activeCandidateId);
+  return (
+    activePriority(state).length <= 1 &&
+    (state.activeCandidateId === null
+      ? activePriority(state).length === 0
+      : activePriority(state)[0]?.id === state.activeCandidateId)
+  );
 }

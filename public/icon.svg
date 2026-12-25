@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- House outline -->
+  <path d="M256 108 L112 228 H152 V388 C152 401.255 162.745 412 176 412 H336 C349.255 412 360 401.255 360 388 V228 H400 L256 108 Z"
+        fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Crossed wrench mark inside house -->
+  <g transform="translate(256, 286) rotate(-42)">
+    <rect x="-15" y="-66" width="30" height="140" rx="15" fill="#FDBA74"/>
+    <circle cx="0" cy="-64" r="30" fill="#FDBA74"/>
+    <rect x="-10" y="-92" width="20" height="28" rx="4" fill="#9A3412"/>
+  </g>
+  <!-- Crossed handle accent -->
+  <g transform="translate(256, 286) rotate(42)">
+    <rect x="-14" y="-58" width="28" height="130" rx="14" fill="#FFFFFF"/>
+    <circle cx="0" cy="70" r="14" fill="#FFFFFF"/>
+  </g>
+  <!-- Subtle chimney dot -->
+  <circle cx="256" cy="286" r="11" fill="#9A3412"/>
+</svg>

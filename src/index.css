@@ -1,0 +1,287 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Wix Madefor Display", "Heebo", system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Heebo", system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --wn-primary: #c2410c;
+  --wn-on-primary: #ffffff;
+  --wn-primary-container: #ea580c;
+  --wn-on-primary-container: #ffedd5;
+  --wn-secondary: #7c4a32;
+  --wn-secondary-container: #ffedd5;
+  --wn-on-secondary-container: #7c2d12;
+  --wn-tertiary: #1e40af;
+  --wn-tertiary-container: #2563eb;
+  --wn-on-tertiary-container: #dbeafe;
+  --wn-error: #ba1a1a;
+  --wn-on-error: #ffffff;
+  --wn-error-container: #ffdad6;
+  --wn-on-error-container: #93000a;
+  --wn-rating: #f59e0b;
+  --wn-success: #15803d;
+  --wn-success-container: #dcfce7;
+  --wn-on-success-container: #14532d;
+
+  --wn-bg: #faf9f7;
+  --wn-surface: #ffffff;
+  --wn-surface-low: #f5f2ee;
+  --wn-surface-mid: #eeebe6;
+  --wn-surface-high: #e6e1da;
+  --wn-surface-variant: #ded6cc;
+  --wn-ink: #1c1917;
+  --wn-ink-variant: #44403c;
+  --wn-ink-subtle: #78716c;
+  --wn-outline: #78716c;
+  --wn-outline-variant: #d6cfc7;
+  --wn-inverse-surface: #292524;
+  --wn-inverse-on-surface: #f5f5f4;
+
+  --wn-shadow-sm: 0 2px 8px rgba(67, 20, 7, 0.06);
+  --wn-shadow-md: 0 8px 20px rgba(67, 20, 7, 0.1);
+  --wn-shadow-lg: 0 12px 30px rgba(67, 20, 7, 0.15);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --wn-primary: #fdba74;
+  --wn-on-primary: #431407;
+  --wn-primary-container: #c2410c;
+  --wn-on-primary-container: #ffedd5;
+  --wn-secondary: #e7c5b2;
+  --wn-secondary-container: #4c2413;
+  --wn-on-secondary-container: #fed7aa;
+  --wn-tertiary: #93c5fd;
+  --wn-tertiary-container: #1e40af;
+  --wn-on-tertiary-container: #dbeafe;
+  --wn-error: #ffb4ab;
+  --wn-on-error: #690005;
+  --wn-error-container: #93000a;
+  --wn-on-error-container: #ffdad6;
+  --wn-rating: #f59e0b;
+  --wn-success: #4ade80;
+  --wn-success-container: #123622;
+  --wn-on-success-container: #bbf7d0;
+
+  --wn-bg: #121110;
+  --wn-surface: #1c1917;
+  --wn-surface-low: #231f1d;
+  --wn-surface-mid: #2c2724;
+  --wn-surface-high: #35302c;
+  --wn-surface-variant: #44403c;
+  --wn-ink: #f5f5f4;
+  --wn-ink-variant: #d6d3d1;
+  --wn-ink-subtle: #a8a29e;
+  --wn-outline: #a8a29e;
+  --wn-outline-variant: #44403c;
+  --wn-inverse-surface: #f5f5f4;
+  --wn-inverse-on-surface: #292524;
+
+  --wn-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --wn-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --wn-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.52);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Instrument Sans", "Heebo", system-ui, -apple-system, sans-serif;
+  background-color: var(--wn-bg);
+  color: var(--wn-ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: "Wix Madefor Display", "Heebo", system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.leaflet-container {
+  font-family: "Instrument Sans", "Heebo", system-ui, sans-serif;
+  z-index: 1;
+}
+
+@keyframes wn-badge-pop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  55% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes wn-halo-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wn-primary) 42%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--wn-primary) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wn-primary) 0%, transparent);
+  }
+}
+
+@keyframes wn-halo-pulse-warm {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wn-tertiary-container) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--wn-tertiary-container) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wn-tertiary-container) 0%, transparent);
+  }
+}
+
+@keyframes wn-halo-pulse-success {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wn-success) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--wn-success) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wn-success) 0%, transparent);
+  }
+}
+
+@keyframes wn-dot-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%,
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes wn-stage-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes wn-card-flash {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wn-primary) 38%, transparent);
+  }
+  40% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--wn-primary) 26%, transparent);
+  }
+  100% {
+    box-shadow: var(--wn-shadow-sm);
+  }
+}
+
+.wn-status-changed {
+  animation:
+    wn-badge-pop 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    wn-halo-pulse 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wn-status-changed-warm {
+  animation:
+    wn-badge-pop 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    wn-halo-pulse-warm 950ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wn-status-changed-success {
+  animation:
+    wn-badge-pop 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    wn-halo-pulse-success 1050ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wn-badge-live {
+  animation: wn-halo-pulse 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.wn-badge-live-warm {
+  animation: wn-halo-pulse-warm 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.wn-dot-ping {
+  animation: wn-dot-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.wn-stage-enter {
+  animation: wn-stage-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wn-card-flash {
+  animation: wn-card-flash 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .wn-print-area,
+  .wn-print-area * {
+    visibility: visible;
+  }
+  .wn-print-area {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #181c1c !important;
+    padding: 24px !important;
+  }
+  .wn-no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

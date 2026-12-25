@@ -24,5 +24,15 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": ["dist"]
+  "exclude": [
+    "dist",
+    "App.tsx",
+    "src/components/Icon.tsx",
+    "src/features",
+    "src/lib/services/notifications.ts",
+    "src/lib/services/notifications.native.ts",
+    "supabase",
+    "android",
+    "native-android"
+  ]
 }

@@ -1,5 +1,7 @@
 package com.worknow.peru.ui.category
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -7,13 +9,16 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.worknow.peru.auth.SupabaseAuth
 import com.worknow.peru.auth.WorkCategory
 import com.worknow.peru.ui.theme.WorknowTokens
@@ -50,27 +55,47 @@ fun CategoryScreen(auth: SupabaseAuth, onBack: () -> Unit, onSelect: (String) ->
             )
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = WorknowTokens.ScreenHorizontalPadding)) {
-            Surface(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(horizontal = WorknowTokens.ScreenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                color = MaterialTheme.colorScheme.secondary
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("ENCUENTRA TU ESPECIALISTA", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primaryContainer, fontWeight = FontWeight.Bold)
+                Column(
+                    Modifier.fillMaxWidth().background(
+                        Brush.linearGradient(
+                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary.copy(alpha = .88f))
+                        )
+                    ).padding(horizontal = 20.dp, vertical = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(50)) {
+                            Text("WORKNOW  /  CATEGORÍAS", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(14.dp)) {
+                            Icon(Icons.Default.Category, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(10.dp).size(22.dp))
+                        }
+                    }
                     Text("¿Qué necesitas resolver?", style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSecondary, fontWeight = FontWeight.Black)
+                        color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Black)
                     Text("Elige una categoría y conecta con profesionales de tu zona.",
-                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = .82f),
-                        style = MaterialTheme.typography.bodyMedium)
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .85f),
+                        style = MaterialTheme.typography.bodySmall)
                 }
             }
             OutlinedTextField(
                 value = filter, onValueChange = { filter = it },
-                modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                modifier = Modifier.fillMaxWidth(),
                 singleLine = true, placeholder = { Text("Buscar categoría...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 shape = RoundedCornerShape(WorknowTokens.RadiusControl)
             )
             when {
@@ -90,22 +115,23 @@ fun CategoryScreen(auth: SupabaseAuth, onBack: () -> Unit, onSelect: (String) ->
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(filtered, key = { it.id }) { category ->
-                        ElevatedCard(
+                        Card(
                             onClick = { onSelect(category.nameEs) },
                             shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
                         ) {
                             Column(
                                 Modifier.fillMaxWidth().height(142.dp).padding(15.dp),
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(16.dp)) {
-                                    Text(category.icon, Modifier.padding(12.dp), style = MaterialTheme.typography.headlineSmall)
+                                Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .12f), shape = RoundedCornerShape(14.dp)) {
+                                    Text(category.icon, Modifier.padding(11.dp), style = MaterialTheme.typography.headlineSmall)
                                 }
                                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(category.nameEs, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     Text("Ver profesionales", style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary)
+                                        color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }

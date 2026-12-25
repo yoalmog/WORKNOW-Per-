@@ -215,7 +215,7 @@ private fun SettingsSectionTitle(title: String, subtitle: String) {
 
 @Composable
 private fun PreferenceIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp)) {
+    Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .12f), shape = RoundedCornerShape(14.dp)) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(11.dp).size(22.dp))
     }

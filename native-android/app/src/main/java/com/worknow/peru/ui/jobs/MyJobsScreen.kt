@@ -1,5 +1,6 @@
 package com.worknow.peru.ui.jobs
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,7 +18,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.worknow.peru.auth.NativeJob
@@ -218,27 +221,36 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Column(Modifier.padding(horizontal = WorknowTokens.ScreenHorizontalPadding), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Surface(
+                Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(WorknowTokens.RadiusCard),
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(20.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    Column(
+                        Modifier.fillMaxWidth().background(
+                            Brush.linearGradient(
+                                listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary.copy(alpha = .88f))
+                            )
+                        ).padding(horizontal = 20.dp, vertical = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("Tus solicitudes,\nsiempre al día.", style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text("Consulta el estado y los detalles de cada trabajo.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .78f))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(50)) {
+                                Text("WORKNOW  /  TRABAJOS", Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Surface(color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .14f), shape = RoundedCornerShape(14.dp)) {
+                                Icon(Icons.Default.WorkOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.padding(10.dp).size(22.dp))
+                            }
                         }
-                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface.copy(alpha = .72f)) {
-                            Icon(Icons.Default.WorkOutline, null, tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(16.dp).size(30.dp))
-                        }
+                        Text("Tus solicitudes,\nsiempre al día.", style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onPrimary, lineHeight = 29.sp)
+                        Text("Consulta el estado y los detalles de cada trabajo.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .85f))
                     }
                 }
 
@@ -253,7 +265,7 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("Buscar por título o ciudad") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                     singleLine = true,
                     shape = RoundedCornerShape(WorknowTokens.RadiusControl)
                 )
@@ -268,7 +280,7 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                         FilterChip(
                             selected = selectedFilter == filter,
                             onClick = { selectedFilter = filter },
-                            label = { Text("${filter.label}  $count") },
+                            label = { Text("${filter.label}  $count", fontWeight = FontWeight.SemiBold) },
                             shape = RoundedCornerShape(50)
                         )
                     }
@@ -287,11 +299,11 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     Text("No pudimos cargar tus trabajos", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold)
                     Text(error.orEmpty(), color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = { refresh() }) {
+                        style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    Button(onClick = { refresh() }, shape = RoundedCornerShape(WorknowTokens.RadiusControl)) {
                         Icon(Icons.Default.Refresh, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Reintentar")
+                        Text("Reintentar", fontWeight = FontWeight.Bold)
                     }
                 }
                 visibleJobs.isEmpty() -> Column(
@@ -299,7 +311,7 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary.copy(alpha = .12f)) {
                         Icon(Icons.Default.WorkOutline, null, tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(20.dp).size(34.dp))
                     }
@@ -310,12 +322,13 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                     Text(
                         if (jobs.isEmpty()) "Cuando publiques una solicitud, aparecerá aquí."
                         else "Prueba con otro filtro o término de búsqueda.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 }
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 24.dp),
+                    contentPadding = PaddingValues(start = WorknowTokens.ScreenHorizontalPadding, end = WorknowTokens.ScreenHorizontalPadding, top = 2.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (error != null) item {
@@ -389,13 +402,20 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         items(availableJobs, key = { "available-${it.id}" }) { job ->
-                            ElevatedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
+                            ) {
                                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(job.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     Text(job.description, style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(job.city, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Icon(Icons.Default.LocationOn, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(job.city, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                         Spacer(Modifier.weight(1f))
                                         Text("S/ ${job.offeredPrice}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
                                     }
@@ -410,10 +430,11 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
                                             }
                                         },
                                         enabled = bookingActionBusy != "claim-${job.id}",
-                                        modifier = Modifier.fillMaxWidth()
+                                        shape = RoundedCornerShape(WorknowTokens.RadiusControl),
+                                        modifier = Modifier.fillMaxWidth().height(WorknowTokens.ControlHeight)
                                     ) {
                                         if (bookingActionBusy == "claim-${job.id}") CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                                        else Text("Unirme a la cola")
+                                        else Text("Unirme a la cola", fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -429,9 +450,9 @@ fun MyJobsScreen(auth: SupabaseAuth, onBack: () -> Unit) {
 private fun SummaryTile(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(WorknowTokens.RadiusCard),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 13.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -447,15 +468,15 @@ private fun SummaryTile(label: String, value: String, modifier: Modifier = Modif
 private fun JobCard(job: NativeJob, onEdit: () -> Unit, candidate: org.json.JSONObject?, candidateBusy: Boolean, onApproveCandidate: () -> Unit, onRejectCandidate: () -> Unit, onConfirmCompletion: () -> Unit, completionBusy: Boolean, onCancel: () -> Unit) {
     val finished = job.isFinished()
     val statusColor = when (job.status.lowercase()) {
-        "completed" -> MaterialTheme.colorScheme.primary
+        "completed" -> WorknowTokens.Success
         "cancelled", "disputed", "expired" -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.primary
     }
-    ElevatedCard(
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp)
+        shape = RoundedCornerShape(WorknowTokens.RadiusCard),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -552,29 +573,42 @@ private fun ProviderBookingCard(
         "in_progress" -> "awaiting_customer_approval" to "Solicitar aprobación del cliente"
         else -> null
     }
-    ElevatedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(WorknowTokens.RadiusCard),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(booking.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(booking.description, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(booking.city, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Default.LocationOn, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(booking.city, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.weight(1f))
                 Text("S/ ${booking.agreedPrice}", color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.ExtraBold)
             }
-            Text("Estado: ${booking.jobStatus.replace('_', ' ')}",
-                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = .1f), shape = RoundedCornerShape(50)) {
+                Text(booking.jobStatus.replace('_', ' ').replaceFirstChar { it.uppercase() },
+                    Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold)
+            }
             if (next != null) {
-                Button(onClick = { onAdvance(next.first) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { onAdvance(next.first) }, enabled = !busy,
+                    shape = RoundedCornerShape(WorknowTokens.RadiusControl),
+                    modifier = Modifier.fillMaxWidth().height(WorknowTokens.ControlHeight)) {
                     if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Text(next.second)
+                    else Text(next.second, fontWeight = FontWeight.Bold)
                 }
             } else if (booking.jobStatus == "awaiting_customer_approval") {
                 Text("Esperando que el cliente confirme la finalización.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             } else if (booking.jobStatus == "completed") {
-                Text("Trabajo completado", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text("Trabajo completado", color = WorknowTokens.Success, fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -1,46 +1,61 @@
 package com.worknow.peru.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.font.FontFamily
 
-/** WORKNOW Perú — Stitch design system, translated into native Material 3 tokens. */
+/** WORKNOW Perú — Construction Amber / Safety Orange Material 3 design tokens. */
 object WorknowTokens {
-    val Primary = Color(0xFF006161)
-    val PrimaryBright = Color(0xFF0D7C7B)
-    val Secondary = Color(0xFF446463)
-    val DarkTeal = Color(0xFF073F49)
-    val BackgroundLight = Color(0xFFF6FAF9)
-    val SurfaceLight = Color(0xFFF6FAF9)
+    val Primary = Color(0xFFC2410C)
+    val PrimaryContainer = Color(0xFFEA580C)
+    val OnPrimaryContainer = Color(0xFFFFEDD5)
+    val Secondary = Color(0xFF7C4A32)
+    val SecondaryContainer = Color(0xFFFFEDD5)
+    val OnSecondaryContainer = Color(0xFF7C2D12)
+    val Tertiary = Color(0xFF1E40AF)
+    val TertiaryContainer = Color(0xFF2563EB)
+    val OnTertiaryContainer = Color(0xFFDBEAFE)
+    val DeepEmber = Color(0xFF291811)
+    val EmberMutedText = Color(0xFFFED7AA)
+
+    val BackgroundLight = Color(0xFFFAF9F7)
+    val SurfaceLight = Color(0xFFFAF9F7)
     val SurfaceLowest = Color(0xFFFFFFFF)
-    val SurfaceContainerLow = Color(0xFFF1F4F3)
-    val SurfaceContainer = Color(0xFFEBEFEE)
-    val SurfaceContainerHigh = Color(0xFFE5E9E8)
-    val SurfaceContainerHighest = Color(0xFFDFE3E2)
-    val TextPrimary = Color(0xFF181C1C)
-    val TextSecondary = Color(0xFF3E4948)
-    val Outline = Color(0xFFBDC9C8)
+    val SurfaceContainerLow = Color(0xFFF5F2EE)
+    val SurfaceContainer = Color(0xFFEEEBE6)
+    val SurfaceContainerHigh = Color(0xFFE6E1DA)
+    val SurfaceContainerHighest = Color(0xFFDED6CC)
+    val TextPrimary = Color(0xFF1C1917)
+    val TextSecondary = Color(0xFF44403C)
+    val TextSubtle = Color(0xFF78716C)
+    val Outline = Color(0xFFD6CFC7)
+
     val Success = Color(0xFF15803D)
     val SuccessContainer = Color(0xFFDCFCE7)
+    val OnSuccessContainer = Color(0xFF14532D)
     val RatingGold = Color(0xFFF59E0B)
     val Error = Color(0xFFBA1A1A)
-    val DarkBackground = Color(0xFF101414)
-    val DarkSurface = Color(0xFF181C1C)
-    val DarkSurfaceLowest = Color(0xFF0B0F0F)
-    val DarkSurfaceContainer = Color(0xFF1C2020)
-    val DarkSurfaceContainerHigh = Color(0xFF262B2B)
-    val DarkSurfaceContainerHighest = Color(0xFF313635)
-    val DarkSurfaceElevated = Color(0xFF262B2B)
-    val DarkText = Color(0xFFDFE3E2)
-    val DarkTextSecondary = Color(0xFFBDC9C8)
+
+    val DarkPrimary = Color(0xFFFDBA74)
+    val DarkOnPrimary = Color(0xFF431407)
+    val DarkBackground = Color(0xFF1C1917)
+    val DarkSurface = Color(0xFF231F1D)
+    val DarkSurfaceLowest = Color(0xFF121110)
+    val DarkSurfaceContainer = Color(0xFF2C2724)
+    val DarkSurfaceContainerHigh = Color(0xFF35302C)
+    val DarkSurfaceContainerHighest = Color(0xFF44403C)
+    val DarkText = Color(0xFFF5F5F4)
+    val DarkTextSecondary = Color(0xFFD6D3D1)
+
     val RadiusCard = 16.dp
     val RadiusControl = 12.dp
     val RadiusPill = 999.dp
@@ -48,10 +63,9 @@ object WorknowTokens {
     val CardPadding = 16.dp
     val SectionSpacing = 24.dp
     val ControlHeight = 52.dp
-    val OnSuccessContainer = Color(0xFF14532D)
 }
 
-/** Crisp card surface matching Stitch: pure #FFFFFF in light mode, #181C1C in dark mode. */
+/** Crisp card surface: pure #FFFFFF in light mode, #231F1D in dark mode. */
 @Composable
 fun worknowCardSurface(): Color =
     if (MaterialTheme.colorScheme.background == WorknowTokens.DarkBackground) WorknowTokens.DarkSurface
@@ -60,14 +74,16 @@ fun worknowCardSurface(): Color =
 private val WorknowLight = lightColorScheme(
     primary = WorknowTokens.Primary,
     onPrimary = Color.White,
-    primaryContainer = WorknowTokens.PrimaryBright,
-    onPrimaryContainer = Color(0xFFC2FFFD),
+    primaryContainer = WorknowTokens.PrimaryContainer,
+    onPrimaryContainer = WorknowTokens.OnPrimaryContainer,
     secondary = WorknowTokens.Secondary,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFC4E6E5),
-    onSecondaryContainer = Color(0xFF496867),
-    tertiary = Color(0xFF854524),
+    secondaryContainer = WorknowTokens.SecondaryContainer,
+    onSecondaryContainer = WorknowTokens.OnSecondaryContainer,
+    tertiary = WorknowTokens.Tertiary,
     onTertiary = Color.White,
+    tertiaryContainer = WorknowTokens.TertiaryContainer,
+    onTertiaryContainer = WorknowTokens.OnTertiaryContainer,
     background = WorknowTokens.BackgroundLight,
     onBackground = WorknowTokens.TextPrimary,
     surface = WorknowTokens.SurfaceLight,
@@ -77,58 +93,61 @@ private val WorknowLight = lightColorScheme(
     surfaceContainer = WorknowTokens.SurfaceContainer,
     surfaceContainerHigh = WorknowTokens.SurfaceContainerHigh,
     surfaceContainerHighest = WorknowTokens.SurfaceContainerHighest,
-    surfaceVariant = Color(0xFFD9E5E4),
+    surfaceVariant = WorknowTokens.SurfaceContainerHighest,
     onSurfaceVariant = WorknowTokens.TextSecondary,
-    outline = Color(0xFF6E7979),
+    outline = WorknowTokens.TextSubtle,
     outlineVariant = WorknowTokens.Outline,
     error = WorknowTokens.Error,
+    onError = Color.White,
     errorContainer = Color(0xFFFFDAD6),
     onErrorContainer = Color(0xFF93000A)
 )
 
 private val WorknowDark = darkColorScheme(
-    primary = Color(0xFF7BD5D4),
-    onPrimary = Color(0xFF003736),
-    primaryContainer = Color(0xFF0D7C7B),
-    onPrimaryContainer = Color(0xFFC2FFFD),
-    secondary = Color(0xFFABCDCC),
-    onSecondary = Color(0xFF153535),
-    secondaryContainer = Color(0xFF2F4E4E),
-    onSecondaryContainer = Color(0xFF9DBFBE),
-    tertiary = Color(0xFFFFB693),
-    onTertiary = Color(0xFF552002),
+    primary = WorknowTokens.DarkPrimary,
+    onPrimary = WorknowTokens.DarkOnPrimary,
+    primaryContainer = WorknowTokens.Primary,
+    onPrimaryContainer = WorknowTokens.OnPrimaryContainer,
+    secondary = Color(0xFFE7C5B2),
+    onSecondary = Color(0xFF4C2413),
+    secondaryContainer = Color(0xFF4C2413),
+    onSecondaryContainer = Color(0xFFFED7AA),
+    tertiary = Color(0xFF93C5FD),
+    onTertiary = Color(0xFF1E3A8A),
+    tertiaryContainer = WorknowTokens.Tertiary,
+    onTertiaryContainer = WorknowTokens.OnTertiaryContainer,
     background = WorknowTokens.DarkBackground,
     onBackground = WorknowTokens.DarkText,
     surface = WorknowTokens.DarkSurface,
     onSurface = WorknowTokens.DarkText,
     surfaceContainerLowest = WorknowTokens.DarkSurfaceLowest,
     surfaceContainerLow = WorknowTokens.DarkSurface,
-    surfaceContainer = Color(0xFF1C2020),
+    surfaceContainer = WorknowTokens.DarkSurfaceContainer,
     surfaceContainerHigh = WorknowTokens.DarkSurfaceContainerHigh,
-    surfaceContainerHighest = Color(0xFF313635),
-    surfaceVariant = Color(0xFF3E4948),
+    surfaceContainerHighest = WorknowTokens.DarkSurfaceContainerHighest,
+    surfaceVariant = WorknowTokens.DarkSurfaceContainerHighest,
     onSurfaceVariant = WorknowTokens.DarkTextSecondary,
-    outline = Color(0xFF879392),
-    outlineVariant = Color(0xFF3E4948),
+    outline = Color(0xFFA8A29E),
+    outlineVariant = WorknowTokens.DarkSurfaceContainerHighest,
     error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6)
 )
 
-// Stitch links to hosted font families but the supplied package contains no font binaries; use an offline native fallback.
 private val WorknowTypography = androidx.compose.material3.Typography().run {
     copy(
-        displayLarge = displayLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-0.5).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        headlineLarge = headlineLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        headlineMedium = headlineMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.2).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-        titleLarge = titleLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = 0.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        titleMedium = titleMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        displayLarge = displayLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-0.5).sp, fontWeight = FontWeight.Bold),
+        headlineLarge = headlineLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp, fontWeight = FontWeight.Bold),
+        headlineMedium = headlineMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.Bold),
+        titleLarge = titleLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = 0.sp, fontWeight = FontWeight.SemiBold),
+        titleMedium = titleMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.sp, fontWeight = FontWeight.SemiBold),
         bodyLarge = bodyLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 15.sp, lineHeight = 22.sp),
         bodyMedium = bodyMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 20.sp),
         bodySmall = bodySmall.copy(fontFamily = FontFamily.SansSerif, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.1.sp),
-        labelLarge = labelLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        labelMedium = labelMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        labelSmall = labelSmall.copy(fontFamily = FontFamily.SansSerif, fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+        labelLarge = labelLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
+        labelMedium = labelMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.2.sp, fontWeight = FontWeight.SemiBold),
+        labelSmall = labelSmall.copy(fontFamily = FontFamily.SansSerif, fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.2.sp, fontWeight = FontWeight.Medium)
     )
 }
 

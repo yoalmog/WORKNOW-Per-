@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- House silhouette matching WORKNOW brand mark -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M256,122 L128,232 H164 V376 C164,388 174,398 186,398 H326 C338,398 348,388 348,376 V232 H384 L256,122 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="28" />
+    <!-- Amber wrench arm -->
+    <group
+        android:pivotX="256"
+        android:pivotY="286"
+        android:rotation="-42">
+        <path
+            android:fillColor="#FFFDBA74"
+            android:pathData="M242,222 h28 a14,14 0 0 1 14,14 v104 a14,14 0 0 1 -14,14 h-28 a14,14 0 0 1 -14,-14 v-104 a14,14 0 0 1 14,-14 z" />
+        <path
+            android:fillColor="#FFFDBA74"
+            android:pathData="M256,196 a27,27 0 1,0 0.1,0 z" />
+        <path
+            android:fillColor="#FF9A3412"
+            android:pathData="M247,194 h18 v24 h-18 z" />
+    </group>
+    <!-- White tool handle arm -->
+    <group
+        android:pivotX="256"
+        android:pivotY="286"
+        android:rotation="42">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M243,230 h26 a13,13 0 0 1 13,13 v96 a13,13 0 0 1 -13,13 h-26 a13,13 0 0 1 -13,-13 v-96 a13,13 0 0 1 13,-13 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M256,342 a13,13 0 1,0 0.1,0 z" />
+    </group>
+    <path
+        android:fillColor="#FF9A3412"
+        android:pathData="M256,276 a10,10 0 1,0 0.1,0 z" />
+</vector>

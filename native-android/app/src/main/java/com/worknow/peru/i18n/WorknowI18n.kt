@@ -46,7 +46,12 @@ object WorknowI18n {
         "back" to mapOf("es" to "Volver", "en" to "Back", "he" to "חזרה"),
         "settings_intro_title" to mapOf("es" to "Todo a tu manera.", "en" to "Make it yours.", "he" to "הכול בדרך שלך."),
         "settings_intro_body" to mapOf("es" to "Personaliza cómo utilizas WORKNOW y administra tu espacio.", "en" to "Personalize your WORKNOW experience and account.", "he" to "התאם אישית את חוויית WORKNOW וניהול החשבון."),
-        "preference_saved" to mapOf("es" to "Tu preferencia de tema e idioma se guarda en este dispositivo y se aplica al volver a abrir la aplicación.", "en" to "Your theme and language preferences are saved on this device and restored next time you open the app.", "he" to "העדפות השפה והמראה נשמרות במכשיר ונטענות בפתיחה הבאה.")
+        "preference_saved" to mapOf("es" to "Tu preferencia de tema e idioma se guarda en este dispositivo y se aplica al volver a abrir la aplicación.", "en" to "Your theme and language preferences are saved on this device and restored next time you open the app.", "he" to "העדפות השפה והמראה נשמרות במכשיר ונטענות בפתיחה הבאה."),
+        "data_backup_section" to mapOf("es" to "DATOS Y RESPALDO", "en" to "DATA & BACKUP", "he" to "נתונים וגיבוי"),
+        "export_csv" to mapOf("es" to "Exportar pagos (CSV)", "en" to "Export payments (CSV)", "he" to "ייצוא תשלומים (CSV)"),
+        "export_json" to mapOf("es" to "Exportar respaldo (JSON)", "en" to "Export backup (JSON)", "he" to "ייצוא גיבוי (JSON)"),
+        "restore_json" to mapOf("es" to "Restaurar desde JSON", "en" to "Restore from JSON", "he" to "שחזור מקובץ JSON"),
+        "reset_demo" to mapOf("es" to "Restablecer datos de demostración", "en" to "Reset demo data", "he" to "איפוס נתוני הדגמה")
     )
 
     fun text(key: String): String =

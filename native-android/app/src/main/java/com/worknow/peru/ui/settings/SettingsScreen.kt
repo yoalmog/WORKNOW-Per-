@@ -1,5 +1,8 @@
 package com.worknow.peru.ui.settings
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.worknow.peru.data.WorknowMarketplaceStore
 import com.worknow.peru.i18n.WorknowI18n
 import com.worknow.peru.i18n.WorknowLanguage
 import com.worknow.peru.ui.theme.WorknowTokens
@@ -42,12 +46,98 @@ fun SettingsScreen(
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val cardSurface = worknowCardSurface()
+    var notice by remember { mutableStateOf<String?>(null) }
+    var isError by remember { mutableStateOf(false) }
+    var confirmReset by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         val savedCode = context.getSharedPreferences("worknow_preferences", android.content.Context.MODE_PRIVATE)
             .getString("app_language", "es")
         WorknowI18n.language.value = WorknowLanguage.fromCode(savedCode)
     }
     val selectedLanguage = WorknowI18n.language.value
+
+    val csvExporter = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(WorknowMarketplaceStore.buildPaymentsCsv().toByteArray(Charsets.UTF_8))
+                }
+            }.onSuccess {
+                isError = false
+                notice = "CSV de pagos exportado (${WorknowMarketplaceStore.payments.size} filas)."
+            }.onFailure {
+                isError = true
+                notice = "No se pudo guardar el archivo CSV."
+            }
+        }
+    }
+
+    val jsonExporter = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(WorknowMarketplaceStore.exportBackupJson().toByteArray(Charsets.UTF_8))
+                }
+            }.onSuccess {
+                isError = false
+                notice = "Respaldo JSON exportado correctamente."
+            }.onFailure {
+                isError = true
+                notice = "No se pudo exportar el respaldo JSON."
+            }
+        }
+    }
+
+    val jsonImporter = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    ?: throw IllegalStateException("Archivo vacío")
+            }.fold(
+                onSuccess = { raw ->
+                    WorknowMarketplaceStore.restoreBackupJson(raw).fold(
+                        onSuccess = { summary -> isError = false; notice = summary },
+                        onFailure = { err -> isError = true; notice = err.message ?: "Archivo JSON inválido." }
+                    )
+                },
+                onFailure = { err ->
+                    isError = true
+                    notice = err.message ?: "No se pudo leer el archivo."
+                }
+            )
+        }
+    }
+
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text("Restablecer datos demo") },
+            text = { Text("Esto restaurará los trabajos, cotizaciones, pagos y firma de ejemplo de Cusco/Lima. ¿Deseas continuar?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        WorknowMarketplaceStore.resetDemoData()
+                        confirmReset = false
+                        isError = false
+                        notice = "Datos de demostración restablecidos."
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = scheme.error)
+                ) {
+                    Text("Restablecer")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) { Text("Cancelar") }
+            }
+        )
+    }
 
     Scaffold(
         containerColor = scheme.background,
@@ -71,7 +161,23 @@ fun SettingsScreen(
                 .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Stitch primary grouped card: Profile, Notifications, Dark Mode
+            notice?.let { msg ->
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (isError) scheme.errorContainer else WorknowTokens.SuccessContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        msg,
+                        Modifier.padding(14.dp),
+                        color = if (isError) scheme.onErrorContainer else WorknowTokens.OnSuccessContainer,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+            // Primary grouped card: Profile, Notifications, Dark Mode
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),
@@ -117,7 +223,7 @@ fun SettingsScreen(
                 }
             }
 
-            // Stitch inline 3-way language selector card
+            // Inline 3-way language selector card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),
@@ -201,7 +307,70 @@ fun SettingsScreen(
                 }
             }
 
-            // Stitch solid red pill logout button
+            // (9) CSV Payout Export & JSON Backup / Restore / Demo Reset
+            Text(
+                WorknowI18n.text("data_backup_section"),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = scheme.primary
+            )
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(WorknowTokens.RadiusCard),
+                color = cardSurface,
+                border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = .4f))
+            ) {
+                Column {
+                    GroupedSettingsRow(
+                        icon = Icons.Default.TableChart,
+                        iconTint = scheme.primary,
+                        iconBg = scheme.secondaryContainer.copy(alpha = .6f),
+                        title = WorknowI18n.text("export_csv"),
+                        onClick = { csvExporter.launch("worknow_pagos_peru.csv") }
+                    )
+                    HorizontalDivider(color = scheme.outlineVariant.copy(alpha = .3f))
+                    GroupedSettingsRow(
+                        icon = Icons.Default.SaveAlt,
+                        iconTint = scheme.primary,
+                        iconBg = scheme.secondaryContainer.copy(alpha = .6f),
+                        title = WorknowI18n.text("export_json"),
+                        onClick = { jsonExporter.launch("worknow_respaldo.json") }
+                    )
+                    HorizontalDivider(color = scheme.outlineVariant.copy(alpha = .3f))
+                    GroupedSettingsRow(
+                        icon = Icons.Default.UploadFile,
+                        iconTint = scheme.primary,
+                        iconBg = scheme.surfaceContainerLow,
+                        title = WorknowI18n.text("restore_json"),
+                        onClick = { jsonImporter.launch(arrayOf("application/json", "*/*")) }
+                    )
+                    HorizontalDivider(color = scheme.outlineVariant.copy(alpha = .3f))
+                    GroupedSettingsRow(
+                        icon = Icons.Default.Share,
+                        iconTint = scheme.primary,
+                        iconBg = scheme.surfaceContainerLow,
+                        title = "Compartir resumen CSV",
+                        onClick = {
+                            val share = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, "WORKNOW Perú — Pagos CSV")
+                                putExtra(Intent.EXTRA_TEXT, WorknowMarketplaceStore.buildPaymentsCsv())
+                            }
+                            context.startActivity(Intent.createChooser(share, "Compartir CSV de pagos"))
+                        }
+                    )
+                    HorizontalDivider(color = scheme.outlineVariant.copy(alpha = .3f))
+                    GroupedSettingsRow(
+                        icon = Icons.Default.RestartAlt,
+                        iconTint = scheme.error,
+                        iconBg = scheme.errorContainer.copy(alpha = .6f),
+                        title = WorknowI18n.text("reset_demo"),
+                        onClick = { confirmReset = true }
+                    )
+                }
+            }
+
+            // Solid red pill logout button
             Button(
                 onClick = onSignOut,
                 modifier = Modifier.fillMaxWidth().height(WorknowTokens.ControlHeight),

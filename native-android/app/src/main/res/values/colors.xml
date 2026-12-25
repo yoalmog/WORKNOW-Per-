@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="worknow_primary">#C2410C</color>
+    <color name="worknow_primary_container">#EA580C</color>
+    <color name="worknow_on_primary_container">#FFEDD5</color>
+    <color name="worknow_background">#FAF9F7</color>
+    <color name="ic_launcher_background">#C2410C</color>
+</resources>

@@ -78,7 +78,7 @@ fun ReviewServiceScreen(
                 .padding(horizontal = WorknowTokens.ScreenHorizontalPadding, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Stitch compact provider summary card
+            // Compact provider summary card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),

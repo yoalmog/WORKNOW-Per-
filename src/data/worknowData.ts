@@ -11,22 +11,24 @@ import type {
   ProviderApplication,
   SavedAddress,
 } from '../types/database';
+import machuPicchuHeroImg from '../assets/images/machu_picchu_hero_1798231909279.jpg';
+import heroElectricianImg from '../assets/images/hero_pro_orange_clean_1798239086784.jpg';
+import avatarCarlosImg from '../assets/images/avatar_carlos_pro_1798244055028.jpg';
+import avatarAnaImg from '../assets/images/avatar_ana_pro_1798244055480.jpg';
+import portfolioPanelImg from '../assets/images/portfolio_panel_work_1798244055750.jpg';
+import portfolioLedImg from '../assets/images/portfolio_led_work_1798244056231.jpg';
 
-export const MACHU_PICCHU_HERO_URL = '/src/assets/images/machu_picchu_hero_1798231909279.jpg';
+export const MACHU_PICCHU_HERO_URL = machuPicchuHeroImg;
 
-export const HERO_ELECTRICIAN_URL = '/src/assets/images/hero_pro_orange_clean_1798239086784.jpg';
+export const HERO_ELECTRICIAN_URL = heroElectricianImg;
 
-export const AVATAR_CARLOS_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrAisY969tn_xV1gTuC80O9X8Jm8nGR_TkbN8JDi_8eTwSQ_z_q0JIy9gtrKhfvRyHZFFBambOA7XXGeCXS1V3seIgiZ-fweUXN1VpENkar__cTuOpnl4D-e7XKJVHObgvmcbfUamhrg5bUoFDb6TVcrmspY32Tzcrba9ri1aem-PWiy5a_PIDvmLkRU4K6cTKUGub1SgHWhcJE-0hc6OGI2NOpmXskudAzB1R4juxkZEK3RaIE4uXw';
+export const AVATAR_CARLOS_URL = avatarCarlosImg;
 
-export const AVATAR_ANA_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrDkDJ-dQWjFks__oUvVGQWt8v-msbunu2StsEX8meuK4tyJ-EPH_5lXX4CS3oaRMuUf1IgGOgrE2y63-bFWJ1EqLOSTPOjPwKXUCfKxUkgpZjdy-BJvtC9CXaZaMEvfDtBH-4ddXfywbLis6YPGbQyIMQmYO1-LfwjgcO96KtypxqgjtwiNlmPjFK94dHOqkgnwxf40-9h3Lja7KH7tUjqa0xeOUh1I7inLH_B9dpPLQ2NRUA';
+export const AVATAR_ANA_URL = avatarAnaImg;
 
-export const PORTFOLIO_PANEL_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrCbF9FTfBhsHhoEMJZsgDVpr0mVDQQUzus_8sfTD1NAG49Z_ekPHrjhbuNThLvSqI7BaKPPg4IbqGp_2xE1un6yND6r17NXqtpMcYXtIFs5ofD6VrPyYKchMFOkFZ7zvIb9jXjnDg0e6GnmaCtcBr3d5ELpeNnqZxD49MtKrd-9MfCJINtOexQQu96u-ewRfuL9cDwGR8ep_Qu1M5-_FKqFWJazuIx5i2PPfncujNA2GISjNewCp1F5sT2iqg';
+export const PORTFOLIO_PANEL_URL = portfolioPanelImg;
 
-export const PORTFOLIO_LED_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrCuhP8bepTmmFf10qLSAW8Da5ugkLqgqn5PIL14Ct-OokIzFt42z7jgAPqoinWA8CaY2-Tt7e79TyXmGdUsmaRI0ruBacybRzSehwV6vyPxVEg6hgCnS6rK0V6Mvkhla6Qk5JUsAvNt_ffs2I1mgP_i62ltFHmXUZZAvnHd3thRge4RvoxW-McPll9C98QPZevBGces0N9U08e5XgsIU4KLsMAPoW1yp0Zp_UYS7F3Lc_77PTTbrDp8BF1SjQ';
+export const PORTFOLIO_LED_URL = portfolioLedImg;
 
 export const CUSCO_CENTER: [number, number] = [-13.53195, -71.96746];
 export const LIMA_CENTER: [number, number] = [-12.1041, -77.0294];
@@ -645,7 +647,7 @@ export const COPY: Record<Locale, Record<string, string>> = {
     noJob: 'No hay trabajos en esta sección.',
     reportCash: 'Informar pago en efectivo',
     confirmCash: 'Confirmar efectivo recibido',
-    digitalPaid: 'Simular pago digital',
+    digitalPaid: 'Registrar pago digital',
     paymentRecorded: 'Pago registrado',
     waitingCashConfirm: 'Esperando confirmación del profesional.',
     chatTitle: 'Chat del trabajo',
@@ -787,7 +789,7 @@ export const COPY: Record<Locale, Record<string, string>> = {
     // Live Route Tracking
     liveRouteTitle: 'Seguimiento en vivo',
     routeDistanceLeft: 'restantes',
-    routePlay: 'Simular ruta',
+    routePlay: 'Iniciar seguimiento',
     routePause: 'Pausar',
     routeReset: 'Reiniciar',
     routeArrivedPill: 'Llegó al punto',
@@ -903,15 +905,15 @@ export const COPY: Record<Locale, Record<string, string>> = {
     // CSV & Backup Tools
     exportCsv: 'Exportar CSV',
     dataToolsTitle: 'Respaldo y datos locales',
-    dataToolsSub: 'Exporta una copia JSON, restaura un respaldo o reinicia los datos demo.',
+    dataToolsSub: 'Exporta una copia JSON, restaura un respaldo o restablece los datos locales.',
     exportJsonBtn: 'Respaldar JSON',
     importJsonBtn: 'Restaurar JSON',
-    resetDemoBtn: 'Reiniciar demo',
-    resetConfirmText: 'Confirmar reinicio',
+    resetDataBtn: 'Restablecer datos',
+    resetConfirmText: 'Confirmar restablecimiento',
     backupSavedToast: 'Respaldo descargado.',
     backupRestoredToast: 'Respaldo restaurado correctamente.',
     backupInvalidToast: 'Archivo JSON inválido.',
-    demoResetToast: 'Datos de demostración reiniciados.',
+    dataResetToast: 'Datos locales restablecidos.',
     // Multi-quote bidding
     quotesTitle: 'Cotizaciones recibidas',
     quotesSub: 'Compara ofertas en soles antes de elegir a tu profesional.',
@@ -1111,7 +1113,7 @@ export const COPY: Record<Locale, Record<string, string>> = {
     noJob: 'No jobs in this view yet.',
     reportCash: 'Report cash paid',
     confirmCash: 'Confirm cash received',
-    digitalPaid: 'Simulate digital payment',
+    digitalPaid: 'Record digital payment',
     paymentRecorded: 'Payment recorded',
     waitingCashConfirm: 'Waiting for provider confirmation.',
     chatTitle: 'Job Chat',
@@ -1344,15 +1346,15 @@ export const COPY: Record<Locale, Record<string, string>> = {
     globalSearchFaq: 'Help',
     exportCsv: 'Export CSV',
     dataToolsTitle: 'Backup & local data',
-    dataToolsSub: 'Download a JSON backup, restore a previous file, or reset demo data.',
+    dataToolsSub: 'Download a JSON backup, restore a previous file, or restore default data.',
     exportJsonBtn: 'Backup JSON',
     importJsonBtn: 'Restore JSON',
-    resetDemoBtn: 'Reset demo',
+    resetDataBtn: 'Reset data',
     resetConfirmText: 'Confirm reset',
     backupSavedToast: 'Backup downloaded.',
     backupRestoredToast: 'Backup restored successfully.',
     backupInvalidToast: 'Invalid JSON backup file.',
-    demoResetToast: 'Demo data restored to defaults.',
+    dataResetToast: 'Local data restored to defaults.',
     quotesTitle: 'Competing quotes',
     quotesSub: 'Compare bids in S/ before confirming your professional.',
     requestQuotesBtn: 'Request 3 quotes',
@@ -1550,7 +1552,7 @@ export const COPY: Record<Locale, Record<string, string>> = {
     noJob: 'אין עבודות בתצוגה זו.',
     reportCash: 'דווח ששילמתי במזומן',
     confirmCash: 'אשר קבלת מזומן',
-    digitalPaid: 'הדמיית תשלום דיגיטלי',
+    digitalPaid: 'רשום תשלום דיגיטלי',
     paymentRecorded: 'התשלום נרשם',
     waitingCashConfirm: 'ממתינים לאישור בעל המקצוע.',
     chatTitle: 'צ׳אט העבודה',
@@ -1682,7 +1684,7 @@ export const COPY: Record<Locale, Record<string, string>> = {
     backOnline: 'החיבור חזר.',
     liveRouteTitle: 'מעקב מסלול בזמן אמת',
     routeDistanceLeft: 'מרחק',
-    routePlay: 'הפעל הדמיה',
+    routePlay: 'עקוב אחר המסלול',
     routePause: 'השהה',
     routeReset: 'אפס',
     routeArrivedPill: 'הגיע ליעד',
@@ -1783,15 +1785,15 @@ export const COPY: Record<Locale, Record<string, string>> = {
     globalSearchFaq: 'עזרה',
     exportCsv: 'ייצוא CSV',
     dataToolsTitle: 'גיבוי ונתונים מקומיים',
-    dataToolsSub: 'הורד גיבוי JSON, שחזר קובץ שמור או אפס לנתוני הדגמה.',
+    dataToolsSub: 'הורד גיבוי JSON, שחזר קובץ שמור או שחזר לנתוני ברירת מחדל.',
     exportJsonBtn: 'גיבוי JSON',
     importJsonBtn: 'שחזור JSON',
-    resetDemoBtn: 'איפוס הדגמה',
+    resetDataBtn: 'איפוס נתונים',
     resetConfirmText: 'אשר איפוס',
     backupSavedToast: 'קובץ הגיבוי הורד.',
     backupRestoredToast: 'הגיבוי שוחזר בהצלחה.',
     backupInvalidToast: 'קובץ JSON לא תקין.',
-    demoResetToast: 'נתוני ההדגמה אופסו.',
+    dataResetToast: 'הנתונים המקומיים אופסו.',
     quotesTitle: 'הצעות מחיר שהתקבלו',
     quotesSub: 'השווה הצעות בסולים לפני בחירת בעל המקצוע.',
     requestQuotesBtn: 'בקש 3 הצעות מחיר',

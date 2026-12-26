@@ -108,7 +108,7 @@ export function ProviderRegisterWizard({ locale, city, onBack, onSubmitted, onGo
         </h1>
       </div>
 
-      {/* 3-Step Indicator matching mockup PNG */}
+      {/* 3-Step Indicator */}
       <div className="flex items-center justify-between px-4">
         {[
           { num: 1, label: t('stepData') },

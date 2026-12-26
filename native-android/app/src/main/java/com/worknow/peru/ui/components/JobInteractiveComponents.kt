@@ -66,13 +66,13 @@ import org.maplibre.android.maps.MapView
 import kotlin.math.roundToInt
 
 /* --------------------------------------------------------------------------
- * (3) Multi-Quote Bidding Card
+ * Multi-Quote Bidding Card
  * -------------------------------------------------------------------------- */
 @Composable
 fun JobQuotesCard(
     job: MarketplaceJob,
     isProviderMode: Boolean,
-    onRequestSampleQuotes: () -> Unit,
+    onRequestQuotes: () -> Unit,
     onAcceptQuote: (JobQuote) -> Unit,
     onSubmitProviderQuote: (Double, String, String) -> Unit
 ) {
@@ -110,7 +110,7 @@ fun JobQuotesCard(
                     )
                 }
                 if (!isProviderMode && isOpen && quotes.isEmpty()) {
-                    FilledTonalButton(onClick = onRequestSampleQuotes, shape = RoundedCornerShape(50)) {
+                    FilledTonalButton(onClick = onRequestQuotes, shape = RoundedCornerShape(50)) {
                         Text("Solicitar ofertas")
                     }
                 }
@@ -123,7 +123,7 @@ fun JobQuotesCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        "Aún no hay cotizaciones. Solicita ofertas de ejemplo o cambia a modo Profesional para ofertar.",
+                        "Aún no hay cotizaciones. Solicita ofertas de profesionales cercanos o cambia a modo Profesional para ofertar.",
                         style = MaterialTheme.typography.bodySmall,
                         color = scheme.onSurfaceVariant,
                         modifier = Modifier.padding(14.dp)
@@ -231,7 +231,7 @@ fun JobQuotesCard(
 }
 
 /* --------------------------------------------------------------------------
- * (6) 4-Digit Arrival Safety PIN + Live Route Tracking
+ * 4-Digit Arrival Safety PIN + Live Route Tracking
  * -------------------------------------------------------------------------- */
 @Composable
 fun SafetyPinAndTrackingCard(
@@ -304,7 +304,7 @@ fun SafetyPinAndTrackingCard(
                         if (progress >= 1f) progress = 0.05f
                         playing = !playing
                     }) {
-                        Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = "Simular ruta", tint = scheme.primary)
+                        Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = if (playing) "Pausar seguimiento" else "Actualizar seguimiento", tint = scheme.primary)
                     }
                     IconButton(onClick = { playing = false; progress = 0.05f }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Reiniciar ruta")
@@ -481,7 +481,7 @@ private fun LiveRouteMapLibreView(
 }
 
 /* --------------------------------------------------------------------------
- * (4) Mid-Job Extra Items Approval Card
+ * Mid-Job Extra Items Approval Card
  * -------------------------------------------------------------------------- */
 @Composable
 fun ExtraItemsCard(
@@ -613,7 +613,7 @@ fun ExtraItemsCard(
 }
 
 /* --------------------------------------------------------------------------
- * (4) Checklist & Completion Photos Card
+ * Checklist & Completion Photos Card
  * -------------------------------------------------------------------------- */
 @Composable
 fun JobChecklistCard(
@@ -756,7 +756,7 @@ fun JobChecklistCard(
 }
 
 /* --------------------------------------------------------------------------
- * (5) Canvas Digital Signature Card
+ * Canvas Digital Signature Card
  * -------------------------------------------------------------------------- */
 @Composable
 fun SignaturePadCard(
@@ -912,7 +912,7 @@ fun SignaturePreviewCanvas(strokes: List<List<SignaturePoint>>, modifier: Modifi
 }
 
 /* --------------------------------------------------------------------------
- * (5) Printable Receipt Dialog (Android PrintManager + Copy Summary)
+ * Printable Receipt Dialog (Android PrintManager + Copy Summary)
  * -------------------------------------------------------------------------- */
 @Composable
 fun JobReceiptDialog(
@@ -1067,7 +1067,7 @@ private fun printReceiptHtml(
 }
 
 /* --------------------------------------------------------------------------
- * (7) Chronological Job Activity Timeline Card
+ * Chronological Job Activity Timeline Card
  * -------------------------------------------------------------------------- */
 @Composable
 fun JobTimelineCard(job: MarketplaceJob) {

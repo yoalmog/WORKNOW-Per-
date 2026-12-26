@@ -11,7 +11,8 @@ export type CreateCheckoutInput = {
 };
 
 export type CheckoutSession = {
-  provider: 'mercadopago' | 'izipay' | 'mock';
+  provider: 'mercadopago' | 'izipay' | 'yape' | 'plin';
+  method?: 'yape' | 'plin' | 'digital';
   checkoutUrl?: string;
   externalReference: string;
   status: 'created' | 'pending' | 'approved' | 'failed';

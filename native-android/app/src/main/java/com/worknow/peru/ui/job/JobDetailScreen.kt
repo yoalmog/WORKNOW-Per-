@@ -212,23 +212,23 @@ fun JobDetailScreen(
                 }
             }
 
-            // (6) 4-digit Arrival Safety PIN + Live Route MapLibre tracking
+            // 4-digit Arrival Safety PIN + Live Route MapLibre tracking
             SafetyPinAndTrackingCard(
                 job = job,
                 isProviderMode = isProviderMode,
                 onVerifyPin = { pin -> WorknowMarketplaceStore.verifyPin(job.id, pin) }
             )
 
-            // (3) Multi-quote Bidding Card
+            // Multi-quote Bidding Card
             JobQuotesCard(
                 job = job,
                 isProviderMode = isProviderMode,
-                onRequestSampleQuotes = { WorknowMarketplaceStore.requestSampleQuotes(job.id) },
+                onRequestQuotes = { WorknowMarketplaceStore.requestNearbyQuotes(job.id) },
                 onAcceptQuote = { quote -> WorknowMarketplaceStore.acceptQuote(job.id, quote.id) },
                 onSubmitProviderQuote = { p, eta, note -> WorknowMarketplaceStore.submitProviderQuote(job.id, p, eta, note) }
             )
 
-            // (4a) Mid-Job Extra Items Approval
+            // Mid-Job Extra Items Approval
             ExtraItemsCard(
                 job = job,
                 isProviderMode = isProviderMode,
@@ -236,7 +236,7 @@ fun JobDetailScreen(
                 onRespondExtra = { itemId, approved -> WorknowMarketplaceStore.respondExtraItem(job.id, itemId, approved) }
             )
 
-            // (4b) Checklist & Completion Photos
+            // Checklist & Completion Photos
             JobChecklistCard(
                 job = job,
                 isProviderMode = isProviderMode,
@@ -246,7 +246,7 @@ fun JobDetailScreen(
                 onRemovePhotoUri = { uri -> WorknowMarketplaceStore.removeCompletionPhoto(job.id, uri) }
             )
 
-            // (5a) Digital Signature Pad
+            // Digital Signature Pad
             SignaturePadCard(
                 defaultSignerName = customerName,
                 signature = job.customerSignature,
@@ -254,7 +254,7 @@ fun JobDetailScreen(
                 onSaveSignature = { name, strokes -> WorknowMarketplaceStore.saveSignature(job.id, name, strokes) }
             )
 
-            // (5b) Payment Confirmation & Printable Receipt
+            // Payment Confirmation & Printable Receipt
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(WorknowTokens.RadiusCard),
@@ -320,7 +320,7 @@ fun JobDetailScreen(
                 }
             }
 
-            // (7) Chronological Activity Timeline
+            // Chronological Activity Timeline
             JobTimelineCard(job = job)
 
             Spacer(Modifier.height(12.dp))

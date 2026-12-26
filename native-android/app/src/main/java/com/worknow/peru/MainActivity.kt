@@ -182,7 +182,7 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
             WelcomeScreen(
                 onCustomer = { nav.navigate(Routes.SignIn) },
                 onProvider = { nav.navigate(Routes.SignIn) },
-                onDemo = { enterHome() }
+                onContinueAsGuest = { enterHome() }
             )
         }
         composable(Routes.SignIn) {
@@ -190,13 +190,13 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 auth = auth,
                 onBack = { nav.popBackStack() },
                 onAuthenticated = { enterHome() },
-                onDemo = { enterHome() },
+                onContinueAsGuest = { enterHome() },
                 onGoogleSignIn = {
                     runCatching {
                         oauthError = null
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(auth.googleOAuthUrl())))
                     }.onFailure { err ->
-                        oauthError = err.message ?: "Google OAuth no está configurado en este entorno; usa el Modo Demo."
+                        oauthError = err.message ?: "Google OAuth no está disponible aquí. Continúa como invitado o inicia sesión con tu correo."
                     }
                 },
                 oauthError = oauthError
@@ -327,7 +327,8 @@ private fun WorknowApp(isDarkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
         composable(Routes.Notifications) {
             NotificationsScreen(
                 onBack = { nav.popBackStack() },
-                onViewJobs = { nav.navigate(Routes.MyJobs) }
+                onViewJobs = { nav.navigate(Routes.MyJobs) },
+                onOpenJob = { jobId -> nav.navigate(Routes.jobDetail(jobId)) }
             )
         }
         composable(Routes.Chat) {
@@ -399,7 +400,7 @@ private fun SplashScreen(onFinished: () -> Unit) {
 private fun WelcomeScreen(
     onCustomer: () -> Unit,
     onProvider: () -> Unit,
-    onDemo: () -> Unit
+    onContinueAsGuest: () -> Unit
 ) {
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
@@ -496,11 +497,11 @@ private fun WelcomeScreen(
                 NativeFeature(Icons.Default.Person, "Firma digital y comprobante", "Aprueba extras en obra y descarga tu recibo.")
             }
             Button(
-                onClick = onDemo,
+                onClick = onContinueAsGuest,
                 modifier = Modifier.fillMaxWidth().height(58.dp),
                 shape = MaterialTheme.shapes.large
             ) {
-                Text("EXPLORAR EN MODO DEMO", fontWeight = FontWeight.ExtraBold, letterSpacing = .4.sp)
+                Text("CONTINUAR COMO INVITADO", fontWeight = FontWeight.ExtraBold, letterSpacing = .4.sp)
                 Spacer(Modifier.width(10.dp))
                 Icon(Icons.Default.ArrowForward, null)
             }
@@ -550,7 +551,7 @@ private fun SignInScreen(
     auth: SupabaseAuth,
     onBack: () -> Unit,
     onAuthenticated: () -> Unit,
-    onDemo: () -> Unit,
+    onContinueAsGuest: () -> Unit,
     onGoogleSignIn: () -> Unit,
     oauthError: String?
 ) {
@@ -605,7 +606,7 @@ private fun SignInScreen(
                         color = Color.White
                     )
                     Text(
-                        if (isSignUp) "Únete a WORKNOW Perú y empieza a conectar." else "Inicia sesión o explora en Modo Demo.",
+                        if (isSignUp) "Únete a WORKNOW Perú y empieza a conectar." else "Inicia sesión o continúa como invitado.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = WorknowTokens.EmberMutedText
                     )
@@ -623,14 +624,14 @@ private fun SignInScreen(
                         fontWeight = FontWeight.ExtraBold
                     )
                     FilledTonalButton(
-                        onClick = onDemo,
+                        onClick = onContinueAsGuest,
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth().height(50.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Icon(Icons.Default.Bolt, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("EXPLORAR EN MODO DEMO", fontWeight = FontWeight.Bold)
+                        Text("CONTINUAR COMO INVITADO", fontWeight = FontWeight.Bold)
                     }
                     OutlinedButton(
                         onClick = { error = null; message = null; onGoogleSignIn() },

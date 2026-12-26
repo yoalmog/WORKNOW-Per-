@@ -25,12 +25,21 @@ import com.worknow.peru.ui.theme.WorknowTokens
 import com.worknow.peru.ui.theme.worknowCardSurface
 import kotlinx.coroutines.launch
 
+private val fallbackCategories = listOf(
+    WorkCategory("cat-elec", "Electricidad", "Electrical", "חשמל", "⚡"),
+    WorkCategory("cat-plom", "Plomería", "Plumbing", "אינסטלציה", "🚰"),
+    WorkCategory("cat-carp", "Carpintería", "Carpentry", "נגרות", "🔨"),
+    WorkCategory("cat-pint", "Pintura", "Painting", "צביעה", "🎨"),
+    WorkCategory("cat-cons", "Construcción", "Construction", "בנייה", "🧱"),
+    WorkCategory("cat-jard", "Jardinería", "Gardening", "גינון", "🌿"),
+    WorkCategory("cat-rep", "Reparaciones", "Repairs", "תיקונים", "🛠️")
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryScreen(auth: SupabaseAuth, onBack: () -> Unit, onSelect: (String) -> Unit) {
-    var categories by remember { mutableStateOf<List<WorkCategory>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var categories by remember { mutableStateOf(fallbackCategories) }
+    var loading by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
@@ -38,11 +47,12 @@ fun CategoryScreen(auth: SupabaseAuth, onBack: () -> Unit, onSelect: (String) ->
 
     fun loadCategories() {
         loading = true
-        error = null
         scope.launch {
-            try { categories = auth.activeCategories() }
-            catch (e: Exception) { error = e.message ?: "No se pudieron cargar las categorías." }
-            finally { loading = false }
+            val fetched = runCatching { auth.activeCategories() }.getOrDefault(emptyList())
+            if (fetched.isNotEmpty()) {
+                categories = fetched
+            }
+            loading = false
         }
     }
     LaunchedEffect(auth) { loadCategories() }
@@ -81,14 +91,12 @@ fun CategoryScreen(auth: SupabaseAuth, onBack: () -> Unit, onSelect: (String) ->
                 )
             )
             when {
-                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                error != null -> Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(error!!, color = scheme.error)
-                    TextButton(onClick = { loadCategories() }) { Text("Reintentar") }
-                }
+                loading && categories.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 filtered.isEmpty() -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Text(if (categories.isEmpty()) "No hay categorías disponibles." else "No encontramos esa categoría.",
-                        color = scheme.onSurfaceVariant)
+                    Text(
+                        "No encontramos esa categoría.",
+                        color = scheme.onSurfaceVariant
+                    )
                 }
                 else -> LazyVerticalGrid(
                     columns = GridCells.Fixed(2), modifier = Modifier.weight(1f),

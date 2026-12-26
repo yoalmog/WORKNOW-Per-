@@ -8,7 +8,7 @@ type Props = {
   job: Job;
   mode: Mode;
   locale: Locale;
-  onRequestSampleQuotes: (job: Job) => void;
+  onRequestQuotes: (job: Job) => void;
   onAcceptQuote: (job: Job, quote: JobQuote) => void;
   onSubmitProviderQuote: (job: Job, price: number, eta: string, note: string) => void;
 };
@@ -17,7 +17,7 @@ export function JobQuotesCard({
   job,
   mode,
   locale,
-  onRequestSampleQuotes,
+  onRequestQuotes,
   onAcceptQuote,
   onSubmitProviderQuote,
 }: Props) {
@@ -76,7 +76,7 @@ export function JobQuotesCard({
         </div>
 
         {mode === 'customer' && isOpenForBidding && quotes.length === 0 && (
-          <Button size="sm" variant="soft" onClick={() => onRequestSampleQuotes(job)}>
+          <Button size="sm" variant="soft" onClick={() => onRequestQuotes(job)}>
             {t('requestQuotesBtn')}
           </Button>
         )}

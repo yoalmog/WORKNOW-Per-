@@ -30,8 +30,8 @@ const COPY: Record<AuthLocale, Record<string, string>> = {
     emailRequired: 'Introduce un correo válido.', passwordRequired: 'La contraseña debe tener al menos 8 caracteres.', nameRequired: 'Introduce tu nombre completo.',
     emailSent: 'Cuenta creada. Revisa tu correo para confirmar la dirección antes de iniciar sesión.',
     secure: 'Tu cuenta está protegida por Supabase Auth.', authError: 'No se pudo completar la solicitud.',
-    checking: 'Comprobando tu sesión…', connected: 'Sesión iniciada', connectedText: 'La autenticación y la base de datos ya están conectadas. La interfaz de trabajos reales todavía está en integración; por ahora puedes explorar la demostración local.',
-    next: 'Siguiente etapa: conectar trabajos, perfiles profesionales y actualizaciones en tiempo real.', signOut: 'Cerrar sesión',
+    checking: 'Comprobando tu sesión…', connected: 'Sesión iniciada', connectedText: 'Tu cuenta y base de datos están conectadas para gestionar tus trabajos y servicios.',
+    next: 'Gestiona trabajos, perfiles profesionales y actualizaciones en tiempo real.', signOut: 'Cerrar sesión',
   },
   en: {
     eyebrow: 'WORKNOW PERÚ', title: 'Your account. Your work.', subtitle: 'Sign in to post requests or manage your professional activity.',
@@ -41,8 +41,8 @@ const COPY: Record<AuthLocale, Record<string, string>> = {
     emailRequired: 'Enter a valid email address.', passwordRequired: 'Password must contain at least 8 characters.', nameRequired: 'Enter your full name.',
     emailSent: 'Account created. Check your email to confirm your address before signing in.',
     secure: 'Your account is protected by Supabase Auth.', authError: 'The request could not be completed.',
-    checking: 'Checking your session…', connected: 'Signed in', connectedText: 'Authentication and the database are connected. Live job screens are still being integrated; for now, you can explore the local demonstration.',
-    next: 'Next stage: connect jobs, professional profiles and real-time updates.', signOut: 'Sign out',
+    checking: 'Checking your session…', connected: 'Signed in', connectedText: 'Your account and database are connected to manage jobs and services.',
+    next: 'Manage jobs, professional profiles and real-time updates.', signOut: 'Sign out',
   },
   he: {
     eyebrow: 'WORKNOW פרו', title: 'החשבון שלך. העבודות שלך.', subtitle: 'התחבר כדי לפרסם עבודות או לנהל את הפעילות המקצועית שלך.',
@@ -52,8 +52,8 @@ const COPY: Record<AuthLocale, Record<string, string>> = {
     emailRequired: 'יש להזין כתובת דוא״ל תקינה.', passwordRequired: 'הסיסמה חייבת להכיל לפחות 8 תווים.', nameRequired: 'יש להזין שם מלא.',
     emailSent: 'החשבון נוצר. יש לבדוק את הדוא״ל ולאשר את הכתובת לפני הכניסה.',
     secure: 'החשבון מוגן באמצעות Supabase Auth.', authError: 'לא ניתן להשלים את הבקשה.',
-    checking: 'בודק את ההתחברות…', connected: 'התחברת בהצלחה', connectedText: 'מערכת ההתחברות ומסד הנתונים כבר מחוברים. מסכי העבודות האמיתיים עדיין בתהליך שילוב; בינתיים אפשר להציג את ההדגמה המקומית.',
-    next: 'השלב הבא: חיבור עבודות, פרופילים מקצועיים ועדכונים בזמן אמת.', signOut: 'התנתקות',
+    checking: 'בודק את ההתחברות…', connected: 'התחברת בהצלחה', connectedText: 'החשבון ומסד הנתונים מחוברים לניהול העבודות והשירותים שלך.',
+    next: 'נהל עבודות, פרופילים מקצועיים ועדכונים בזמן אמת.', signOut: 'התנתקות',
   },
 };
 

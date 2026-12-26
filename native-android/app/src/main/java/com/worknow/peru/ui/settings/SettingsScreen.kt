@@ -118,15 +118,15 @@ fun SettingsScreen(
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Restablecer datos demo") },
-            text = { Text("Esto restaurará los trabajos, cotizaciones, pagos y firma de ejemplo de Cusco/Lima. ¿Deseas continuar?") },
+            title = { Text("Restablecer datos locales") },
+            text = { Text("Esto restaurará los trabajos, cotizaciones, pagos y firma iniciales de Cusco y Lima. ¿Deseas continuar?") },
             confirmButton = {
                 Button(
                     onClick = {
-                        WorknowMarketplaceStore.resetDemoData()
+                        WorknowMarketplaceStore.resetLocalState()
                         confirmReset = false
                         isError = false
-                        notice = "Datos de demostración restablecidos."
+                        notice = "Datos locales restablecidos."
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.error)
                 ) {
@@ -307,7 +307,7 @@ fun SettingsScreen(
                 }
             }
 
-            // (9) CSV Payout Export & JSON Backup / Restore / Demo Reset
+            // CSV Payout Export & JSON Backup / Restore / Local Reset
             Text(
                 WorknowI18n.text("data_backup_section"),
                 style = MaterialTheme.typography.labelMedium,
@@ -364,7 +364,7 @@ fun SettingsScreen(
                         icon = Icons.Default.RestartAlt,
                         iconTint = scheme.error,
                         iconBg = scheme.errorContainer.copy(alpha = .6f),
-                        title = WorknowI18n.text("reset_demo"),
+                        title = WorknowI18n.text("reset_local_data"),
                         onClick = { confirmReset = true }
                     )
                 }

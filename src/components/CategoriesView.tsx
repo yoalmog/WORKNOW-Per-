@@ -55,7 +55,7 @@ export function CategoriesView({
         </div>
       </div>
 
-      {/* Category Tile Grid matching mockup PNG */}
+      {/* Category Tile Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
         {CATEGORIES.map((cat) => {
           const selected = activeCat === cat.key;

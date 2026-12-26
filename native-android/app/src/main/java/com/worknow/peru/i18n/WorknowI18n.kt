@@ -51,7 +51,7 @@ object WorknowI18n {
         "export_csv" to mapOf("es" to "Exportar pagos (CSV)", "en" to "Export payments (CSV)", "he" to "ייצוא תשלומים (CSV)"),
         "export_json" to mapOf("es" to "Exportar respaldo (JSON)", "en" to "Export backup (JSON)", "he" to "ייצוא גיבוי (JSON)"),
         "restore_json" to mapOf("es" to "Restaurar desde JSON", "en" to "Restore from JSON", "he" to "שחזור מקובץ JSON"),
-        "reset_demo" to mapOf("es" to "Restablecer datos de demostración", "en" to "Reset demo data", "he" to "איפוס נתוני הדגמה")
+        "reset_local_data" to mapOf("es" to "Restablecer datos locales", "en" to "Reset local data", "he" to "איפוס נתונים מקומיים")
     )
 
     fun text(key: String): String =

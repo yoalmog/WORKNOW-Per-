@@ -71,7 +71,7 @@ internal fun ProviderSearchScreen(
                 found.forEach { WorknowMarketplaceStore.ensureProviderRegistered(it) }
                 serviceAreas = runCatching { auth.publicProviderServiceAreas() }.getOrDefault(emptyList())
             } catch (_: Exception) {
-                // Offline/demo mode gracefully falls back to local Cusco/Lima providers
+                // Offline mode gracefully falls back to local Cusco/Lima providers
             } finally {
                 loading = false
             }

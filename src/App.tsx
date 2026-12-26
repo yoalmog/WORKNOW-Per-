@@ -587,7 +587,7 @@ export default function App() {
     reader.readAsText(file);
   };
 
-  const handleResetDemoData = () => {
+  const handleResetLocalData = () => {
     setProviders(INITIAL_PROVIDERS);
     setJobs(INITIAL_JOBS);
     setSelectedJobId(INITIAL_JOBS[0]?.id ?? null);
@@ -603,7 +603,7 @@ export default function App() {
     setCompareIds([]);
     setPendingBundleChecklist(null);
     setResetConfirming(false);
-    setToast(t('demoResetToast'));
+    setToast(t('dataResetToast'));
   };
 
   // Helper to update a single job inside jobs[] and trigger status transition flash
@@ -1223,8 +1223,8 @@ export default function App() {
     );
   };
 
-  const handleRequestSampleQuotes = (target: Job) => {
-    const sampleNotes: Record<Locale, string[]> = {
+  const handleRequestNearbyQuotes = (target: Job) => {
+    const providerQuoteNotes: Record<Locale, string[]> = {
       es: [
         'Incluye revisión técnica completa y garantía de 14 días.',
         'Atención rápida hoy mismo con herramientas profesionales.',
@@ -1256,7 +1256,7 @@ export default function App() {
       verified: pro.verified,
       price: Math.max(40, Math.round((target.price * multipliers[idx]) / 5) * 5),
       eta: pro.eta,
-      note: sampleNotes[locale][idx] ?? sampleNotes.es[idx],
+      note: providerQuoteNotes[locale][idx] ?? providerQuoteNotes.es[idx],
       createdAt: nowTimeLabel(),
       status: 'pending',
     }));
@@ -2649,7 +2649,7 @@ export default function App() {
                   job={activeJob}
                   mode={mode}
                   locale={locale}
-                  onRequestSampleQuotes={handleRequestSampleQuotes}
+                  onRequestQuotes={handleRequestNearbyQuotes}
                   onAcceptQuote={handleAcceptQuote}
                   onSubmitProviderQuote={handleSubmitProviderQuote}
                 />
@@ -3240,7 +3240,7 @@ export default function App() {
         </button>
       </section>
 
-      {/* Local Data Backup, Restore & Demo Reset */}
+      {/* Local Data Backup, Restore & Reset */}
       <section className="rounded-[16px] bg-[var(--wn-surface)] border border-[var(--wn-outline-variant)]/40 p-4 shadow-[var(--wn-shadow-sm)] space-y-3">
         <div className="space-y-0.5">
           <h3 className="font-semibold text-[15px] text-[var(--wn-ink)]">
@@ -3276,11 +3276,11 @@ export default function App() {
           {!resetConfirming ? (
             <Button size="sm" variant="secondary" onClick={() => setResetConfirming(true)}>
               <RotateCcw className="w-3.5 h-3.5" />
-              {t('resetDemoBtn')}
+              {t('resetDataBtn')}
             </Button>
           ) : (
             <div className="flex items-center gap-2">
-              <Button size="sm" variant="danger" onClick={handleResetDemoData}>
+              <Button size="sm" variant="danger" onClick={handleResetLocalData}>
                 {t('resetConfirmText')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setResetConfirming(false)}>

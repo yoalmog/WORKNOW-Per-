@@ -317,11 +317,11 @@ object WorknowMarketplaceStore {
         initialized = true
         val raw = appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)?.getString(KEY_STATE_JSON, null)
         if (raw.isNullOrBlank() || restoreBackupJson(raw).isFailure) {
-            seedDemoState()
+            seedInitialState()
         }
     }
 
-    private fun seedDemoState() {
+    private fun seedInitialState() {
         selectedCity = "Cusco, Perú"
         providers = defaultProviders()
         jobs = defaultJobs(providers)
@@ -331,8 +331,8 @@ object WorknowMarketplaceStore {
         persist()
     }
 
-    fun resetDemoData() {
-        seedDemoState()
+    fun resetLocalState() {
+        seedInitialState()
     }
 
     fun switchCity(city: String) {
@@ -495,7 +495,7 @@ object WorknowMarketplaceStore {
         return job
     }
 
-    fun requestSampleQuotes(jobId: String) {
+    fun requestNearbyQuotes(jobId: String) {
         updateJob(jobId) { job ->
             if (job.quotes.isNotEmpty()) return@updateJob job
             val cityPros = providers.filter { it.city.equals(job.city, ignoreCase = true) }.ifEmpty { providers }

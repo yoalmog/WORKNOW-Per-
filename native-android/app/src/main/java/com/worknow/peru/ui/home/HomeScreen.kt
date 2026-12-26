@@ -336,7 +336,7 @@ fun HomeScreen(
                     }
                 }
 
-                // (1) One-Tap Cusco / Lima Service Bundles
+                // One-Tap Cusco / Lima Service Bundles
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -431,7 +431,7 @@ fun HomeScreen(
                     }
                 }
 
-                // (2) Featured professionals with Side-by-Side Compare toggle
+                // Featured professionals with Side-by-Side Compare toggle
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("Profesionales Destacados", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))

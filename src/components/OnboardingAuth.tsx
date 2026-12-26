@@ -162,7 +162,7 @@ export function OnboardingAuth({
           </p>
         </div>
 
-        {/* Quick Google demo button */}
+        {/* Quick Google sign-in button */}
         <button
           type="button"
           onClick={() =>
